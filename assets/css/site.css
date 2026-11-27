@@ -2,7 +2,7 @@
    Layout and restraint follow the ANTIGONE bridging lab; colours follow the
    eAnalytics 2026 slide template (slate → teal → cyan title bar, orange accent). */
 
-/* Display: Adobe Caslon Pro (self-hosted). Body: National (Klim).
+/* Headings and labels: National (Klim). Body text: Adobe Caslon Pro (self-hosted).
    National's licensed web files go in assets/fonts/National-*.woff2; until
    then, machines with the font installed use it via local(). */
 @font-face { font-family: "Caslon"; src: local("Adobe Caslon Pro"), local("ACaslonPro-Regular"), url("../fonts/ACaslonPro-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -32,8 +32,8 @@
   --good: #2F7D4F;
   --bad: #B3261E;
 
-  --display: "Caslon", Georgia, "Times New Roman", serif;
-  --body: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Caslon", Georgia, "Times New Roman", serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }
@@ -59,10 +59,10 @@ a:hover { color: var(--ink); }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 96px; }
 
-h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 1.4rem + 2vw, 2.9rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 1.4rem + 2vw, 2.9rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.01em; text-wrap: balance; }
 h1 .n { color: var(--teal); }
-h2 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; }
-h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); font-weight: 500; margin: 22px 0 8px; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; }
+h3 { font-family: var(--display); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); font-weight: 500; margin: 22px 0 8px; }
 p { margin: 0 0 12px; }
 .lede { color: var(--ink-2); font-size: 19px; line-height: 1.55; max-width: 720px; margin: 0 0 8px; }
 .muted { color: var(--ink-3); }
@@ -193,8 +193,14 @@ ol.steps p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
 footer.foot { border-top: 1px solid var(--rule); margin-top: 64px; padding-top: 18px; font-size: 13.5px; color: var(--ink-3); display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
 footer.foot .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); margin-right: 8px; vertical-align: -1px; }
 
+
+/* interface text (labels, nav, buttons, tables, numbers) uses the heading face */
+.nav a, .brand small, .btn, label.f, .msg, .k, .case .k, .side .k, .card .k, .stat .k, th, .tbc, .next .go span, .next .back,
+.step > header .n, ol.steps > li::before, footer.foot, .toast, .qlist .g, details.more > summary, .card .go { font-family: var(--display); }
+body { font-size: 18px; }
+
 @media (max-width: 640px) {
-  body { font-size: 16px; }
+  body { font-size: 17px; }
   .wrap { padding: 30px 16px 80px; }
   .top .in { padding: 10px 16px; }
   .lede { font-size: 17.5px; }
