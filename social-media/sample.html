@@ -38,7 +38,7 @@
     <p class="small muted">Treat its suggestions as ideas to check, not as findings.</p>
   </div></section>
 
-  <div class="callout talk"><b>Talk with your partner.</b> Which stories appear in the most engaged posts but not in the least engaged? Did you disagree on any label? Agree on a definition before moving on.</div>
+  <div class="callout talk"><b>Talk with the person you work with.</b> Which stories appear in the most engaged posts but not in the least engaged? Did you disagree on any label? Agree on a definition before moving on.</div>
 
   <nav class="next" data-next="Classify with an AI model"></nav>
 </main>
@@ -78,7 +78,7 @@ function count() { const S = store.get("sample", []); const n = S.filter(p => p.
 $("#pick").onclick = pick;
 $("#copyAsk").onclick = () => {
   const c = LAB.curCase(), p = LAB.curPair();
-  copy(`I am a UN analyst studying online discussion about: ${c ? c.title : "[case]"}.${p ? ` I follow ${p.who}.` : ""}
+  copy(`I am a UN analyst studying online discussion about: ${c ? c.title : "[case]"}.${p ? ` I follow this actor: ${p.who}.` : ""}
 Below are my draft labels for the stories (narratives) in these posts, followed by posts.
 
 1. Suggest up to 6 stories in these posts that my labels do not cover. For each: a short label, a one-sentence definition, and two example posts with a short quote (translated into English).

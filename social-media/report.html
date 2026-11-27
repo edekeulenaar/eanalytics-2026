@@ -9,7 +9,7 @@
 <body>
 <main class="wrap">
   <h1><span class="n">6</span> · Discuss and report</h1>
-  <p class="lede">Join the pair that followed the other side. Compare what you found, then write a short assessment for a colleague who was not in the room.</p>
+  <p class="lede">Bring your group together: everyone who followed an actor in your case. Compare what each actor says, then write a short assessment for a colleague who was not in the room.</p>
 
   <section class="step"><header><span class="n">1</span><h2>Discuss in your group</h2></header><div class="body">
     <ul>
@@ -67,14 +67,14 @@ function report() {
   const dates = P.map(x => x.date).filter(d => /^\d{4}-/.test(d)).sort();
   return [
     `${c ? c.title : "Social media assessment"}`,
-    p ? `Side followed: ${p.who}` : "",
+    p ? `Actor followed: ${p.who}` : "",
     new Date().toISOString().slice(0, 10),
     "",
     "QUESTION",
     c ? c.focus : "",
     "",
     "DATA",
-    `Platform: X. Search words: ${p ? p.queries.join(", ") : "(none)"}.`,
+    `Platform: X. Search words: ${LAB.words().join(", ") || "(none)"}.`,
     P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
     store.get("f:collectNotes", "") ? `Notes: ${store.get("f:collectNotes", "")}` : "",
     "",

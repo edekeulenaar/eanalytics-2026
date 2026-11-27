@@ -62,7 +62,7 @@ const LAB = (() => {
   const otherPair = () => { const c = curCase(), s = store.get("side"); return c && s ? c.pairs.find(p => p.side !== s) : null; };
   function needCase(el) {
     if (curCase() && curPair()) return true;
-    el.innerHTML = `<div class="callout warm"><b>Choose a case first.</b> Go to <a href="case.html">1 Case</a>, pick a case study and the side your pair follows, then come back.</div>`;
+    el.innerHTML = `<div class="callout warm"><b>Choose a case first.</b> Go to <a href="case.html">1 Case</a>, pick a case study and the actor you follow, then come back.</div>`;
     return false;
   }
 
@@ -156,6 +156,7 @@ const LAB = (() => {
   }
   const line = p => `${p.id} | @${p.author} | ${String(p.text).replace(/\s+/g, " ").trim()}`;
   const codebook = () => store.get("codebook", "").split("\n").map(s => s.trim()).filter(Boolean);
+  const words = () => { const p = curPair(); return p && p.queries.length ? p.queries : store.get("myWords", []).filter(Boolean); };
   const labels = () => codebook().map(l => l.split(":")[0].trim()).filter(Boolean);
 
   function wireSaves() {
@@ -166,5 +167,5 @@ const LAB = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { $, $$, esc, store, toast, copy, download, toCSV, curCase, curPair, otherPair, needCase, readFiles, savePosts, posts, accounts, line, codebook, labels, wireSaves };
+  return { $, $$, esc, store, toast, copy, download, toCSV, curCase, curPair, otherPair, needCase, words, readFiles, savePosts, posts, accounts, line, codebook, labels, wireSaves };
 })();

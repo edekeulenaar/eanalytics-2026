@@ -17,6 +17,7 @@ const CASES = [
     pairs: [
       { side: "A", who: "Government supporters", queries: ["الأمن العام", "فلول", "الساحل السوري"], gloss: ["General Security", "\"remnants\" (of the old regime)", "the Syrian coast"] },
       { side: "B", who: "Alawite community", queries: ["العلويين", "الأمن العام", "الساحل السوري"], gloss: ["the Alawites", "General Security", "the Syrian coast"] }
+      ,{ side: "C", who: "Diaspora and foreign amplifiers", queries: [], gloss: [] }
     ],
     langs: ["ar"],
     trends: "sy",
@@ -39,6 +40,7 @@ const CASES = [
     pairs: [
       { side: "A", who: "Azerbaijani-speaking users", queries: ["sülh sazişi", "Zəngəzur dəhlizi", "TRIPP"], gloss: ["peace agreement", "Zangezur corridor", "Trump Route (TRIPP)"], tbc: true },
       { side: "B", who: "Armenian-speaking users", queries: ["խաղաղության պայմանագիր", "TRIPP", "Սյունիք"], gloss: ["peace treaty", "Trump Route (TRIPP)", "Syunik (the region the route crosses)"], tbc: true }
+      ,{ side: "C", who: "Officials on both sides", queries: [], gloss: [] }
     ],
     langs: ["az", "hy"],
     trends: "am",
@@ -62,8 +64,9 @@ const CASES = [
     pairs: [
       { side: "A", who: "Pacto Histórico camp", queries: ["@ABDELAESPRIELLA", "Pacto Histórico", "acuerdo de paz"], gloss: ["De la Espriella's account", "Petro's coalition", "peace agreement"] },
       { side: "B", who: "De la Espriella camp", queries: ["@PactoHistorico", "De la Espriella", "acuerdo de paz"], gloss: ["Pacto Histórico's account", "Abelardo de la Espriella", "peace agreement"] }
+      ,{ side: "C", who: "UN Verification Mission", queries: ["Misión de Verificación", "acuerdo de paz ONU"], gloss: ["the Verification Mission", "peace agreement UN"], tbc: true }
     ],
-    pairNote: "Each pair's queries include the other camp's name or account, so you see how each side speaks about the other. The exercise plan calls Pair A the government camp and Pair B the opposition; Camp names are used here because government and opposition roles change with the August 2026 transfer of power.",
+    pairNote: "The search words for each camp include the other camp's name or account, so you see how each side speaks about the other. Camp names are used instead of government and opposition because those roles changed with the August 2026 transfer of power.",
     pairNoteTbc: true,
     langs: ["es"],
     trends: "co",
@@ -86,6 +89,7 @@ const CASES = [
     pairs: [
       { side: "A", who: "SAF supporters", queries: ["بل بس", "جنجويد", "الفاشر"], gloss: ["\"bal bas\" (pro-SAF slogan)", "\"Janjaweed\" (term for the RSF)", "El Fasher"] },
       { side: "B", who: "RSF supporters", queries: ["الدعم السريع", "الكيزان", "الفاشر"], gloss: ["Rapid Support Forces", "\"Kizan\" (term for Islamists linked to the army)", "El Fasher"] }
+      ,{ side: "C", who: "Humanitarian and international voices", queries: [], gloss: [] }
     ],
     langs: ["ar"],
     trends: "sd",
@@ -108,6 +112,7 @@ const CASES = [
     pairs: [
       { side: "A", who: "Pro-independence voices", queries: ["Bougainville independence", "Toroama", "#Bougainville"], gloss: ["", "Bougainville President Ishmael Toroama", ""], tbc: true },
       { side: "B", who: "PNG-wide conversation", queries: ["Bougainville ratification", "Marape Bougainville", "PNG parliament Bougainville"], gloss: ["", "PNG Prime Minister James Marape", ""], tbc: true }
+      ,{ side: "C", who: "Regional and international observers", queries: [], gloss: [] }
     ],
     langs: ["en", "tpi"],
     trends: "pg",
@@ -130,8 +135,10 @@ const CASES = [
     pairs: [
       { side: "A", who: "Kyrgyz perspective (border)", queries: ["чек ара", "Баткен", "граница Таджикистан"], gloss: ["border (Kyrgyz)", "Batken region", "border with Tajikistan (Russian)"], tbc: true },
       { side: "B", who: "Tajik perspective (border)", queries: ["сарҳад", "Ворух", "граница Кыргызстан"], gloss: ["border (Tajik)", "Vorukh enclave", "border with Kyrgyzstan (Russian)"], tbc: true }
+      ,{ side: "C", who: "Officials and state media", queries: [], gloss: [] }
     ],
-    pairNote: "Electoral focus instead: Pair A follows supporters of the reform (\"шайлоо\" · \"Жогорку Кеңеш\"), Pair B its critics (\"избирательная реформа\" · \"выборы Кыргызстан\"). These queries are drafts.",
+    pairNote: "For the electoral focus instead, follow supporters of the reform (\"шайлоо\" · \"Жогорку Кеңеш\") or its critics (\"избирательная реформа\" · \"выборы Кыргызстан\"). These search words are drafts.",
+    pairNoteTbc: true,
     langs: ["ky", "tg", "ru"],
     trends: "kg",
     trends2: "tj",

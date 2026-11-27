@@ -43,7 +43,7 @@
 
   <section class="step"><header><span class="n">5</span><h2>Search with your first query</h2></header><div class="body">
     <div id="queries"></div>
-    <p style="margin-top:14px">Click <b>Search on X</b> next to the first query. X opens with the newest posts first.</p>
+    <p style="margin-top:14px">Click <b>Search on X</b> next to the first word. X opens with the newest posts first.</p>
     <details class="more"><summary>Too many unrelated posts, or too few?</summary>
       <ul class="small">
         <li><b>Too many unrelated posts:</b> add a second word from the list, separated by a space. X then only shows posts with both.</li>
@@ -87,10 +87,23 @@ const el = $("#queries");
 if (LAB.needCase(el)) {
   const p = LAB.curPair();
   const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-  el.innerHTML = `<p>Your pair follows <b>${esc(p.who)}</b>. Here are three words to start with${p.tbc ? ' <span class="tbc">draft: check with a speaker</span>' : ""}:</p>
-    <ul class="qlist">${p.queries.map((q, i) => `<li><span class="q" dir="auto">${esc(q)}</span>
-      <span class="g">${esc((p.gloss || [])[i] || "")}${(p.tbcIdx || []).includes(i) ? ' <span class="tbc">check</span>' : ""}</span>
-      <a class="btn small primary" href="${xURL(q)}" target="_blank" rel="noopener">Search on X</a></li>`).join("")}</ul>`;
+  if (p.queries.length) {
+    el.innerHTML = `<p>You follow <b>${esc(p.who)}</b>. Here are some words to start with${p.tbc ? ' <span class="tbc">draft: check with a speaker</span>' : ""}:</p>
+      <ul class="qlist">${p.queries.map((q, i) => `<li><span class="q" dir="auto">${esc(q)}</span>
+        <span class="g">${esc((p.gloss || [])[i] || "")}${(p.tbcIdx || []).includes(i) ? ' <span class="tbc">check</span>' : ""}</span>
+        <a class="btn small primary" href="${xURL(q)}" target="_blank" rel="noopener">Search on X</a></li>`).join("")}</ul>`;
+  } else {
+    const mine = LAB.store.get("myWords", ["", "", ""]);
+    el.innerHTML = `<p>You follow <b>${esc(p.who)}</b>. There are no starter words for this actor, so choose your own: a name, an account, a hashtag or a phrase this actor uses about the conflict. Type up to three, one per box.</p>
+      <ul class="qlist">${[0, 1, 2].map(i => `<li><input type="text" dir="auto" data-w="${i}" value="${esc(mine[i] || "")}" placeholder="Search word ${i + 1}" style="flex:1;min-width:200px">
+        <a class="btn small primary" data-go="${i}" target="_blank" rel="noopener">Search on X</a></li>`).join("")}</ul>`;
+    const sync = () => {
+      const w = [0, 1, 2].map(i => el.querySelector(`[data-w="${i}"]`).value.trim());
+      LAB.store.set("myWords", w);
+      w.forEach((q, i) => { const a = el.querySelector(`[data-go="${i}"]`); if (q) { a.href = xURL(q); a.removeAttribute("aria-disabled"); a.style.opacity = ""; } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.style.opacity = ".45"; } });
+    };
+    el.querySelectorAll("[data-w]").forEach(i => i.addEventListener("input", sync)); sync();
+  }
 }
 </script>
 </body>

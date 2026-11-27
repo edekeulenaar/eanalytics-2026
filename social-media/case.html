@@ -9,7 +9,7 @@
 <body>
 <main class="wrap">
   <h1><span class="n">1</span> · Choose a case</h1>
-  <p class="lede">Click a case on the map or in the list. Then choose the side your pair will follow.</p>
+  <p class="lede">Your group of 3 or 4 picks one case. Click it on the map or in the list. Then each of you, alone or in a pair, chooses a different actor to follow.</p>
 
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
@@ -47,11 +47,11 @@ function renderChosen() {
     <div class="t">${esc(c.title)}${c.status === "draft" ? TBC : ""}</div>
     <p>${esc(c.summary)}</p>
     <p class="small muted">Our question: ${esc(c.focus)}</p>
-    <h3>Which side does your pair follow?</h3>
+    <h3>Which actor will you follow?</h3>
     <div class="sides">${c.pairs.map(p => `<button type="button" class="side" data-s="${p.side}" aria-pressed="${p.side === side}">
-      <span class="k">Pair ${p.side}</span><div class="w">${esc(p.who)}</div></button>`).join("")}</div>
+      <span class="k">Actor ${"ABCDE".indexOf(p.side) + 1}</span><div class="w">${esc(p.who)}</div>${p.queries.length ? "" : '<div class="small muted">You will choose your own search words</div>'}</button>`).join("")}</div>
     ${c.pairNote ? `<p class="small muted" style="margin-top:12px">${esc(c.pairNote)}${c.pairNoteTbc ? ' <span class="tbc">tbc</span>' : ""}</p>` : ""}
-    ${side ? `<div class="see"><b>Done.</b> You follow ${esc(c.pairs.find(p => p.side === side).who)}. Continue to <a href="collect.html">2 Collect posts</a>.</div>` : ""}
+    ${side ? `<div class="see"><b>Done.</b> You follow ${esc(c.pairs.find(p => p.side === side).who)}. Make sure the others in your group follow different actors. Continue to <a href="collect.html">2 Collect posts</a>.</div>` : ""}
   </div>`;
   $$("#chosen .side").forEach(b => b.onclick = () => { store.set("side", b.dataset.s); renderChosen(); toast("Saved. Continue to step 2."); });
 }
