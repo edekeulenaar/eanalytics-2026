@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 Read your data · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">3</span> · Read your data</h1>
+  <p class="lede">Before any analysis, look at what you collected. Who is speaking? Which posts reach the most people? Is it what you meant to collect?</p>
+
+  <section class="step"><header><span class="n">1</span><h2>Open your file</h2></header><div class="body">
+    <div class="drop" id="drop">
+      <label class="btn primary"><input type="file" id="file" accept=".ndjson,.json,.jsonl,.csv,.txt" multiple hidden>Choose your file</label>
+      <span>or drag it here. It is the <code>.ndjson</code> file from your Downloads folder.</span>
+    </div>
+    <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts, for trying things out).</p>
+    <p class="msg" id="msg"></p>
+    <div id="stats"></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Who posts the most?</h2></header><div class="body">
+    <p>These accounts produced the most engagement (likes, reposts, replies and quotes added up). Click an account to read its posts below.</p>
+    <div id="accounts"><p class="muted small">Open your file first.</p></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Read what they post</h2></header><div class="body">
+    <div id="posts"><p class="muted small">Click an account above.</p></div>
+  </div></section>
+
+  <div class="callout talk"><b>Talk with your partner.</b> Who are the top accounts: officials, media, activists, anonymous accounts? Do a few accounts get most of the attention? Is there anything here that does not belong to your case?</div>
+
+  <nav class="next" data-next="Label a sample"></nav>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="demo.js"></script>
+<script src="lab.js"></script>
+<script>
+"use strict";
+const { $, $$, esc, store } = LAB;
+let sel = null;
+const nf = n => n.toLocaleString("en-US");
+
+function render() {
+  const P = LAB.posts();
+  if (!P.length) return;
+  const A = LAB.accounts(P).sort((a, b) => b.eng - a.eng);
+  const dates = P.map(p => p.date).filter(d => /^\d{4}-/.test(d)).sort();
+  const total = P.reduce((s, p) => s + p.eng, 0), top10 = A.slice(0, 10).reduce((s, a) => s + a.eng, 0);
+  $("#stats").innerHTML = `<div class="stats">
+    <div class="stat"><div class="v">${nf(P.length)}</div><div class="k">posts</div></div>
+    <div class="stat"><div class="v">${nf(A.length)}</div><div class="k">accounts</div></div>
+    <div class="stat"><div class="v">${total ? Math.round(100 * top10 / total) : 0}%</div><div class="k">of engagement from the top 10 accounts</div></div>
+    ${dates.length ? `<div class="stat"><div class="v" style="font-size:19px;padding-top:6px">${dates[0].slice(0, 10)}<br>${dates[dates.length - 1].slice(0, 10)}</div><div class="k">first and last post</div></div>` : ""}
+  </div><p class="small muted">${esc(store.get("postsName", ""))}</p>`;
+  const max = Math.max(1, A[0]?.eng || 1);
+  if (!sel) sel = A[0]?.author;
+  $("#accounts").innerHTML = `<div class="tw tall"><table><thead><tr><th>Account</th><th class="num">Posts</th><th class="num">Engagement</th><th style="width:34%"></th></tr></thead><tbody>
+    ${A.slice(0, 25).map(a => `<tr class="pick${a.author === sel ? " sel" : ""}" data-a="${esc(a.author)}"><td>@${esc(a.author)}</td><td class="num">${nf(a.n)}</td><td class="num">${nf(a.eng)}</td><td><div class="bar" style="width:${100 * a.eng / max}%"></div></td></tr>`).join("")}
+    </tbody></table></div>`;
+  $$("#accounts tr.pick").forEach(tr => tr.onclick = () => { sel = tr.dataset.a; render(); $("#posts").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  const mine = P.filter(p => p.author === sel).sort((a, b) => b.eng - a.eng);
+  $("#posts").innerHTML = `<p><b>@${esc(sel)}</b>, ${mine.length} post${mine.length === 1 ? "" : "s"}, most engaged first.</p>
+    <div class="tw tall"><table><thead><tr><th>Date</th><th>Post</th><th class="num">Engagement</th><th></th></tr></thead><tbody>
+    ${mine.map(p => `<tr><td style="white-space:nowrap">${esc((p.date || "").slice(0, 10))}</td><td class="txt" dir="auto">${esc(p.text)}</td><td class="num">${nf(p.eng)}</td><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">open</a>` : ""}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+function loaded(posts, name) {
+  sel = null;
+  const ok = LAB.savePosts(posts, name);
+  $("#msg").className = "msg ok";
+  $("#msg").textContent = `Opened ${posts.length.toLocaleString("en-US")} posts.` + (ok ? "" : " But it is too large to keep for the next steps. Ask a facilitator to help you make it smaller.");
+  render();
+}
+async function open(files) {
+  $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
+  try { loaded(await LAB.readFiles(files), files.map(f => f.name).join(", ")); }
+  catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message + " Ask a facilitator for help."; }
+}
+$("#file").onchange = e => { open([...e.target.files]); e.target.value = ""; };
+const d = $("#drop");
+["dragenter", "dragover"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove("over"); }));
+d.addEventListener("drop", e => open([...e.dataTransfer.files]));
+$("#demo").onclick = () => loaded(makeDemoData(), "Practice data (invented)");
+render();
+</script>
+</body>
+</html>

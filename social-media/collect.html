@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 Collect posts · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">2</span> · Collect posts</h1>
+  <p class="lede">You will search X for your case and save the posts you see with <b>Zeeschuimer</b>, a free add-on for Firefox. Follow the steps in order. It takes about 20 minutes.</p>
+  <div class="callout warm"><b>Why X?</b> Today everyone works on X, so we can compare results. In your own work, first check which platforms people in the country actually use. X is often used by officials, journalists and the diaspora, but not by most people inside the country.</div>
+
+  <section class="step"><header><span class="n">1</span><h2>Open Firefox</h2></header><div class="body">
+    <p>Zeeschuimer only works in Firefox. If you do not have it, download it from <a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener">mozilla.org/firefox</a> and install it.</p>
+    <p>Open <b>this page</b> in Firefox too, so the links below open in the right browser.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Install Zeeschuimer</h2></header><div class="body">
+    <ol>
+      <li>In Firefox, open the <a href="https://github.com/digitalmethodsinitiative/zeeschuimer/releases/latest" target="_blank" rel="noopener">Zeeschuimer download page</a>.</li>
+      <li>Under <b>Assets</b>, click the file whose name ends in <code>.xpi</code>.</li>
+      <li>Firefox asks whether to add Zeeschuimer. Click <b>Add</b>, then <b>OK</b>.</li>
+      <li>Click the puzzle-piece icon at the top right of Firefox, find Zeeschuimer, and click the pin so it stays in the toolbar.</li>
+    </ol>
+    <div class="see"><b>You should see</b> a new Zeeschuimer icon at the top right of Firefox.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Log in to X</h2></header><div class="body">
+    <p>Go to <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> in Firefox and log in.</p>
+    <div class="callout"><b>Use a work account.</b> Do not use a personal account that could identify you to the people you are studying.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">4</span><h2>Switch Zeeschuimer on</h2></header><div class="body">
+    <ol>
+      <li>Click the Zeeschuimer icon. A panel opens with a list of platforms.</li>
+      <li>Switch on <b>X/Twitter</b> only.</li>
+      <li>If the list already shows posts from before, delete them so you start empty. <span class="tbc">check button name</span></li>
+    </ol>
+    <div class="see"><b>You should see</b> X/Twitter switched on, with 0 items.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Search with your first query</h2></header><div class="body">
+    <div id="queries"></div>
+    <p style="margin-top:14px">Click <b>Search on X</b> next to the first query. X opens with the newest posts first.</p>
+    <details class="more"><summary>Too many unrelated posts, or too few?</summary>
+      <ul class="small">
+        <li><b>Too many unrelated posts:</b> add a second word from the list, separated by a space. X then only shows posts with both.</li>
+        <li><b>Too few:</b> try a spelling variant, or the word the other side uses for the same thing.</li>
+        <li><b>Only one language:</b> add <code>lang:ar</code> (Arabic), <code>lang:es</code> (Spanish), <code>lang:fa</code> (Persian) and so on to the search.</li>
+        <li><b>A specific period:</b> add <code>since:2025-03-01 until:2025-03-31</code>.</li>
+      </ul>
+    </details>
+  </div></section>
+
+  <section class="step"><header><span class="n">6</span><h2>Scroll</h2></header><div class="body">
+    <p>Scroll down slowly through the results for 3 to 5 minutes. Zeeschuimer saves every post that appears on your screen.</p>
+    <p class="small muted">To scroll automatically, you can add an auto-scroll add-on to Firefox. <span class="tbc">which one</span></p>
+    <div class="see"><b>You should see</b> the number next to X/Twitter in the Zeeschuimer panel go up as you scroll.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">7</span><h2>Repeat for your other queries</h2></header><div class="body">
+    <p>Go back to step 5 and do the same for each query. Zeeschuimer keeps adding to the same collection. Write down anything odd you notice, such as a query that returned mostly unrelated posts.</p>
+    <label class="f" for="notes">My notes</label>
+    <textarea id="notes" data-save="collectNotes" placeholder="e.g. الفاشر gave many news posts; بل بس gave mostly supporters' posts."></textarea>
+  </div></section>
+
+  <section class="step"><header><span class="n">8</span><h2>Download your posts</h2></header><div class="body">
+    <ol>
+      <li>Click the Zeeschuimer icon.</li>
+      <li>Next to X/Twitter, click the download button.</li>
+      <li>Save the file. Its name ends in <code>.ndjson</code>.</li>
+    </ol>
+    <div class="see"><b>You should see</b> the file in your Downloads folder. You will open it in the next step.</div>
+  </div></section>
+
+  <nav class="next" data-next="Read your data"></nav>
+</main>
+<script src="cases.js"></script>
+<script src="lab.js"></script>
+<script>
+"use strict";
+const { $, esc } = LAB;
+LAB.wireSaves();
+const el = $("#queries");
+if (LAB.needCase(el)) {
+  const p = LAB.curPair();
+  const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
+  el.innerHTML = `<p>Your pair follows <b>${esc(p.who)}</b>. Here are three words to start with${p.tbc ? ' <span class="tbc">draft: check with a speaker</span>' : ""}:</p>
+    <ul class="qlist">${p.queries.map((q, i) => `<li><span class="q" dir="auto">${esc(q)}</span>
+      <span class="g">${esc((p.gloss || [])[i] || "")}${(p.tbcIdx || []).includes(i) ? ' <span class="tbc">check</span>' : ""}</span>
+      <a class="btn small primary" href="${xURL(q)}" target="_blank" rel="noopener">Search on X</a></li>`).join("")}</ul>`;
+}
+</script>
+</body>
+</html>

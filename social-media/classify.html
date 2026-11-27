@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 Classify with an AI model · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">5</span> · Classify with an AI model</h1>
+  <p class="lede">An AI model can apply your labels to many posts quickly, but it makes mistakes. So first test it on the 20 posts you labelled yourself. Only if it mostly agrees with you, use it on everything.</p>
+  <div class="callout warm"><b>Check your office's rules.</b> Posts are public but contain personal data. Use an AI model your office allows for this.</div>
+
+  <h2 style="margin-top:36px">Test the AI model on your 20 posts</h2>
+
+  <section class="step"><header><span class="n">1</span><h2>Give it the instructions</h2></header><div class="body">
+    <p>Open your AI model in a new chat. Click the button, then paste into the chat. Don't send it yet.</p>
+    <div class="acts"><button type="button" class="btn primary" id="copyRules">Copy the instructions</button></div>
+    <details class="more"><summary>See the instructions</summary><div class="prompt" id="rules"></div></details>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Give it your 20 posts</h2></header><div class="body">
+    <p>Click the button, paste right after the instructions, and send.</p>
+    <div class="acts"><button type="button" class="btn primary" id="copySample">Copy my 20 posts</button><span class="msg" id="sampleMsg"></span></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Paste its answer here</h2></header><div class="body">
+    <p>Copy the AI model's whole answer and paste it in the box. I compare it with your own labels.</p>
+    <textarea id="answer" style="min-height:150px" placeholder="1900000000000,blame_other_side&#10;1900000000007,support_peace&#10;…"></textarea>
+    <div id="agree"></div>
+  </div></section>
+
+  <h2 style="margin-top:44px">Classify all your posts</h2>
+  <p class="muted">Only if the AI model agreed with you on most posts.</p>
+
+  <section class="step"><header><span class="n">4</span><h2>Send your posts in batches</h2></header><div class="body">
+    <p>AI models handle about 50 posts at a time. In a new chat, paste the instructions from step 1. Then:</p>
+    <ol>
+      <li><button type="button" class="btn small" id="copyBatch">Copy the next 50 posts</button> <span class="msg" id="batchMsg"></span></li>
+      <li>Paste and send. Copy the answer into the box in step 5.</li>
+      <li>Repeat until all batches are done.</li>
+    </ol>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Paste all the answers here</h2></header><div class="body">
+    <p>Paste each answer below the previous one. The count updates as you paste.</p>
+    <textarea id="all" data-save="allAnswers" style="min-height:150px"></textarea>
+    <div id="counts"></div>
+  </div></section>
+
+  <nav class="next" data-next="Discuss and report"></nav>
+</main>
+<script src="cases.js"></script>
+<script src="lab.js"></script>
+<script>
+"use strict";
+const { $, $$, esc, store, copy } = LAB;
+const P = LAB.posts(), byId = new Map(P.map(p => [p.id, p]));
+LAB.wireSaves();
+
+function rules() {
+  const c = LAB.curCase(), o = LAB.otherPair();
+  const L = store.get("codebook", "").trim() || "(write your labels on page 4 first)";
+  return `You will label social media posts about: ${c ? c.title : "[case]"}.
+
+Use ONLY these labels:
+${L}
+
+For each post, choose the one label that fits best. If none fits, use "other".
+
+Answer with one line per post, in this exact format and nothing else:
+id,label
+
+Example:
+1234567890,other
+
+Label every post, in the same order. No explanations.
+
+POSTS (id | account | text)`;
+}
+$("#rules").textContent = rules();
+$("#copyRules").onclick = () => copy(rules(), "Instructions copied");
+
+const S = store.get("sample", []);
+$("#copySample").onclick = () => {
+  if (!S.length) { $("#sampleMsg").className = "msg err"; $("#sampleMsg").textContent = "Pick and label 20 posts on page 4 first."; return; }
+  copy(S.map(LAB.line).join("\n"), "20 posts copied");
+};
+
+/* read "id,label" lines, tolerant of extra spaces, quotes, bullets or | */
+function parse(text) {
+  const out = new Map(), L = LAB.labels().map(l => l.toLowerCase());
+  text.split(/\r?\n/).forEach(line => {
+    const m = line.match(/(\d{3,})\D+?([A-Za-z_][\w -]*)/);
+    if (!m) return;
+    let lab = m[2].trim().toLowerCase().replace(/\s+/g, "_");
+    const hit = L.find(l => lab === l || lab.startsWith(l));
+    out.set(m[1], hit || lab);
+  });
+  return out;
+}
+
+function agreement() {
+  const ans = parse($("#answer").value);
+  const rows = S.filter(p => p.mine && ans.has(p.id)).map(p => ({ p, me: p.mine.toLowerCase(), ai: ans.get(p.id) }));
+  if (!$("#answer").value.trim()) { $("#agree").innerHTML = ""; return; }
+  if (!rows.length) { $("#agree").innerHTML = `<p class="msg err" style="margin-top:10px">I could not match the answer to your posts. Check that it has one line per post starting with the post's number, and that you labelled the posts on page 4.</p>`; return; }
+  const n = rows.length, same = rows.filter(r => r.me === r.ai).length, po = same / n;
+  const labs = [...new Set(rows.flatMap(r => [r.me, r.ai]))];
+  const pe = labs.reduce((s, l) => s + rows.filter(r => r.me === l).length / n * rows.filter(r => r.ai === l).length / n, 0);
+  const k = pe === 1 ? 1 : (po - pe) / (1 - pe);
+  const verdict = k >= 0.6 ? ["good", "Good agreement. You can use the AI model on all your posts, and mention this check in your report."]
+    : k >= 0.4 ? ["", "Moderate agreement. Look at the disagreements below: are your labels clear enough? Sharpen them on page 4 and try again."]
+    : ["bad", "Low agreement. Don't rely on the AI model's labels yet. Look at the disagreements, make your label definitions clearer, and test again."];
+  store.set("agreement", { n, pct: Math.round(po * 100), kappa: +k.toFixed(2) });
+  const dis = rows.filter(r => r.me !== r.ai);
+  $("#agree").innerHTML = `<div class="stats" style="margin-top:16px">
+      <div class="stat"><div class="v">${Math.round(po * 100)}%</div><div class="k">same label as you (${same} of ${n})</div></div>
+      <div class="stat"><div class="v">${k.toFixed(2)}</div><div class="k">agreement beyond chance (kappa)</div></div></div>
+    <div class="see" style="border-color:var(--${verdict[0] || "cyan"})"><b>${esc(verdict[1].split(".")[0])}.</b>${esc(verdict[1].slice(verdict[1].indexOf(".") + 1))}</div>
+    ${dis.length ? `<h3>Where you disagree</h3><div class="tw"><table><thead><tr><th>Post</th><th>You</th><th>AI model</th></tr></thead><tbody>
+      ${dis.map(r => `<tr><td class="txt" dir="auto">${esc(r.p.text)}</td><td>${esc(r.me)}</td><td>${esc(r.ai)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <details class="more"><summary>What is kappa?</summary><p class="small">The percentage alone can look good by luck, for example if almost every post gets the same label. Kappa corrects for that: 0 means no better than chance, 1 means perfect agreement. Above 0.6 is usually considered good. With only 20 posts, treat it as a rough guide.</p></details>`;
+}
+$("#answer").oninput = agreement;
+
+let batch = store.get("batch", 0);
+const total = Math.ceil(P.length / 50);
+function batchMsg() { $("#batchMsg").textContent = P.length ? (batch ? `Batch ${Math.min(batch, total)} of ${total} copied.` : `${total} batch${total === 1 ? "" : "es"} in total.`) : "Open your file on page 3 first."; }
+$("#copyBatch").onclick = () => {
+  if (!P.length) return batchMsg();
+  if (batch >= total) batch = 0;
+  copy(P.slice(batch * 50, batch * 50 + 50).map(LAB.line).join("\n"), `Batch ${batch + 1} of ${total} copied`);
+  batch++; store.set("batch", batch); batchMsg();
+};
+batchMsg();
+
+function counts() {
+  const ans = parse($("#all").value);
+  if (!ans.size) { $("#counts").innerHTML = ""; store.del("counts"); return; }
+  const by = new Map();
+  ans.forEach((lab, id) => { const o = by.get(lab) || { n: 0, eng: 0, acc: new Map() }; o.n++; const p = byId.get(id); if (p) { o.eng += p.eng; o.acc.set(p.author, (o.acc.get(p.author) || 0) + p.eng); } by.set(lab, o); });
+  const rows = [...by.entries()].sort((a, b) => b[1].n - a[1].n);
+  const max = Math.max(...rows.map(r => r[1].n));
+  store.set("counts", rows.map(([l, o]) => ({ label: l, n: o.n, top: [...o.acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]) })));
+  $("#counts").innerHTML = `<p class="small muted" style="margin-top:12px">${ans.size} of ${P.length} posts labelled.</p>
+    <div class="tw"><table><thead><tr><th>Label</th><th class="num">Posts</th><th style="width:30%"></th><th class="num">Engagement</th><th>Top accounts</th></tr></thead><tbody>
+    ${rows.map(([l, o]) => `<tr><td>${esc(l)}</td><td class="num">${o.n}</td><td><div class="bar" style="width:${100 * o.n / max}%"></div></td><td class="num">${o.eng.toLocaleString("en-US")}</td>
+      <td class="small">${[...o.acc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => "@" + esc(e[0])).join(", ")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+$("#all").addEventListener("input", counts);
+counts();
+</script>
+</body>
+</html>
