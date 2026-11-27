@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 Visualise · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>.chartbox svg text { font-family: var(--display) !important; }</style>
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">8</span> · Visualise</h1>
+  <p class="lede">Three charts help you see your results: who tells which story, which stories and actors get attention, and how stories rise and fall over time. Open the file the chatbot gave you, and the charts draw themselves.</p>
+
+  <section class="step"><header><span class="n">1</span><h2>Open your classified file</h2></header><div class="body">
+    <div class="drop" id="drop">
+      <label class="btn primary"><input type="file" id="file" accept=".xlsx,.csv,.txt" hidden>Choose your file</label>
+      <span>or drag it here: <b>classified-posts.xlsx</b> from step 7.</span>
+    </div>
+    <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
+    <p class="msg" id="msg"></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Who tells which story?</h2></header><div class="body">
+    <p>This <b>alluvial diagram</b> links each type of actor (left) to the narratives they put forward (right). The thicker the band, the more posts.</p>
+    <div class="acts"><span class="seg" id="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></div>
+    <div class="chartbox" id="alluvial"><p class="muted small">Open your file first.</p></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>What gets attention?</h2></header><div class="body">
+    <p>In this <b>circle packing</b>, each small circle is an account, sized by the engagement its posts received. Circles are grouped by type of actor, or by narrative.</p>
+    <div class="acts"><span class="seg" id="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Group by type of actor</button><button type="button" data-v="narrative" aria-pressed="false">Group by narrative</button></span></div>
+    <div class="chartbox" id="packing"><p class="muted small">Open your file first.</p></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">4</span><h2>How do stories change over time?</h2></header><div class="body">
+    <p>This <b>bump chart</b> shows each narrative as a stream. The thicker it is on a given day or week, the more posts; the order shows which narrative led.</p>
+    <div class="acts"><span class="seg" id="bcPeriod"><button type="button" data-v="day" aria-pressed="false">By day</button><button type="button" data-v="week" aria-pressed="true">By week</button></span></div>
+    <div class="chartbox" id="bump"><p class="muted small">Open your file first.</p></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
+    <p>Attach your classified file to a chat, then paste one of these requests. You can edit it first.</p>
+    <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Narratives by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
+    <textarea class="promptedit" id="vp" style="min-height:200px;margin-top:12px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copyVp">Copy the request</button></div>
+  </div></section>
+
+  <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
+  <nav class="next" data-next="Report"></nav>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@rawgraphs/rawgraphs-core@1.0.0/lib/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@rawgraphs/rawgraphs-charts@1.1.0/lib/index.umd.js"></script>
+<script src="cases.js"></script>
+<script src="demo.js"></script>
+<script src="lab.js"></script>
+<script>
+"use strict";
+const { $, $$, esc, store, copy, download } = LAB;
+const PAL = ["#2F555D", "#F5613B", "#5CBECF", "#B4518E", "#4D97A4", "#5E4483", "#C98500", "#0C3E7E", "#8A9A9E", "#E8A33D", "#7FB685", "#9B6B9E"];
+const opt = { alLeft: "actor_type", cpGroup: "actor_type", bcPeriod: "week" };
+let ROWS = [];
+
+/* ---------- read the classified file ---------- */
+const pick = (cols, names) => { const low = cols.map(c => c.toLowerCase().trim()); for (const n of names) { const i = low.indexOf(n); if (i >= 0) return cols[i]; } return ""; };
+const num = v => +String(v ?? "").replace(/[, ]/g, "") || 0;
+function normalise(rows) {
+  const cols = Object.keys(rows[0] || {});
+  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor_type", "actor type", "type_of_actor"]),
+    nar: pick(cols, ["narrative", "narratives", "stance", "argument"]), date: pick(cols, ["date", "timestamp", "created_at", "time"]),
+    eng: pick(cols, ["engagement"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]) };
+  const missing = [["narrative", m.nar], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
+  if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot added the new columns.`);
+  return rows.map(r => {
+    const d = new Date(r[m.date]); const day = isNaN(d) ? "" : d.toISOString().slice(0, 10);
+    let week = ""; if (day) { const w = new Date(day); w.setUTCDate(w.getUTCDate() - ((w.getUTCDay() + 6) % 7)); week = w.toISOString().slice(0, 10); }
+    return { author: String(r[m.author] || "unknown").replace(/^@/, ""), actor_type: String((m.at && r[m.at]) || "not labelled").trim().toLowerCase(),
+      narrative: String(r[m.nar] || "not labelled").trim().toLowerCase(), day, week,
+      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]), posts: 1 };
+  });
+}
+async function open(file) {
+  $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(file.name)) { const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); }
+    else rows = Papa.parse(await file.text(), { header: true, skipEmptyLines: true }).data;
+    ROWS = normalise(rows);
+    $("#msg").className = "msg ok"; $("#msg").textContent = `${ROWS.length.toLocaleString("en-US")} posts opened.`;
+    drawAll();
+  } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+}
+$("#file").onchange = e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ""; };
+const dz = $("#drop");
+["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => { if (e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
+$("#demo").onclick = () => {
+  const types = { northland_mfa: "government", unity_party_n: "politician", daily_north_news: "media", journalist_k: "media", fact_desk_region: "media", southland_voice: "media", peace_now_south: "activist", womens_dialogue_ns: "activist", southland_youth: "activist", diaspora_south_eu: "diaspora", north_veterans: "activist" };
+  const nar = t => /martyr|forget|accountable|invaders/i.test(t) ? "blame_other_side" : /dialogue|families|women|prices|commission/i.test(t) ? "support_peace" : /fake/i.test(t) ? "debunking" : /foreign|without asking/i.test(t) ? "distrust_of_deal" : "other";
+  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, actor_type: types[p.author] || "anonymous", narrative: nar(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes })));
+  $("#msg").className = "msg ok"; $("#msg").textContent = "Practice data opened (invented posts).";
+  drawAll();
+};
+
+/* ---------- charts ---------- */
+const scale = vals => ({ scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: vals.map((d, i) => ({ domain: d, range: PAL[i % PAL.length] })) });
+const uniq = (rows, k) => { const c = new Map(); rows.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]); };
+function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
+function render(el, impl, rows, types, mapping, vo) {
+  const box = $("#" + el); box.innerHTML = "";
+  const W = Math.min(1000, box.clientWidth - 30);
+  const parsed = raw.parseDataset(rows, types);
+  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.round(W * 0.55), background: "#ffffff", ...vo } }).renderToDOM(box); }
+  catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
+}
+function drawAlluvial() {
+  const top = topAccounts(12);
+  const left = opt.alLeft;
+  const rows = ROWS.map(r => ({ left: left === "author" ? (top.has(r.author) ? "@" + r.author : "other accounts") : r.actor_type, narrative: r.narrative }));
+  const L = uniq(rows, "left"), N = uniq(rows, "narrative");
+  render("alluvial", rawcharts.alluvialdiagram, rows, { left: "string", narrative: "string" }, { steps: { value: ["left", "narrative"] } },
+    { colorScale: scale([...L.map(v => "left - " + v), ...N.map(v => "narrative - " + v)]), showValues: true, linksOpacity: 0.6, nodesWidth: 8, nodesPadding: 8, marginLeft: 4, marginRight: 4 });
+}
+function drawPacking() {
+  const top = topAccounts(40), g = opt.cpGroup;
+  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "others", engagement: r.engagement }));
+  render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", engagement: "number" },
+    { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["account"], config: { aggregation: ["csvDistinct"] } } },
+    { colorScale: scale(uniq(rows, "group")), showHierarchyLabels: true, showLegend: true, legendWidth: 180, autoHideLabels: true });
+}
+function drawBump() {
+  const k = opt.bcPeriod === "day" ? "day" : "week";
+  const rows = ROWS.filter(r => r[k]).map(r => ({ period: r[k], narrative: r.narrative, posts: 1 }));
+  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this chart cannot be drawn.</p>'; return; }
+  render("bump", rawcharts.bumpchart, rows, { period: { type: "date", dateFormat: "YYYY-MM-DD" }, narrative: "string", posts: "number" },
+    { x: { value: "period" }, streams: { value: "narrative" }, size: { value: "posts", config: { aggregation: "sum" } } },
+    { colorScale: scale(uniq(rows, "narrative")), showLegend: true, legendWidth: 180, streamsPadding: 2 });
+}
+function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); }
+[["alLeft", drawAlluvial], ["cpGroup", drawPacking], ["bcPeriod", drawBump]].forEach(([id, fn]) => {
+  $$(`#${id} button`).forEach(b => b.onclick = () => { opt[id] = b.dataset.v; $$(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x === b)); if (ROWS.length) fn(); });
+});
+$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Open your file first."); download(b.dataset.svg + ".svg", new XMLSerializer().serializeToString(s), "image/svg+xml"); });
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 300); });
+
+/* ---------- chatbot requests ---------- */
+const VP = [
+`I attached a spreadsheet of social media posts that I classified, with the columns author, actor_type, narrative and a date. Make a stacked bar chart: one bar per type of actor (actor_type), split by narrative, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
+`I attached a spreadsheet of social media posts that I classified, with the columns author, actor_type, narrative and engagement (or likes, reposts and replies). Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their actor_type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a spreadsheet of social media posts that I classified, with a date column and a narrative column. Make a line chart with one line per narrative, showing the number of posts per week. Mark the three biggest peaks and list the dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+];
+let vpIdx = 0;
+$("#vp").value = VP[0];
+$$("#vpPick button").forEach(b => b.onclick = () => { vpIdx = +b.dataset.v; $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[vpIdx]; });
+$("#copyVp").onclick = () => copy($("#vp").value, "Request copied");
+</script>
+</body>
+</html>

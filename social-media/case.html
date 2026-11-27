@@ -9,13 +9,19 @@
 <body>
 <main class="wrap">
   <h1><span class="n">1</span> · Choose a case</h1>
-  <p class="lede">Your group of 3 or 4 picks one case. Click it on the map or in the list. Then each of you, alone or in a pair, chooses a different actor to follow.</p>
+  <p class="lede">Your group of 3 or 4 picks one case. Click it on the map or in the list to read what it is about and which actors are involved. You will decide who follows which actor in step 3.</p>
 
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
   <div id="chosen"></div>
 
-  <nav class="next" data-next="Collect posts"></nav>
+  <section style="margin-top:48px">
+    <h2>More cases to explore later</h2>
+    <p class="muted">Other questions you could study with the same method, after the lab. <span class="tbc">list to come from Emillie</span></p>
+    <div class="cases" id="moreCases"></div>
+  </section>
+
+  <nav class="next" data-next="Pick your platform"></nav>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
@@ -35,25 +41,22 @@ function renderCases() {
   $$("#cases .case").forEach(b => b.onclick = () => pick(b.dataset.c, true));
 }
 function pick(id, scroll) {
-  if (store.get("case") !== id) store.del("side");
   store.set("case", id);
   renderCases(); renderChosen(); markMap();
   if (scroll) $("#chosen").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function renderChosen() {
-  const c = LAB.curCase(), side = store.get("side");
+  const c = LAB.curCase();
   if (!c) { $("#chosen").innerHTML = ""; return; }
   $("#chosen").innerHTML = `<div class="chosen">
     <div class="t">${esc(c.title)}${c.status === "draft" ? TBC : ""}</div>
     <p>${esc(c.summary)}</p>
-    <p class="small muted">Our question: ${esc(c.focus)}</p>
-    <h3>Which actor will you follow?</h3>
-    <div class="sides">${c.pairs.map(p => `<button type="button" class="side" data-s="${p.side}" aria-pressed="${p.side === side}">
-      <span class="k">Actor ${"ABCDE".indexOf(p.side) + 1}</span><div class="w">${esc(p.who)}</div>${p.queries.length ? "" : '<div class="small muted">You will choose your own search words</div>'}</button>`).join("")}</div>
-    ${c.pairNote ? `<p class="small muted" style="margin-top:12px">${esc(c.pairNote)}${c.pairNoteTbc ? ' <span class="tbc">tbc</span>' : ""}</p>` : ""}
-    ${side ? `<div class="see"><b>Done.</b> You follow ${esc(c.pairs.find(p => p.side === side).who)}. Make sure the others in your group follow different actors. Continue to <a href="collect.html">2 Collect posts</a>.</div>` : ""}
+    <p><b>Our question:</b> ${esc(c.focus)}</p>
+    <h3>Actors in this case</h3>
+    <ul>${c.pairs.map(p => `<li>${esc(p.who)}</li>`).join("")}</ul>
+    ${c.pairNote ? `<p class="small muted">${esc(c.pairNote)}${c.pairNoteTbc ? ' <span class="tbc">tbc</span>' : ""}</p>` : ""}
+    <div class="see"><b>Saved.</b> Your group works on this case. Continue to <a href="platform.html">2 Pick your platform</a>.</div>
   </div>`;
-  $$("#chosen .side").forEach(b => b.onclick = () => { store.set("side", b.dataset.s); renderChosen(); toast("Saved. Continue to step 2."); });
 }
 function markMap() {
   const c = LAB.curCase();

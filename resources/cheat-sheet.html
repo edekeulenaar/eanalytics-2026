@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social media analysis cheat sheet · Social media lab</title>
+<meta name="description" content="The lab's steps, X search shortcuts and free tools for social media analysis, on one page.">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.prose h1 { margin-top: 0; } .prose h2 { margin-top: 40px; } .prose h3 { font-size: 13px; margin-top: 28px; }
+.prose table { font-size: 15.5px; margin: 10px 0 18px; display: block; overflow-x: auto; } .prose td, .prose th { min-width: 110px; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0; }
+.prose pre { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.prose pre code { background: none; padding: 0; }
+.prose em { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main class="wrap prose">
+<div class="acts" style="margin:0 0 26px"><button class="btn primary" onclick="print()">Print or save as PDF</button><a class="btn" href="social-media-analysis-cheat-sheet.md" download>Download as text</a></div>
+<h1>Social media analysis cheat sheet</h1>
+<p><em>eAnalytics 2026 · Social media lab · Emillie de Keulenaar</em>
+<em>Draft, 27 November 2026. Items marked <span class="tbc">tbc</span> still need checking. Tool information was read from the cited pages on 27 November 2026; tools change often, so check the link before you rely on one.</em></p>
+<hr />
+<h2>Part 1. The seven steps</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you do</th>
+<th>What you have at the end</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Choose a case</strong></td>
+<td>Form a group of 3 to 4. Name the conflict or process, your question, and the actors involved (one or more). Each person or pair follows one actor.</td>
+<td>One sentence: case and question. Who follows which actor.</td>
+<td>A question too broad to answer with posts.</td>
+</tr>
+<tr>
+<td><strong>2. Choose a platform</strong></td>
+<td>Check which platforms people in the country use (Semrush <em>Trending websites</em>, <a href="https://www.semrush.com/trending-websites/" target="_blank" rel="noopener">https://www.semrush.com/trending-websites/</a>). Pick two or three candidates, then one.</td>
+<td>Platform, and why.</td>
+<td>X is used by officials, media and diaspora, often not by most people in the country.</td>
+</tr>
+<tr>
+<td><strong>3. Design queries</strong></td>
+<td>Write search words in your actor's own language and terms. Test each one on the platform. Keep, change or drop.</td>
+<td>A table of queries and what each brings back.</td>
+<td>Words one actor uses and others do not. Sort by <em>Latest</em>, not <em>Top</em>.</td>
+</tr>
+<tr>
+<td><strong>4. Collect</strong></td>
+<td>Install Zeeschuimer in Firefox, log in with a work account, switch it on, search, scroll, download.</td>
+<td>A .csv or .ndjson file of posts.</td>
+<td>Zeeschuimer only captures what loads on your screen. Refresh after switching it on.</td>
+</tr>
+<tr>
+<td><strong>5. Read and label a sample</strong></td>
+<td>See who posts most and what travels furthest. Read the 10 most and 10 least engaged posts. Write 5 to 8 labels (<code>name: meaning</code>, plus <code>other</code>). Label each post.</td>
+<td>A codebook and 20 labelled posts.</td>
+<td>This sample over-represents loud accounts. It shows what gets attention, not how common a story is.</td>
+</tr>
+<tr>
+<td><strong>6. Classify with AI, then verify</strong></td>
+<td>Give an AI model your codebook and the 20 posts, without your labels. Compare its labels with yours (percent agreement and kappa). Sharpen labels, retest. Only then classify everything in batches of about 50.</td>
+<td>Labels for every post, and an agreement score.</td>
+<td>Kappa above 0.6 is usually good; 0.4 to 0.6 moderate; below 0.4 low (Landis &amp; Koch, 1977). With 20 posts, it is a rough guide.</td>
+</tr>
+<tr>
+<td><strong>7. Discuss and report</strong></td>
+<td>Bring your actors together as a group and compare how each talks about the issue and about the others. Write three to five findings and a statement of uncertainty.</td>
+<td>A one-page assessment.</td>
+<td>Never write "people think" when the data shows "these accounts posted".</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source for the steps: de Keulenaar, "eAnalytics 2026 exercises" (course notes) and the eAnalytics 2026 social media lab website.</em></p>
+<h3>X search shortcuts</h3>
+<p>Type these into the X search box, or use the form at <a href="https://x.com/search-advanced" target="_blank" rel="noopener">https://x.com/search-advanced</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>word1 word2</code></td>
+<td>Posts with both words</td>
+</tr>
+<tr>
+<td><code>word1 OR word2</code></td>
+<td>Posts with either word</td>
+</tr>
+<tr>
+<td><code>"exact phrase"</code></td>
+<td>That exact phrase</td>
+</tr>
+<tr>
+<td><code>-word</code></td>
+<td>Leave out posts with that word</td>
+</tr>
+<tr>
+<td><code>lang:ar</code></td>
+<td>Only Arabic (<code>es</code> Spanish, <code>fa</code> Persian, <code>ru</code> Russian, <code>hy</code> Armenian, <code>az</code> Azerbaijani <span class="tbc">tbc: check X supports hy and az</span>)</td>
+</tr>
+<tr>
+<td><code>from:account</code></td>
+<td>Only posts by that account</td>
+</tr>
+<tr>
+<td><code>since:2025-03-01 until:2025-03-31</code></td>
+<td>Only that period</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Bellingcat, "X/Twitter Advanced Search", <a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-advanced-search" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-advanced-search</a> (describes the same filters through the form; the typed shortcuts are taken from the lab website).</em></p>
+<h3>Statement of uncertainty: four questions</h3>
+<ol>
+<li>Whose voices does the data leave out?</li>
+<li>What might your search words have missed?</li>
+<li>How far can you trust the AI model's labels? (Give the agreement score.)</li>
+<li>Overall, how confident are you: low, moderate or high? Why?</li>
+</ol>
+<hr />
+<h2>Part 2. Tools</h2>
+<p><strong>How to read the table.</strong> "Data" and "Analyses" follow the cited source. "Use it to" is our suggestion for UN political analysis, not a claim made by the source. "Skill" is our estimate: <strong>none</strong> (website or add-on), <strong>some</strong> (accounts, settings, spreadsheets), <strong>technical</strong> (install software, command line, server).</p>
+<h3>A. Find out which platforms matter</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Data</th>
+<th>From where</th>
+<th>Analyses</th>
+<th>Use it to</th>
+<th>Cost · skill</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semrush Trending Websites</td>
+<td>Most visited websites by country</td>
+<td>Web traffic estimates</td>
+<td>Ranking</td>
+<td>Shortlist platforms for a country</td>
+<td>Free page · none</td>
+<td><a href="https://www.semrush.com/trending-websites/" target="_blank" rel="noopener">https://www.semrush.com/trending-websites/</a> (named in course notes)</td>
+</tr>
+<tr>
+<td>DataReportal <em>Digital 2026</em> reports</td>
+<td>Platform use by country</td>
+<td>Compiled by Kepios <span class="tbc">tbc on method</span></td>
+<td>Country reports</td>
+<td>Check whether a platform reaches the population you care about</td>
+<td>Free · none</td>
+<td><a href="https://datareportal.com/" target="_blank" rel="noopener">https://datareportal.com/</a> [our suggestion, not in course notes]</td>
+</tr>
+<tr>
+<td>StatCounter Social Media Stats</td>
+<td>Share of referral traffic by platform and country</td>
+<td>Web traffic</td>
+<td>Ranking over time</td>
+<td>Second check on platform use</td>
+<td>Free · none</td>
+<td><a href="https://gs.statcounter.com/social-media-stats" target="_blank" rel="noopener">https://gs.statcounter.com/social-media-stats</a> [our suggestion, not in course notes]</td>
+</tr>
+</tbody>
+</table>
+<h3>B. Collect posts</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Data</th>
+<th>From where</th>
+<th>Analyses</th>
+<th>Use it to</th>
+<th>Cost · skill</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Zeeschuimer</strong> (used in the lab)</td>
+<td>Posts and metadata that load in your browser; export as CSV or NDJSON, or send to 4CAT</td>
+<td>X, TikTok (posts, comments), Instagram (posts, reels), Threads, Truth Social, Gab, Pinterest, 9gag, Imgur, Douyin, RedNote (posts, comments), Weibo (posts, comments)</td>
+<td>None itself; feeds 4CAT or a spreadsheet</td>
+<td>Build a dataset from search results or an account's timeline</td>
+<td>Free · none</td>
+<td>DMI Tool Database; <a href="https://github.com/digitalmethodsinitiative/zeeschuimer" target="_blank" rel="noopener">https://github.com/digitalmethodsinitiative/zeeschuimer</a>; Bellingcat, <a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/zeeschuimer" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/zeeschuimer</a></td>
+</tr>
+<tr>
+<td><strong>Schuifmaat</strong></td>
+<td>Keeps scrolling X search results; waits and resumes when X stops loading</td>
+<td>X (interface must be in English)</td>
+<td>None</td>
+<td>Collect more posts with Zeeschuimer without scrolling by hand</td>
+<td>Free · none</td>
+<td>DMI Tool Database; <a href="https://github.com/digitalmethodsinitiative/schuifmaat" target="_blank" rel="noopener">https://github.com/digitalmethodsinitiative/schuifmaat</a></td>
+</tr>
+<tr>
+<td>FoxScroller</td>
+<td>General auto-scroll add-on</td>
+<td>Any website</td>
+<td>None</td>
+<td>Auto-scroll on platforms other than X</td>
+<td>Free · none</td>
+<td>Recommended in Zeeschuimer README; <a href="https://addons.mozilla.org/en-US/firefox/addon/foxscroller/" target="_blank" rel="noopener">https://addons.mozilla.org/en-US/firefox/addon/foxscroller/</a></td>
+</tr>
+<tr>
+<td><strong>4CAT</strong></td>
+<td>Datasets collected directly or imported</td>
+<td>Direct: Telegram, Bluesky, 4chan, 8kun, Tumblr, TikTok (from URLs). Import: Zeeschuimer data; CSV from other tools; YouTube via YouTube Data Tools</td>
+<td>Large library of "processors": word counts, co-occurrence, networks, timelines, media</td>
+<td>Telegram channels (not covered by Zeeschuimer); deeper analysis of Zeeschuimer files</td>
+<td>Free, open source · technical (Docker); none if someone gives you access to an existing instance</td>
+<td>DMI Tool Database; <a href="https://github.com/digitalmethodsinitiative/4cat" target="_blank" rel="noopener">https://github.com/digitalmethodsinitiative/4cat</a>; Bellingcat, <a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/4cat" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/4cat</a></td>
+</tr>
+<tr>
+<td>YouTube Data Tools</td>
+<td>Videos, channels and comments via the YouTube API</td>
+<td>YouTube</td>
+<td>Lists, networks <span class="tbc">tbc which modules are live</span></td>
+<td>Comments under key videos; channel networks</td>
+<td>Free · none</td>
+<td>DMI Tool Database; <a href="https://www.digitalmethods.net/Dmi/ToolYouTubeDataTools" target="_blank" rel="noopener">https://www.digitalmethods.net/Dmi/ToolYouTubeDataTools</a></td>
+</tr>
+<tr>
+<td>X Advanced Search</td>
+<td>Posts matching words, language, accounts, engagement thresholds, dates</td>
+<td>X</td>
+<td>Filtering</td>
+<td>Design and test queries before collecting</td>
+<td>Free (account) · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-advanced-search" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-advanced-search</a></td>
+</tr>
+<tr>
+<td>X Location Search</td>
+<td>Posts near coordinates or a place (based on user-added location, profile, or device location)</td>
+<td>X</td>
+<td>Filtering by place</td>
+<td>Check local conversation; note that few posts carry a location</td>
+<td>Free (account) · some</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-location-search" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/twitter-location-search</a></td>
+</tr>
+<tr>
+<td>Who Posted What</td>
+<td>Facebook keyword search within a day, month or year</td>
+<td>Facebook</td>
+<td>Filtering by date</td>
+<td>Find Facebook posts around an event</td>
+<td>Free · some</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/who-posted-what" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/who-posted-what</a></td>
+</tr>
+<tr>
+<td>Meta Content Library</td>
+<td>Eligible public posts</td>
+<td>Facebook, Instagram, Threads</td>
+<td>Search, near real time</td>
+<td>Systematic Facebook research (by application only)</td>
+<td>Approved academic and non-profit researchers; API via SOMAR has fees · technical</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/meta-content-library" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/meta-content-library</a></td>
+</tr>
+<tr>
+<td>Telemetry</td>
+<td>Public Telegram messages, groups and channels; boolean search; channel analytics</td>
+<td>Telegram</td>
+<td>Search, engagement, mentioned channels</td>
+<td>Find which Telegram channels discuss your case</td>
+<td>15 free searches/day · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/telemetry" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/telemetry</a></td>
+</tr>
+<tr>
+<td>TGStat</td>
+<td>Telegram channel and group statistics: subscribers, reach, views, shares, mentions</td>
+<td>Telegram</td>
+<td>Rankings, growth, citation index</td>
+<td>Size up channels, especially in Russian-speaking and post-Soviet contexts</td>
+<td><span class="tbc">tbc</span> · none. Russia-based; Bellingcat advises a research account</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/tgstat" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/tgstat</a></td>
+</tr>
+<tr>
+<td>Telemetrio</td>
+<td>Catalog of Telegram channels: country and category rankings, event tracking, API</td>
+<td>Telegram</td>
+<td>Rankings</td>
+<td>Find the most followed channels in a country</td>
+<td><span class="tbc">tbc</span> · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/telemetrio" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/telemetrio</a></td>
+</tr>
+<tr>
+<td>Telegago</td>
+<td>Google Custom Search over public Telegram content</td>
+<td>Telegram</td>
+<td>Search</td>
+<td>Quick keyword search of Telegram</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/telegago" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/telegago</a></td>
+</tr>
+<tr>
+<td>Open Measures</td>
+<td>Archives of fringe and alternative platforms; basic, boolean and advanced search</td>
+<td>4chan, 8kun, BitChute, Bluesky, Fediverse, Gab, Gettr, Odysee, Rumble, RuTube, Telegram, TikTok, Truth Social, VK and others</td>
+<td>Timeline, activity, link counter</td>
+<td>Track a narrative across fringe platforms</td>
+<td>Free public version (limited API, data at least six months old); paid Pro · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/open-measures" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/open-measures</a></td>
+</tr>
+<tr>
+<td>4plebs</td>
+<td>Archive of some 4chan boards</td>
+<td>4chan</td>
+<td>Search</td>
+<td>Read threads after 4chan deletes them</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/4plebs" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/4plebs</a></td>
+</tr>
+<tr>
+<td>DiscordChatExporter</td>
+<td>Discord messages, images, attachments, usernames, timestamps; HTML, CSV, JSON, TXT</td>
+<td>Discord</td>
+<td>None (archive)</td>
+<td>Archive a public Discord server you have joined</td>
+<td>Free, open source · some (desktop app) or technical (command line)</td>
+<td><a href="https://github.com/Tyrrrz/DiscordChatExporter" target="_blank" rel="noopener">https://github.com/Tyrrrz/DiscordChatExporter</a>; <a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/discord-chat-exporter" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/discord-chat-exporter</a></td>
+</tr>
+<tr>
+<td>TikTok hashtag analysis (Bellingcat)</td>
+<td>TikTok posts and videos for a set of hashtags, over time</td>
+<td>TikTok</td>
+<td>Hashtag analysis</td>
+<td>Track hashtags over weeks</td>
+<td>Free, open source · technical (Python)</td>
+<td><a href="https://github.com/bellingcat/tiktok-hashtag-analysis" target="_blank" rel="noopener">https://github.com/bellingcat/tiktok-hashtag-analysis</a> (listed on Bellingcat's TikTok page)</td>
+</tr>
+<tr>
+<td>Instaloader</td>
+<td>Instagram pictures and videos with metadata</td>
+<td>Instagram</td>
+<td>None</td>
+<td>Archive posts from public accounts</td>
+<td>Free, open source · technical (Python)</td>
+<td><a href="https://instaloader.github.io" target="_blank" rel="noopener">https://instaloader.github.io</a>; <a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/instaloader" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/instaloader</a></td>
+</tr>
+<tr>
+<td>Zoekplaatje</td>
+<td>Search engine results as you see them; CSV</td>
+<td>Google, Bing, DuckDuckGo, Yandex, Baidu, Seznam, Najdi.si</td>
+<td>None itself</td>
+<td>Compare what search engines show for the same query in different languages</td>
+<td>Free · none</td>
+<td>DMI Tool Database; <a href="https://github.com/digitalmethodsinitiative/zoekplaatje" target="_blank" rel="noopener">https://github.com/digitalmethodsinitiative/zoekplaatje</a></td>
+</tr>
+</tbody>
+</table>
+<h3>C. Analyse what you collected</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Data</th>
+<th>From where</th>
+<th>Analyses</th>
+<th>Use it to</th>
+<th>Cost · skill</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4CAT processors</td>
+<td>Any 4CAT dataset</td>
+<td>See section B</td>
+<td>Word frequencies, co-hashtags, mention networks, timelines, image walls and more</td>
+<td>Go beyond the spreadsheet</td>
+<td>Free · technical (or access to an instance)</td>
+<td><a href="https://github.com/digitalmethodsinitiative/4cat" target="_blank" rel="noopener">https://github.com/digitalmethodsinitiative/4cat</a></td>
+</tr>
+<tr>
+<td>Table 2 Net (Médialab Sciences Po)</td>
+<td>Any spreadsheet</td>
+<td>Your data</td>
+<td>Turns two columns (for example account and hashtag) into a network file</td>
+<td>Map which accounts share which hashtags or links</td>
+<td>Free · some (then Gephi to view)</td>
+<td>DMI Tool Database; <a href="https://www.digitalmethods.net/Dmi/ToolTableToNet" target="_blank" rel="noopener">https://www.digitalmethods.net/Dmi/ToolTableToNet</a></td>
+</tr>
+<tr>
+<td>Triangulation / Compare Lists</td>
+<td>Two or more lists</td>
+<td>Your data</td>
+<td>Overlap and differences between lists, Venn diagram</td>
+<td>Which accounts or links are shared by two actors</td>
+<td>Free · none</td>
+<td>DMI Tool Database (status not checked <span class="tbc">tbc</span>)</td>
+</tr>
+<tr>
+<td>Expand Tiny URLs</td>
+<td>Shortened links</td>
+<td>Your data</td>
+<td>Expands bit.ly and similar links</td>
+<td>See where posts actually send people</td>
+<td>Free · none</td>
+<td>DMI Tool Database (status not checked <span class="tbc">tbc</span>)</td>
+</tr>
+<tr>
+<td>Harvester</td>
+<td>Text or page source</td>
+<td>Your data</td>
+<td>Extracts a clean list of URLs</td>
+<td>Pull every link out of a set of posts</td>
+<td>Free · none</td>
+<td>DMI Tool Database (status not checked <span class="tbc">tbc</span>)</td>
+</tr>
+<tr>
+<td>Raw Text to Tag Cloud</td>
+<td>Raw text</td>
+<td>Your data</td>
+<td>Word counts, tag cloud</td>
+<td>A first look at frequent words</td>
+<td>Free · none</td>
+<td>DMI Tool Database (status not checked <span class="tbc">tbc</span>)</td>
+</tr>
+<tr>
+<td>OSoMeNet (successor to Hoaxy, retired July 2025)</td>
+<td>Posts matching a topic</td>
+<td>Bluesky, X <span class="tbc">tbc for OSoMeNet</span></td>
+<td>Spread graphs: who shares what, from whom</td>
+<td>See how a claim travels between accounts</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/hoaxy" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/hoaxy</a></td>
+</tr>
+<tr>
+<td>Bluesky Network Analyzer (BskyFollowFinder)</td>
+<td>Follow relations</td>
+<td>Bluesky</td>
+<td>Accounts followed by a profile's contacts but not by the profile</td>
+<td>Expand a list of relevant accounts</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/bluesky-network-analyzer" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/bluesky-network-analyzer</a></td>
+</tr>
+<tr>
+<td>Your AI model</td>
+<td>Posts you paste or upload</td>
+<td>Your data</td>
+<td>Label suggestions, classification with your codebook, summaries, charts</td>
+<td>Steps 5c and 6, <strong>only after the agreement check</strong></td>
+<td>Depends on your office's approved tool · none</td>
+<td>Lab method; see the chatbot file</td>
+</tr>
+</tbody>
+</table>
+<h3>D. Put online talk in context (conflict events and verification)</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Data</th>
+<th>From where</th>
+<th>Analyses</th>
+<th>Use it to</th>
+<th>Cost · skill</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACLED</td>
+<td>Political violence and protest events: dates, places, actors, fatalities; updated weekly</td>
+<td>Not social media (coded event data)</td>
+<td>Dashboards, trends, alerts (CAST), country profiles</td>
+<td>Compare spikes in online talk with events on the ground</td>
+<td>Free myACLED account for most downloads · some</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/acled" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/acled</a></td>
+</tr>
+<tr>
+<td>LiveUAMap</td>
+<td>Mapped reports of geopolitical events, conflicts and crises</td>
+<td>News and social media reports</td>
+<td>Map</td>
+<td>Quick picture of where events are reported</td>
+<td><span class="tbc">tbc</span> · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/liveuamap" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/liveuamap</a></td>
+</tr>
+<tr>
+<td>Open Source Munitions Portal</td>
+<td>Over 1,000 verified images of functioned munitions</td>
+<td>Verified image library</td>
+<td>Visual comparison</td>
+<td>Check claims about weapons in images shared online</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/open-source-munitions-portal" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/open-source-munitions-portal</a></td>
+</tr>
+<tr>
+<td>Bulletpicker</td>
+<td>Ammunition manuals and guidebooks from several armed forces</td>
+<td>Document library</td>
+<td>Reference</td>
+<td>Identify ordnance in images (reference only)</td>
+<td>Free · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/bulletpicker" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/bulletpicker</a></td>
+</tr>
+<tr>
+<td>CAT-UXO</td>
+<td>Reference for explosive ordnance disposal professionals</td>
+<td>Reference library</td>
+<td>Reference</td>
+<td>Identify ordnance in images (reference only)</td>
+<td><span class="tbc">tbc</span> · none</td>
+<td><a href="https://bellingcat.gitbook.io/toolkit/more/all-tools/cat-uxo" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/more/all-tools/cat-uxo</a></td>
+</tr>
+</tbody>
+</table>
+<p><em>Bellingcat's Conflict category also lists the Police Records Access Project (California law enforcement records), left out here as outside the scope of the lab.</em></p>
+<h3>Left out on purpose</h3>
+<p>Bellingcat's social media pages also list tools that look up a person by username, email or phone number (for example Sherlock, WhatsMyName, Holehe, Have I Been Pwned, Blackbird, GHunt, and Telegram phone number checkers). We leave them out: the lab studies narratives and public actors, not private individuals, and profiling individuals raises data protection concerns under the UN <em>Personal Data Protection and Privacy Principles</em> (High-Level Committee on Management, 2018). The DMI Tool Database also lists many deprecated tools (for example DMI-TCAT and Netvizz), which no longer work.</p>
+<hr />
+<h2>Sources</h2>
+<ul>
+<li>de Keulenaar, E. (2026). <em>eAnalytics 2026 exercises</em> and <em>eAnalytics 2026 social media lab</em> website. Course materials, UN DPPA eAnalytics and Innovation Course, New York, 1–4 December 2026.</li>
+<li>Digital Methods Initiative. <em>Tool Database</em>. <a href="https://www.digitalmethods.net/Dmi/ToolDatabase" target="_blank" rel="noopener">https://www.digitalmethods.net/Dmi/ToolDatabase</a>. Read 27 November 2026.</li>
+<li>Bellingcat. <em>Online Investigation Toolkit</em>: "Social Media" (<a href="https://bellingcat.gitbook.io/toolkit/categories/social-media" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/categories/social-media</a>, with its Facebook, Instagram, Telegram, TikTok, Twitter/X, YouTube, Other Platforms and Multiple Platforms pages) and "Conflict" (<a href="https://bellingcat.gitbook.io/toolkit/categories/conflict" target="_blank" rel="noopener">https://bellingcat.gitbook.io/toolkit/categories/conflict</a>). Individual tool pages cited in the tables. Read 27 November 2026.</li>
+<li>README files of Zeeschuimer, Schuifmaat, 4CAT, Zoekplaatje (Digital Methods Initiative), tiktok-hashtag-analysis and instagram-location-search (Bellingcat). Read 27 November 2026.</li>
+<li>Landis, J. R., &amp; Koch, G. G. (1977). The measurement of observer agreement for categorical data. <em>Biometrics</em>, 33(1), 159–174.</li>
+<li>UN High-Level Committee on Management (2018). <em>Personal Data Protection and Privacy Principles</em>.</li>
+</ul>
+</main>
+<script src="../social-media/lab.js"></script>
+</body>
+</html>

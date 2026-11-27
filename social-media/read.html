@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 Get to know your data · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">5</span> · Get to know your data</h1>
+  <p class="lede">Before any analysis, read what you collected. Open <b>my-posts.xlsx</b> from your Downloads folder by double-clicking it. It opens in Excel. Then answer three questions.</p>
+  <p class="small muted">The pictures below show Excel with invented posts. Google Sheets and Numbers work the same way: in Google Sheets, first click <b>Data → Create a filter</b> to get the small arrows on each column.</p>
+
+  <section class="step"><header><span class="n">1</span><h2>What are the top posts?</h2></header><div class="body">
+    <ol>
+      <li>Find the <b>engagement</b> column. It adds up likes, reposts, replies and quotes.</li>
+      <li>Click the small arrow next to its name.</li>
+      <li>Click <b>Sort Largest to Smallest</b>.</li>
+    </ol>
+    <div class="sheet" style="max-width:860px;min-height:270px">
+      <span class="bar">my-posts.xlsx</span>
+      <table><thead><tr><th class="rn"></th><th>date <span class="arr">▾</span></th><th>author <span class="arr">▾</span></th><th>body <span class="arr">▾</span></th><th>likes <span class="arr">▾</span></th><th class="hl">engagement <span class="arr">▾</span></th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td>northland_mfa</td><td>The treaty betrays our martyrs…</td><td>3264</td><td>4012</td></tr>
+          <tr><td class="rn">3</td><td>2026-09-11</td><td>citizen_r</td><td>Prices fell since the crossing…</td><td>12</td><td>15</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-07</td><td>southland_voice</td><td>They call it peace, but…</td><td>1880</td><td>2410</td></tr>
+          <tr><td class="rn">5</td><td>2026-09-14</td><td>journalist_k</td><td>Joint commission meets again…</td><td>140</td><td>171</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-02</td><td>daily_north_news</td><td>Never forget what they did…</td><td>2247</td><td>2903</td></tr>
+        </tbody></table>
+      <div class="menu" style="right:18px;top:62px">
+        <div class="on">↓ Sort Largest to Smallest</div><div>↑ Sort Smallest to Largest</div><div>Sort by Color</div><hr><div>☐ Number Filters</div>
+      </div>
+    </div>
+    <div class="see"><b>You should see</b> the posts that got the most attention at the top. Read the first 10. What do they say? Who posted them?</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Who are the main actors?</h2></header><div class="body">
+    <p>Look at the <b>author</b> column: it shows the account that wrote each post. With the posts still sorted by engagement, which accounts appear again and again near the top? Are they officials, media, activists, or anonymous accounts?</p>
+    <div class="sheet" style="max-width:860px">
+      <span class="bar">my-posts.xlsx · sorted by engagement</span>
+      <table><thead><tr><th class="rn"></th><th>date <span class="arr">▾</span></th><th class="hl">author <span class="arr">▾</span></th><th>author_name</th><th>body</th><th>engagement <span class="arr">▾</span></th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td>The treaty betrays our martyrs…</td><td>4012</td></tr>
+          <tr><td class="rn">3</td><td>2026-09-02</td><td class="hl">daily_north_news</td><td>Daily North</td><td>Never forget what they did…</td><td>2903</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-12</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td>Fake video circulating…</td><td>2855</td></tr>
+          <tr><td class="rn">5</td><td>2026-09-07</td><td class="hl">southland_voice</td><td>Southland Voice</td><td>They call it peace, but…</td><td>2410</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-19</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td>Dialogue is the only way…</td><td>2331</td></tr>
+        </tbody></table>
+    </div>
+    <div class="see"><b>Write down</b> the five accounts that matter most. The <b>author_name</b> and <b>followers</b> columns help you tell who they are.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>What do they say?</h2></header><div class="body">
+    <p>Now read what each main actor posts. Show only one account's posts at a time:</p>
+    <ol>
+      <li>Click the small arrow next to <b>author</b>.</li>
+      <li>Untick <b>(Select All)</b>, then tick one account. Click <b>OK</b>.</li>
+      <li>Read the <b>body</b> column: that is the text of each post. What arguments, stances or stories come back?</li>
+      <li>To see all posts again, click the arrow and tick <b>(Select All)</b>.</li>
+    </ol>
+    <div class="sheet" style="max-width:860px;min-height:300px">
+      <span class="bar">my-posts.xlsx</span>
+      <table><thead><tr><th class="rn"></th><th>date</th><th class="hl">author <span class="arr">▾</span></th><th>body</th><th>engagement</th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td>northland_mfa</td><td class="wrap hl">The treaty betrays our martyrs. No corridor through our land.</td><td>4012</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-12</td><td>northland_mfa</td><td class="wrap hl">Fake video circulating: this footage is from 2019, not from last night.</td><td>2855</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-19</td><td>northland_mfa</td><td class="wrap hl">Dialogue is the only way forward. Support the talks in Geneva.</td><td>2331</td></tr>
+        </tbody></table>
+      <div class="menu" style="left:150px;top:62px">
+        <div>↓ Sort A to Z</div><hr><div>☐ (Select All)</div><div>☐ citizen_r</div><div>☐ daily_north_news</div><div class="on">☑ northland_mfa</div><div>☐ southland_voice</div>
+      </div>
+    </div>
+  </div></section>
+
+  <div class="callout talk"><b>Talk with your group.</b> Who are the top accounts for each actor? Do a few accounts get most of the attention? Is there anything in your file that does not belong to your case? If so, which query brought it in?</div>
+
+  <nav class="next" data-next="Label a sample"></nav>
+</main>
+<script src="lab.js"></script>
+</body>
+</html>

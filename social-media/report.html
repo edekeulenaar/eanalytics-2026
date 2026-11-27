@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6 Discuss and report · Social media lab</title>
+<title>9 Report · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">6</span> · Discuss and report</h1>
-  <p class="lede">Bring your group together: everyone who followed an actor in your case. Compare what each actor says, then write a short assessment for a colleague who was not in the room.</p>
+  <h1><span class="n">9</span> · Report</h1>
+  <p class="lede">Bring your group together, compare what each actor says, and write a short assessment for a colleague who was not in the room. Then present it to everyone.</p>
 
   <section class="step"><header><span class="n">1</span><h2>Discuss in your group</h2></header><div class="body">
     <ul>
-      <li>How did you check the AI model's labels? Would you trust them?</li>
+      <li>How did you check the chatbot's labels? Would you trust them?</li>
       <li>Whose voices are in your data, and whose are missing?</li>
       <li>Which other platforms should you look at for this case?</li>
       <li>What other questions could you ask of this data?</li>
@@ -21,7 +21,7 @@
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>What did you find?</h2></header><div class="body">
-    <p>Three to five points: the main stories, who tells them, and how far they travel. I filled in the numbers from step 5 if you pasted the AI model's answers there. Edit freely.</p>
+    <p>Three to five points: the main stories, who tells them, how far they travel, and how they change over time. Use your charts from step 8.</p>
     <textarea id="findings" data-save="r_findings" style="min-height:150px"></textarea>
   </div></section>
 
@@ -31,7 +31,7 @@
     <textarea id="u1" data-save="r_missing" placeholder="e.g. People inside the country who are not on X; people who post in other languages."></textarea>
     <label class="f" for="u2">What might your search words have missed?</label>
     <textarea id="u2" data-save="r_queries" placeholder="e.g. Our words are used more by one side; we searched only one week."></textarea>
-    <label class="f" for="u3">How far can you trust the AI model's labels?</label>
+    <label class="f" for="u3">How far can you trust the chatbot's labels?</label>
     <textarea id="u3" data-save="r_ai"></textarea>
     <label class="f" for="conf">Overall, how confident are you in your findings?</label>
     <select id="conf" data-save="r_conf"><option value="">Choose…</option><option>Low</option><option>Moderate</option><option>High</option></select>
@@ -43,7 +43,18 @@
       <button type="button" class="btn" id="dl">Download it</button>
     </div>
     <p class="small muted" style="margin-top:10px">Paste it into an email or a Word document. It includes your case, search words, labels and the agreement check from earlier steps.</p>
-    <details class="more"><summary>Preview</summary><div class="prompt" id="preview" style="font-family:var(--body);font-size:15px;max-height:none"></div></details>
+    <details class="more"><summary>Preview</summary><div class="prompt" id="preview" style="font-family:var(--body);font-size:16px;max-height:none"></div></details>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Present to everyone</h2></header><div class="body">
+    <p>Each group has about 5 minutes. A simple structure:</p>
+    <ol>
+      <li><b>Your case and question</b>, in one sentence.</li>
+      <li><b>Your data:</b> platform, queries, number of posts, dates.</li>
+      <li><b>One chart</b> from step 8, and what it shows.</li>
+      <li><b>Your main findings</b>, one per actor.</li>
+      <li><b>How sure you are</b>, and what would make you surer.</li>
+    </ol>
   </div></section>
 
   <nav class="next"></nav>
@@ -53,12 +64,8 @@
 <script>
 "use strict";
 const { $, $$, store } = LAB;
-const ag = store.get("agreement", null), counts = store.get("counts", null);
-if (!store.get("f:r_findings") && counts && counts.length) {
-  const tot = counts.reduce((s, c) => s + c.n, 0);
-  store.set("f:r_findings", counts.filter(c => c.label !== "other").slice(0, 4).map(c => `- ${c.label}: ${Math.round(100 * c.n / tot)}% of labelled posts; most engaged accounts ${c.top.map(a => "@" + a).join(", ")}.`).join("\n"));
-}
-if (!store.get("f:r_ai") && ag) store.set("f:r_ai", `On ${ag.n} posts we labelled ourselves, the AI model gave the same label ${ag.pct}% of the time (kappa ${ag.kappa}).`);
+const ag = store.get("agreement", null);
+if (!store.get("f:r_ai") && ag) store.set("f:r_ai", `We checked ${ag.n} rows by hand and agreed with the chatbot's labels on ${ag.pct}% of them.`);
 LAB.wireSaves();
 
 function report() {
@@ -67,18 +74,19 @@ function report() {
   const dates = P.map(x => x.date).filter(d => /^\d{4}-/.test(d)).sort();
   return [
     `${c ? c.title : "Social media assessment"}`,
-    p ? `Actor followed: ${p.who}` : "",
+    "",
     new Date().toISOString().slice(0, 10),
     "",
     "QUESTION",
     c ? c.focus : "",
     "",
     "DATA",
-    `Platform: X. Search words: ${LAB.words().join(", ") || "(none)"}.`,
+    `Platform: X. Queries: ${store.get("confirmed", []).map(q => `${q.query} (${q.actor})`).join("; ") || "(none confirmed)"}.`,
     P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
-    store.get("f:collectNotes", "") ? `Notes: ${store.get("f:collectNotes", "")}` : "",
+    store.get("f:queryNotes", "") ? `Notes: ${store.get("f:queryNotes", "")}` : "",
+    `Sample: ${store.get("sampleMethod", "(not recorded)")}.`,
     "",
-    "LABELS",
+    "CODEBOOK",
     store.get("codebook", "") || "(none)",
     "",
     "FINDINGS",
@@ -88,8 +96,7 @@ function report() {
     `Overall confidence: ${$("#conf").value || "(not chosen)"}.`,
     `Voices left out: ${v("u1")}`,
     `Search limits: ${v("u2")}`,
-    `AI labels: ${v("u3")}`,
-    "Sample: 10 most and 10 least engaged posts, which over-represents loud accounts.",
+    `Chatbot labels: ${v("u3")}`,
     "These findings describe posts found with the words above, on one platform, in one period. They do not measure public opinion in the country as a whole.",
   ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
 }

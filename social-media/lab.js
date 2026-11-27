@@ -15,15 +15,18 @@ const LAB = (() => {
 
   /* ---------- page chrome ---------- */
   const PAGES = [
-    ["index.html", "Instructions"], ["case.html", "1 Case"], ["collect.html", "2 Collect"],
-    ["explore.html", "3 Read"], ["sample.html", "4 Label"], ["classify.html", "5 Classify"], ["report.html", "6 Report"],
+    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform"], ["query.html", "3 Query"],
+    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Label"], ["classify.html", "7 Classify"],
+    ["visualise.html", "8 Visualise"], ["report.html", "9 Report"], ["resources.html", "Resources"],
   ];
   function chrome() {
-    const here = location.pathname.split("/").pop() || "index.html";
+    const inLab = /\/social-media\//.test(location.pathname);
+    const base = inLab ? "" : "../social-media/";
+    const here = inLab ? (location.pathname.split("/").pop() || "index.html") : "resources.html";
     const top = document.createElement("div");
     top.innerHTML = `<div class="band"></div><div class="top"><div class="in">
       <a class="brand" href="../">eAnalytics 2026<small>Social media lab</small></a>
-      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
     </div></div>`;
     document.body.prepend(...top.childNodes);
     const foot = document.createElement("footer");
@@ -73,6 +76,8 @@ const LAB = (() => {
   const iso = v => {
     if (v === undefined || v === null || v === "") return "";
     if (typeof v === "number" || /^\d{9,13}$/.test(String(v))) { const n = +v; return new Date(n < 1e12 ? n * 1000 : n).toISOString(); }
+    const m = String(v).match(/^(\d{4}-\d{2}-\d{2})[ T]?(\d{2}:\d{2}(:\d{2})?)?/);
+    if (m) return m[1] + "T" + (m[2] || "00:00") + (m[3] ? "" : ":00") + "Z";
     const d = new Date(v); return isNaN(d) ? String(v) : d.toISOString();
   };
 
@@ -120,21 +125,25 @@ const LAB = (() => {
     const cols = Object.keys(rows[0] || {}), m = {};
     for (const k in COLS) m[k] = guess(cols, COLS[k]);
     if (!m.text || !m.author) return null;
-    return rows.map((r, i) => ({ id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), text: String(r[m.text] || ""),
+    return rows.map((r, i) => ({ _raw: r, id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), text: String(r[m.text] || ""),
       date: iso(m.date ? r[m.date] : ""), likes: num(r[m.likes]), reposts: num(r[m.reposts]), replies: num(r[m.replies]), quotes: num(r[m.quotes]), url: m.url ? String(r[m.url] || "") : "" }));
   }
 
   async function readFiles(files) {
     const items = [], rows = [];
     for (const f of files) {
-      const text = (await f.text()).trim();
-      if (/\.(ndjson|jsonl|json)$/i.test(f.name) || text.startsWith("{") || text.startsWith("[")) {
+      const text = /\.xlsx?$/i.test(f.name) ? "" : (await f.text()).trim();
+      if (/\.(ndjson|jsonl|json)$/i.test(f.name) || (text && (text.startsWith("{") || text.startsWith("[")))) {
         if (text.startsWith("[")) { try { items.push(...JSON.parse(text)); } catch {} }
         else text.split(/\r?\n/).forEach(l => { if (l.trim()) { try { items.push(JSON.parse(l)); } catch {} } });
+      } else if (/\.xlsx?$/i.test(f.name) && typeof XLSX !== "undefined") {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+        rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }));
       } else rows.push(...Papa.parse(text, { header: true, skipEmptyLines: true }).data);
     }
     let posts = items.length ? items.map(fromZee) : rows.length ? fromCSV(rows) : [];
     if (posts === null) throw new Error("I could not find the columns with the text and the account name in this file.");
+    posts.forEach(p => { p.eng = (p.likes || 0) + (p.reposts || 0) + (p.replies || 0) + (p.quotes || 0); });
     posts = posts.filter(p => p.text || p.author);
     const seen = new Set();
     posts = posts.filter(p => { const k = p.id || p.text; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -143,7 +152,7 @@ const LAB = (() => {
   }
   function savePosts(posts, name) {
     posts.forEach(p => { p.eng = p.likes + p.reposts + p.replies + p.quotes; });
-    const ok = store.set("posts", posts);
+    const ok = store.set("posts", posts.map(({ _raw, ...p }) => p));
     store.set("postsName", name || "");
     store.del("sample"); store.del("batch");
     return ok;
