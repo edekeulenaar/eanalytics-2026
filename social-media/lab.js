@@ -31,7 +31,7 @@ const LAB = (() => {
   /* ---------- page chrome ---------- */
   const PAGES = [
     ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform", "off"], ["query.html", "3 Queries"],
-    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Sample & classify"],
+    ["collect.html", "4 Collect"], ["read.html", "5 Read", "off"], ["label.html", "6 Sample & classify"],
     ["visualise.html", "7 Visualise"], ["report.html", "8 Verify"], ["resources.html", "Resources"],
   ];
   function chrome() {
@@ -41,7 +41,7 @@ const LAB = (() => {
     const top = document.createElement("div");
     top.innerHTML = `<div class="band"></div><div class="top"><div class="in">
       <a class="brand" href="../">eAnalytics 2026<small>Social media lab</small></a>
-      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t, off]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}${off ? ' class="off" title="Not used today: we all work on X"' : ""}>${t}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t, off]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}${off ? ' class="off" title="Optional for this short exercise"' : ""}>${t}</a>`).join("")}</nav>
     </div></div>`;
     document.body.prepend(...top.childNodes);
     const foot = document.createElement("footer");

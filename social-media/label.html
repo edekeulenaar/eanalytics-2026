@@ -44,7 +44,7 @@
     </ol>
     <textarea class="promptedit" id="askA" style="min-height:300px"></textarea>
     <div class="acts"><button type="button" class="btn primary" id="copyA">Copy the message</button><button type="button" class="btn small" id="resetA">Undo my edits</button></div>
-    <figure class="half"><img src="../assets/img/lab/chatbot-prompt.png" alt="A chat with an attached spreadsheet and the message asking for other actor types and positions." loading="lazy"><figcaption>What it looks like in the chat: the attached file above your message.</figcaption></figure>
+    <figure class="half"><img src="../assets/img/lab/chatbot-prompt-v2.png" alt="A chat with an attached spreadsheet and the message asking for other actor types and positions." loading="lazy"><figcaption>What it looks like in the chat: the attached file above your message.</figcaption></figure>
   </div></section>
 
   <section class="step"><header><span class="n">5</span><h2>Check the final list, then classify all posts</h2></header><div class="body">
@@ -103,10 +103,10 @@ showData();
 
 /* ---------- sampling ---------- */
 const METHODS = [
-  ["extremes", "Most and least engaged", "The 10 posts with the most engagement and the 10 with the least. Shows what gets attention and what is ignored, but favours loud accounts."],
-  ["random", "Random", "30 posts picked at random. Best for seeing how common a position is, but you may miss rare ones."],
-  ["accounts", "Main accounts", "3 random posts from each of the 10 most engaged accounts. Shows what the main actors say."],
-  ["time", "Spread over time", "Posts spread evenly across the days you collected. Shows how the conversation changes."],
+  ["extremes", "Most and least engaged", "The 5 posts with the most engagement and the 5 with the least. Shows what gets attention and what is ignored, but favours loud accounts."],
+  ["random", "Random", "10 posts picked at random. Best for seeing how common a position is, but you may miss rare ones."],
+  ["accounts", "Main accounts", "2 random posts from each of the 5 most engaged accounts. Shows what the main actors say."],
+  ["time", "Spread over time", "10 posts spread evenly across the days you collected. Shows how the conversation changes."],
 ];
 let method = store.get("method", "extremes");
 function renderMethods() {
@@ -121,15 +121,15 @@ function draw() {
   if (store.get("sample", []).length && !confirm("Draw a new sample? Codes you already entered are kept, but the list of posts to code changes.")) return;
   let S = [];
   if (method === "extremes") {
-    const top = [...P].sort((a, b) => b.eng - a.eng).slice(0, 10), ids = new Set(top.map(p => p.id));
-    S = [...top.map(p => [p.id, "most engaged"]), ...[...P].sort((a, b) => a.eng - b.eng).filter(p => !ids.has(p.id)).slice(0, 10).map(p => [p.id, "least engaged"])];
-  } else if (method === "random") S = shuffle(P).slice(0, 30).map(p => [p.id, "random"]);
-  else if (method === "accounts") LAB.accounts(P).sort((a, b) => b.eng - a.eng).slice(0, 10).forEach(a => S.push(...shuffle(a.posts).slice(0, 3).map(p => [p.id, "@" + a.author])));
+    const top = [...P].sort((a, b) => b.eng - a.eng).slice(0, 5), ids = new Set(top.map(p => p.id));
+    S = [...top.map(p => [p.id, "most engaged"]), ...[...P].sort((a, b) => a.eng - b.eng).filter(p => !ids.has(p.id)).slice(0, 5).map(p => [p.id, "least engaged"])];
+  } else if (method === "random") S = shuffle(P).slice(0, 10).map(p => [p.id, "random"]);
+  else if (method === "accounts") LAB.accounts(P).sort((a, b) => b.eng - a.eng).slice(0, 5).forEach(a => S.push(...shuffle(a.posts).slice(0, 2).map(p => [p.id, "@" + a.author])));
   else {
     const byDay = new Map(); P.forEach(p => { const k = (p.date || "").slice(0, 10) || "no date"; (byDay.get(k) || byDay.set(k, []).get(k)).push(p); });
-    const days = [...byDay.keys()].sort(), per = Math.max(1, Math.ceil(30 / days.length));
-    days.forEach(k => S.push(...shuffle(byDay.get(k)).slice(0, per).map(p => [p.id, k])));
-    S = S.slice(0, Math.max(30, days.length));
+    const days = [...byDay.keys()].sort(), step = Math.max(1, days.length / 10);
+    for (let i = 0; i < Math.min(10, days.length); i++) { const k = days[Math.floor(i * step)]; S.push([shuffle(byDay.get(k))[0].id, k]); }
+    if (S.length < 10) S.push(...shuffle(P).filter(p => !S.some(x => x[0] === p.id)).slice(0, 10 - S.length).map(p => [p.id, "random"]));
   }
   store.set("sample", S); store.set("sampleMethod", METHODS.find(m => m[0] === method)[1]);
   $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts drawn. Code them in step 2.`;

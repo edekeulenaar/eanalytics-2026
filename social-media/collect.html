@@ -24,7 +24,7 @@
       <li>Firefox asks whether to add Zeeschuimer. Click <b>Add</b>, then <b>OK</b>.</li>
       <li>Click the puzzle-piece icon at the top right of Firefox, find Zeeschuimer, and click the pin so its icon stays in the toolbar.</li>
     </ol>
-    <figure><img src="../assets/img/lab/zeeschuimer-release.jpg" alt="The Zeeschuimer release page on GitHub, with the Assets section at the bottom." loading="lazy"><figcaption>The Zeeschuimer download page. Click the file ending in .xpi under Assets (the version number may be newer).</figcaption></figure>
+    <figure><img src="../assets/img/lab/zeeschuimer-release-1144.jpg" alt="The Zeeschuimer release page on GitHub, with the Assets section at the bottom." loading="lazy"><figcaption>The Zeeschuimer download page. Click the file ending in .xpi under Assets (the version number may be newer).</figcaption></figure>
     <div class="see"><b>You should see</b> a new Zeeschuimer icon at the top right of Firefox.</div>
   </div></section>
 
@@ -44,12 +44,12 @@
       <li>Switch on <b>X/Twitter</b> only. If it already lists items from before, click <b>Delete</b> so you start empty.</li>
       <li>Go to your X tab and refresh the page (press <kbd>F5</kbd>, or <kbd>⌘</kbd> <kbd>R</kbd> on a Mac). Zeeschuimer only saves what loads after it is switched on.</li>
     </ol>
-    <figure class="half"><img src="../assets/img/lab/zeeschuimer-panel.png" alt="The Zeeschuimer panel, with X/Twitter switched on and 0 items." loading="lazy"><figcaption>What you should see: X/Twitter switched ON, every other platform OFF.</figcaption></figure>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-panel-1144.png" alt="The Zeeschuimer panel, with X/Twitter switched on and 0 items." loading="lazy"><figcaption>What you should see: X/Twitter switched ON, every other platform OFF.</figcaption></figure>
   </div></section>
 
-  <section class="step"><header><span class="n">6</span><h2>Open your queries and scroll</h2></header><div class="body">
+  <section class="step"><header><span class="n">6</span><h2>Open your query and scroll</h2></header><div class="body">
     <div id="queries"></div>
-    <p style="margin-top:12px">Open the first query. Scroll down slowly for 3 to 5 minutes, or click the FoxScroller button in the toolbar to scroll for you (click it again to stop). Then do the same with the next query.</p>
+    <p style="margin-top:12px">Click <b>Open on X</b>. Scroll down slowly for 3 to 5 minutes, or click the FoxScroller button in the toolbar to scroll for you (click it again to stop).</p>
     <div class="see"><b>You should see</b> the number next to X/Twitter in the Zeeschuimer panel go up as you scroll.</div>
   </div></section>
 
@@ -59,7 +59,7 @@
       <li>Next to X/Twitter, click <b>Download</b>, then <b>.csv</b>.</li>
       <li>The file goes to your Downloads folder. Its name starts with <code>zeeschuimer-export-twitter</code>.</li>
     </ol>
-    <figure class="half"><img src="../assets/img/lab/zeeschuimer-download.png" alt="The Zeeschuimer panel with 180 X/Twitter items and the Download menu open, offering .ndjson (original) and .csv." loading="lazy"><figcaption>Click Download next to X/Twitter, then .csv.</figcaption></figure>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-download-1144.png" alt="The Zeeschuimer panel with 180 X/Twitter items and the Download menu open, offering .ndjson (original) and .csv." loading="lazy"><figcaption>Click Download next to X/Twitter, then .csv.</figcaption></figure>
   </div></section>
 
   <section class="step"><header><span class="n">8</span><h2>Prepare your file for the next steps</h2></header><div class="body">
@@ -87,11 +87,12 @@ const { $, esc, store } = LAB;
 const c = LAB.curCase();
 const conf = store.get("confirmed", []).filter(q => !c || !q.caseId || q.caseId === c.id);
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const list = conf.length ? conf : (c ? c.groups.map(g => ({ actor: g.name, query: g.query })) : []);
+const draft = c ? store.get("master:" + c.id, "") : "";
+const list = conf.length ? conf : (draft ? [{ actor: "Your draft query", query: draft }] : []);
 $("#queries").innerHTML = list.length
-  ? `<p>${conf.length ? "Your final queries:" : "You have not confirmed any queries in step 3, so here are the suggested ones for your case:"}</p><ul class="qlist">${list.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}</span>
+  ? `<p>${conf.length ? "Your confirmed query:" : "You have not confirmed your query in step 3 yet. Here is your latest draft:"}</p><ul class="qlist">${list.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}</span>
       <span class="q adv" dir="auto" style="flex:1;font-size:15px">${esc(q.query)}</span><a class="btn small primary" href="${xURL(q.query)}" target="_blank" rel="noopener">Open on X</a></li>`).join("")}</ul>`
-  : `<div class="callout warm"><b>No queries yet.</b> Choose a case on <a href="case.html">1 Case</a> and build your queries on <a href="query.html">3 Queries</a>.</div>`;
+  : `<div class="callout warm"><b>No query yet.</b> Choose a case on <a href="case.html">1 Case</a> and build your query on <a href="query.html">3 Queries</a>.</div>`;
 $("#fname").textContent = LAB.fileName("all posts");
 
 async function convert(files) {
