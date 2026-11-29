@@ -23,9 +23,10 @@
 
   <nav class="next" data-next="Pick your platform"></nav>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="../assets/vendor/d3-array-3.2.4.min.js"></script>
+<script src="../assets/vendor/d3-geo-3.1.1.min.js"></script>
+<script src="../assets/vendor/topojson-client-3.1.0.min.js"></script>
+<script src="../assets/vendor/world-atlas-110m.js"></script>
 <script src="cases.js"></script>
 <script src="lab.js"></script>
 <script>
@@ -65,7 +66,7 @@ function markMap() {
 }
 async function drawMap() {
   try {
-    const w = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(r => r.json());
+    const w = window.WORLD_110M;
     const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
     const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
     const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4] };

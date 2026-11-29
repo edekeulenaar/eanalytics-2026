@@ -52,10 +52,10 @@
   <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
   <nav class="next" data-next="Report"></nav>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@rawgraphs/rawgraphs-core@1.0.0/lib/index.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@rawgraphs/rawgraphs-charts@1.1.0/lib/index.umd.js"></script>
+<script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
+<script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
+<script src="../assets/vendor/rawgraphs-core-1.0.0.umd.js"></script>
+<script src="../assets/vendor/rawgraphs-charts-1.1.0.umd.js"></script>
 <script src="cases.js"></script>
 <script src="demo.js"></script>
 <script src="lab.js"></script>
@@ -114,9 +114,9 @@ const uniq = (rows, k) => { const c = new Map(); rows.forEach(r => c.set(r[k], (
 function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
 function render(el, impl, rows, types, mapping, vo) {
   const box = $("#" + el); box.innerHTML = "";
-  const W = Math.min(1000, box.clientWidth - 30);
+  const W = Math.max(640, Math.min(1000, box.clientWidth - 30));
   const parsed = raw.parseDataset(rows, types);
-  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.round(W * 0.55), background: "#ffffff", ...vo } }).renderToDOM(box); }
+  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.max(400, Math.round(W * 0.55)), background: "#ffffff", ...vo } }).renderToDOM(box); }
   catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
 }
 function drawAlluvial() {
