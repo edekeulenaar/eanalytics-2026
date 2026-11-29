@@ -1,0 +1,107 @@
+/* eAnalytics 2026 benchmark server (Cloudflare Worker).
+   - Holds the API keys as Worker secrets (never in the website or the repo).
+   - Runs prompts on the models 4CAT offers, translates prompts and answers.
+   - Stores group work and published benchmarks in Workers KV.
+   Every write or model call needs the workshop code (secret WORKSHOP_CODE). */
+
+const MODELS = {
+  "gpt-6-astra": "openai", "gpt-6.1.sol": "openai", "gpt-6.1-terra": "openai", "gpt-6-luna": "openai",
+  "gemini-4-carbon": "google", "gemini-4-argon": "google", "gemini-3.8-flash": "google", "gemini-3.5-flash-lite-preview": "google",
+  "claude-fable-5-2": "anthropic", "claude-opus-5-5": "anthropic", "claude-sonnet-5-5": "anthropic", "claude-haiku-5-5": "anthropic",
+  "mistral-large-4": "mistral", "mistral-small-2603": "mistral",
+  "deepseek-v4-pro": "deepseek", "deepseek-v4-flash": "deepseek", "deepseek-chat": "deepseek", "deepseek-reasoner": "deepseek",
+};
+const TRANSLATOR = "claude-haiku-5-5";
+const MAX_N = 5, MAX_TOKENS = 700;
+
+export default {
+  async fetch(req, env) {
+    const cors = { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,X-Workshop-Code" };
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+    const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "");
+    const authed = req.headers.get("X-Workshop-Code") === env.WORKSHOP_CODE;
+    try {
+      if (p === "/models" && req.method === "GET") return json({ models: Object.keys(MODELS) });
+
+      if (p === "/benchmarks" && req.method === "GET") {
+        const list = await env.BENCH.list({ prefix: "pub:" });
+        const items = await Promise.all(list.keys.map(k => env.BENCH.get(k.name, "json")));
+        return json({ benchmarks: items.filter(Boolean).map(b => ({ id: b.id, name: b.name, caseStudy: b.caseStudy, languages: b.languages, metric: b.metric, results: b.results, published: b.published, group: b.group })) });
+      }
+      if (p.startsWith("/benchmarks/") && req.method === "GET") {
+        const b = await env.BENCH.get("pub:" + p.split("/")[2], "json");
+        return b ? json(b) : json({ error: "Not found" }, 404);
+      }
+      if (p.startsWith("/groups/") && req.method === "GET") {
+        const g = await env.BENCH.get("grp:" + p.split("/")[2], "json");
+        return json(g || {});
+      }
+
+      if (!authed) return json({ error: "Wrong or missing workshop code" }, 401);
+      const body = await req.json().catch(() => ({}));
+
+      if (p === "/run" && req.method === "POST") {
+        const { model, prompt } = body, n = Math.min(MAX_N, Math.max(1, +body.n || 1));
+        if (!MODELS[model]) return json({ error: "Unknown model" }, 400);
+        if (!prompt || prompt.length > 4000) return json({ error: "Missing or too long prompt" }, 400);
+        const outputs = [];
+        for (let i = 0; i < n; i++) outputs.push(await callModel(env, model, prompt).catch(e => "[Error: " + e.message + "]"));
+        return json({ model, outputs });
+      }
+      if (p === "/translate" && req.method === "POST") {
+        const { text, to } = body;
+        if (!text || !Array.isArray(to) || to.length > 8) return json({ error: "Missing text or languages" }, 400);
+        const out = {};
+        for (const lang of to) {
+          out[lang] = (await callModel(env, TRANSLATOR,
+            `Translate the following text into ${lang}. Keep the meaning, tone and any incomplete sentence exactly as it is. Reply with the translation only, nothing else.\n\n${text}`)).trim();
+        }
+        return json({ translations: out });
+      }
+      if (p.startsWith("/groups/") && req.method === "PUT") {
+        const code = p.split("/")[2];
+        if (!/^[a-z0-9-]{4,40}$/i.test(code)) return json({ error: "Bad group code" }, 400);
+        const prev = await env.BENCH.get("grp:" + code, "json") || {};
+        const next = { ...prev, ...body, grades: { ...(prev.grades || {}), ...(body.grades || {}) }, updated: new Date().toISOString() };
+        await env.BENCH.put("grp:" + code, JSON.stringify(next));
+        return json(next);
+      }
+      if (p === "/benchmarks" && req.method === "POST") {
+        const id = crypto.randomUUID().slice(0, 8);
+        const b = { ...body, id, published: new Date().toISOString() };
+        await env.BENCH.put("pub:" + id, JSON.stringify(b));
+        return json({ id });
+      }
+      return json({ error: "Not found" }, 404);
+    } catch (e) {
+      return json({ error: e.message }, 500);
+    }
+  },
+};
+
+async function callModel(env, model, prompt) {
+  const provider = MODELS[model];
+  if (provider === "anthropic") {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+    return d.content.map(c => c.text || "").join("");
+  }
+  if (provider === "google") {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GOOGLE_API_KEY}`, { method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+    return (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+  }
+  /* OpenAI, Mistral and DeepSeek use the same chat-completions format */
+  const base = { openai: "https://api.openai.com/v1", mistral: "https://api.mistral.ai/v1", deepseek: "https://api.deepseek.com" }[provider];
+  const key = { openai: env.OPENAI_API_KEY, mistral: env.MISTRAL_API_KEY, deepseek: env.DEEPSEEK_API_KEY }[provider];
+  const r = await fetch(base + "/chat/completions", { method: "POST",
+    headers: { authorization: "Bearer " + key, "content-type": "application/json" },
+    body: JSON.stringify({ model, [provider === "openai" ? "max_completion_tokens" : "max_tokens"]: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+  return d.choices?.[0]?.message?.content || "";
+}

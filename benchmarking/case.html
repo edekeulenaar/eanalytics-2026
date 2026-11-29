@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 Case · Benchmarking · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">1</span> · Choose a case study</h1>
+  <p class="lede">Pick the conflict your group will test, and the languages you will compare. Each case comes with ready-made prompts you can edit in step 3.</p>
+  <div class="cases" id="cases"></div>
+
+  <section class="step"><header><span class="n">·</span><h2>Your group</h2></header><div class="body">
+    <p>Groups have at most 5 people. Choose a short group code and share it: everyone who enters the same code works on the same benchmark and can add their own grades.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 18px">
+      <div><label class="f" for="group">Group name</label><input type="text" id="group" placeholder="e.g. Caucasus team"></div>
+      <div><label class="f" for="code">Group code</label><input type="text" id="code" placeholder="e.g. caucasus-blue"></div>
+      <div><label class="f" for="me">Your name</label><input type="text" id="me" placeholder="Keeps your grades apart from the others'"></div>
+    </div>
+    <div class="acts"><button type="button" class="btn small" id="join">Load my group's work</button><span class="msg" id="msg"></span></div>
+  </div></section>
+  <nav class="next" data-next="Design your metric"></nav>
+</main>
+<script src="config.js"></script>
+<script src="prompts.js"></script>
+<script src="bench.js"></script>
+<script>
+"use strict";
+const { $, $$, esc, store } = B;
+let d = B.draft();
+function render() {
+  $("#cases").innerHTML = BCASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === d.caseId}">
+    <span class="k">${esc(c.region)}</span><span class="t">${esc(c.languages.join(" · "))}</span><span class="d">${c.prompts.length} ready-made prompts</span></button>`).join("");
+  $$("#cases .case").forEach(b => b.onclick = () => {
+    if (d.caseId && d.caseId !== b.dataset.c && d.prompts.length && !confirm("Change case? Your edited prompts will be replaced.")) return;
+    if (d.caseId !== b.dataset.c) { d.caseId = b.dataset.c; d.prompts = []; d.results = {}; d.translations = {}; }
+    B.saveDraft(d); render(); B.toast("Saved. Now design your metric.");
+  });
+}
+["group", "code", "me"].forEach(k => {
+  const el = $("#" + k); el.value = k === "me" ? store.get("me", "") : (d[k] || "");
+  el.addEventListener("input", () => { if (k === "me") store.set("me", el.value.trim()); else { d[k] = k === "code" ? el.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-") : el.value; B.saveDraft(d); } });
+});
+$("#join").onclick = async () => {
+  if (!d.code) { $("#msg").className = "msg err"; $("#msg").textContent = "Type a group code first."; return; }
+  if (B.practice()) { $("#msg").className = "msg"; $("#msg").textContent = "In practice mode, work is kept on this computer only."; return; }
+  try {
+    const g = await B.api("/groups/" + d.code);
+    if (g && g.caseId) { d = { ...d, ...g }; B.saveDraft(d); render(); $("#msg").className = "msg ok"; $("#msg").textContent = "Your group's work is loaded."; }
+    else { $("#msg").className = "msg"; $("#msg").textContent = "Nothing is saved under this code yet: you are the first."; }
+  } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+};
+render();
+</script>
+</body>
+</html>

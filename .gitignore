@@ -1,5 +1,3 @@
 .DS_Store
 # Font files: add only the purchased web-licensed WOFF2 files, never the Klim "Test" trial builds
 assets/fonts/Test*
-benchmarking/draft-old.html
-benchmarking/bench.js

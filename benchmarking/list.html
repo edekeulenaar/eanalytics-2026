@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All benchmarks · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>Benchmarks from the lab</h1>
+  <p class="lede">Every benchmark published by groups at the UNHQ E-Analytics lab, with its metric and how each model scored.</p>
+  <div id="list"><p class="muted">Loading…</p></div>
+</main>
+<script src="config.js"></script>
+<script src="prompts.js"></script>
+<script src="bench.js"></script>
+<script>
+"use strict";
+const { $, esc } = B;
+(async () => {
+  if (B.practice()) { $("#list").innerHTML = '<div class="callout warm"><b>No benchmarks to show yet.</b> The list appears here once the benchmark server is connected and groups publish their work.</div>'; return; }
+  try {
+    const { benchmarks } = await B.api("/benchmarks");
+    if (!benchmarks.length) { $("#list").innerHTML = '<p class="muted">No benchmarks published yet.</p>'; return; }
+    benchmarks.sort((a, b) => String(b.published).localeCompare(String(a.published)));
+    $("#list").innerHTML = benchmarks.map(b => `<section class="step" id="${esc(b.id)}"><header><span class="n">·</span><h2>${esc(b.name)}</h2></header><div class="body">
+      <p class="small muted">${esc(b.caseStudy)} · ${esc((b.languages || []).join(", "))}${b.group ? " · " + esc(b.group) : ""} · ${esc(String(b.published).slice(0, 10))}</p>
+      <p><b>Pass:</b> ${esc(b.metric?.pass || "–")}<br><b>Fail:</b> ${esc(b.metric?.fail || "–")}</p>
+      <div class="tw"><table><thead><tr><th>Model</th><th class="num">Across runs</th><th class="num">Across languages</th><th class="num">Mean score (1–5)</th></tr></thead><tbody>
+      ${(b.results || []).sort((x, y) => (y.meanScore || 0) - (x.meanScore || 0)).map(r => `<tr><td>${esc(B.modelName(r.model))}</td><td class="num">${B.pct(r.runConsistency)}</td><td class="num">${B.pct(r.crossConsistency)}</td><td class="num">${r.meanScore == null ? "–" : (+r.meanScore).toFixed(1)}</td></tr>`).join("")}
+      </tbody></table></div></div></section>`).join("");
+  } catch (e) { $("#list").innerHTML = `<p class="msg err">${esc(e.message)}</p>`; }
+})();
+</script>
+</body>
+</html>

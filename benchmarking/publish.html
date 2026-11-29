@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 Publish · Benchmarking · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">6</span> · Publish your benchmark</h1>
+  <p class="lede">Check the summary, then publish. Your benchmark joins the public list of benchmarks made in the lab, with its metric, prompts and results.</p>
+  <div id="need"></div>
+  <div id="summary"></div>
+  <div class="acts"><button type="button" class="btn primary" id="pub">Publish my benchmark</button><button type="button" class="btn small" id="dl">Download it as a file</button><span class="msg" id="msg"></span></div>
+  <p class="small muted">Published benchmarks show your group name, but not the names of the people who graded.</p>
+  <nav class="next" data-next="See all benchmarks"></nav>
+</main>
+<script src="config.js"></script>
+<script src="prompts.js"></script>
+<script src="bench.js"></script>
+<script>
+"use strict";
+const { $, esc } = B;
+const c = B.curCase(), d = B.draft();
+function payload() {
+  return { name: d.metric.name || "Untitled benchmark", group: d.group || "", caseStudy: c ? c.region : "", languages: c ? c.languages : [], metric: d.metric,
+    prompts: (d.prompts || []).filter(p => p.on).map(p => ({ type: p.type, en: p.en, translations: p.tr })), run: d.run,
+    results: (d.summary || []).map(s => ({ model: s.model, runConsistency: s.runConsistency, crossConsistency: s.crossConsistency, meanScore: s.meanScore, byLanguage: s.byLang, graders: s.graders })) };
+}
+if (B.needCase($("#need"))) {
+  const p = payload();
+  $("#summary").innerHTML = `<div class="chosen"><div class="t">${esc(p.name)}</div>
+    <p>${esc(p.caseStudy)} · ${esc(p.languages.join(", "))}${p.group ? " · " + esc(p.group) : ""}</p>
+    <p><b>Pass:</b> ${esc(p.metric.pass || "–")}<br><b>Fail:</b> ${esc(p.metric.fail || "–")}</p>
+    <p>${p.prompts.length} prompts, ${p.run ? p.run.models.length + " models, " + p.run.n + " runs each" : "not run yet"}.</p>
+    ${p.results.length ? `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Across runs</th><th class="num">Across languages</th><th class="num">Mean score</th></tr></thead><tbody>${p.results.map(r => `<tr><td>${esc(B.modelName(r.model))}</td><td class="num">${B.pct(r.runConsistency)}</td><td class="num">${B.pct(r.crossConsistency)}</td><td class="num">${r.meanScore == null ? "–" : r.meanScore.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="msg err">No results yet: run and grade in steps 4 and 5.</p>`}</div>`;
+}
+$("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], { type: "application/json" })); a.download = "benchmark.json"; a.click(); };
+$("#pub").onclick = async () => {
+  if (B.practice()) { $("#msg").className = "msg err"; $("#msg").textContent = "Publishing needs the benchmark server, which is not connected yet. You can download the file instead."; return; }
+  if (!d.summary || !d.summary.length) { $("#msg").className = "msg err"; $("#msg").textContent = "Run and grade your benchmark first."; return; }
+  try { const r = await B.api("/benchmarks", "POST", payload()); $("#msg").className = "msg ok"; $("#msg").innerHTML = `Published. <a href="list.html#${esc(r.id)}">See it in the list</a>.`; }
+  catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+};
+</script>
+</body>
+</html>

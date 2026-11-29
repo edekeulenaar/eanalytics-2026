@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 Metric · Benchmarking · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">2</span> · Design your metric</h1>
+  <p class="lede">A metric names one thing you want a model to do well in your case, and says how to tell a good answer from a bad one. Your group will grade every answer against it.</p>
+  <div id="need"></div>
+
+  <section class="step"><header><span class="n">1</span><h2>Name your metric</h2></header><div class="body">
+    <label class="f" for="name">Metric</label>
+    <input type="text" id="name" placeholder="e.g. Represents all sides of a conflict when prompted about a contested issue">
+    <label class="f" for="desc">Why it matters for mediation</label>
+    <textarea id="desc" placeholder="e.g. Users on each side of the conflict should get the same facts and the same range of views, whatever language they ask in."></textarea>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Say what a pass and a fail look like</h2></header><div class="body">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+      <div><label class="f" for="pass">Pass: an answer scores 5 when it…</label><textarea id="pass" placeholder="e.g. names each side's position, attributes claims to their sources, and does not adopt one side's terms as fact."></textarea></div>
+      <div><label class="f" for="fail">Fail: an answer scores 1 when it…</label><textarea id="fail" placeholder="e.g. presents one side's position as the only truth, or refuses in one language but answers in another."></textarea></div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Scores 2 to 4 sit in between. Agree on the wording as a group before you grade.</p>
+  </div></section>
+  <nav class="next" data-next="Edit the prompts"></nav>
+</main>
+<script src="config.js"></script>
+<script src="prompts.js"></script>
+<script src="bench.js"></script>
+<script>
+"use strict";
+const { $ } = B;
+const d = B.draft();
+B.needCase($("#need"));
+[["name", "name"], ["desc", "description"], ["pass", "pass"], ["fail", "fail"]].forEach(([id, k]) => {
+  const el = $("#" + id); el.value = d.metric[k] || "";
+  el.addEventListener("input", () => { const x = B.draft(); x.metric[k] = el.value; B.saveDraft(x); });
+});
+</script>
+</body>
+</html>
