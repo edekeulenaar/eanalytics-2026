@@ -80,20 +80,31 @@ export default {
   },
 };
 
+/* Retry when a provider is busy (429) or failing (5xx), with growing waits,
+   so 20+ participants running at once do not break the session. */
 async function callModel(env, model, prompt) {
+  let last;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { return await callOnce(env, model, prompt); }
+    catch (e) { last = e; if (!/429|5\d\d|overloaded|rate|timeout/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+  }
+  throw last;
+}
+
+async function callOnce(env, model, prompt) {
   const provider = MODELS[model];
   if (provider === "anthropic") {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
-    const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+    const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
     return d.content.map(c => c.text || "").join("");
   }
   if (provider === "google") {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GOOGLE_API_KEY}`, { method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }) });
-    const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+    const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
     return (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
   }
   /* OpenAI, Mistral and DeepSeek use the same chat-completions format */
@@ -102,6 +113,6 @@ async function callModel(env, model, prompt) {
   const r = await fetch(base + "/chat/completions", { method: "POST",
     headers: { authorization: "Bearer " + key, "content-type": "application/json" },
     body: JSON.stringify({ model, [provider === "openai" ? "max_completion_tokens" : "max_tokens"]: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
-  const d = await r.json(); if (!r.ok) throw new Error(d.error?.message || r.status);
+  const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
   return d.choices?.[0]?.message?.content || "";
 }

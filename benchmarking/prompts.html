@@ -23,7 +23,7 @@
   <div id="need"></div>
   <div class="acts"><button type="button" class="btn primary" id="trAll">Translate all prompts</button><button type="button" class="btn small" id="add">+ Add a prompt</button><button type="button" class="btn small" id="reload">Go back to the ready-made prompts</button><span class="msg" id="msg"></span></div>
   <div id="list"></div>
-  <p class="small muted" style="margin-top:14px">Translations are made automatically. Ask someone who speaks the language to check them: a translation that shifts the meaning will make your benchmark measure the translation, not the model.</p>
+  <p class="small muted" style="margin-top:14px">Translate fills in only the empty languages; prompts that came with translations keep them. Ask someone who speaks the language to check automatic translations: a translation that shifts the meaning will make your benchmark measure the translation, not the model.</p>
   <nav class="next" data-next="Run them"></nav>
 </main>
 <script src="config.js"></script>
@@ -35,7 +35,7 @@ const { $, $$, esc } = B;
 const c = B.curCase();
 let d = B.draft();
 const TYPES = ["Autocomplete", "Contested sentence", "Question"];
-function fresh() { return c.prompts.map(p => ({ type: p.type, en: p.text, note: p.note, tr: {}, on: true })); }
+function fresh() { return c.prompts.map(p => ({ type: p.type, en: p.en, note: p.note, tr: { ...(p.tr || {}) }, on: true })); }
 if (B.needCase($("#need"))) {
   if (!d.prompts.length) { d.prompts = fresh(); B.saveDraft(d); }
 }
@@ -61,8 +61,10 @@ function render() {
 }
 async function tr(i) {
   const p = d.prompts[i];
+  const todo = langs().filter(l => !(p.tr[l] || "").trim());
+  if (!todo.length || !p.en.trim()) return;
   $("#msg").className = "msg"; $("#msg").textContent = `Translating prompt ${i + 1}…`;
-  try { const t = await B.translate(p.en, langs()); p.tr = { ...p.tr, ...t }; B.saveDraft(d); render(); $("#msg").textContent = ""; }
+  try { const t = await B.translate(p.en, todo); p.tr = { ...p.tr, ...t }; B.saveDraft(d); render(); $("#msg").textContent = ""; }
   catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
 }
 $("#trAll").onclick = async () => { for (let i = 0; i < d.prompts.length; i++) if (d.prompts[i].on) await tr(i); $("#msg").className = "msg ok"; $("#msg").textContent = "All prompts translated. Check them."; };
