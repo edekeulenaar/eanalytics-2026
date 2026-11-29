@@ -3,59 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6 Label a sample · Social media lab</title>
+<title>6 Sample and code · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">6</span> · Label a sample</h1>
-  <p class="lede">You cannot read every post, so you read a sample carefully. From it you write your <b>codebook</b>: the types of actors you see, and the arguments, stances or stories they put forward. In the next step a chatbot uses your codebook to label all your posts.</p>
+  <h1><span class="n">6</span> · Sample and code</h1>
+  <p class="lede">Draw a sample of your posts so you can quickly code what kind of actor wrote each one, and what position it takes on your research question. These codes become the instructions for the chatbot in step 7.</p>
+  <div id="question"></div>
 
-  <section class="step"><header><span class="n">1</span><h2>Open your file</h2></header><div class="body">
+  <section class="step"><header><span class="n">1</span><h2>Upload your spreadsheet</h2></header><div class="body">
     <div id="loaded"></div>
     <div class="drop" id="drop">
       <label class="btn primary"><input type="file" id="file" accept=".xlsx,.csv,.ndjson,.json,.txt" multiple hidden>Choose your file</label>
-      <span>or drag it here: <b>my-posts.xlsx</b>, or the Zeeschuimer file.</span>
+      <span>or drag it here: <b>my-posts.xlsx</b>, or the CSV from Zeeschuimer.</span>
     </div>
     <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
     <p class="msg" id="msg"></p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>Choose how to sample</h2></header><div class="body">
-    <p>Each way of sampling shows you something different. Pick one, and say which one you used in your report.</p>
+  <section class="step"><header><span class="n">2</span><h2>Choose a sampling method</h2></header><div class="body">
+    <p>Each method shows you something different. Note which one you used: it goes in your report.</p>
     <div class="methods" id="methods"></div>
     <div class="acts"><button type="button" class="btn primary" id="make">Make my sample</button><button type="button" class="btn" id="dl" disabled>Download the sample</button><span class="msg" id="smsg"></span></div>
     <div id="sample"></div>
   </div></section>
 
-  <section class="step"><header><span class="n">3</span><h2>Write your codebook</h2></header><div class="body">
-    <p>Read the sample. Then write short labels, each with a sentence saying what it means. Five to eight of each is enough. Use the same codebook for everyone in your group, so you can compare actors.</p>
-    <h3>Types of actors</h3>
-    <div id="cbActors"></div>
-    <button type="button" class="btn small" data-add="actors" style="margin-top:8px">+ Add a type of actor</button>
-    <h3 style="margin-top:28px">Arguments, stances and narratives</h3>
-    <div id="cbNarr"></div>
-    <button type="button" class="btn small" data-add="narratives" style="margin-top:8px">+ Add a narrative</button>
+  <section class="step"><header><span class="n">3</span><h2>Code the actors</h2></header><div class="body">
+    <p>Open the sample you downloaded. It has an empty column called <b>Actor</b>. For each post, name the user by their position or type.</p>
+    <div class="sheet" style="max-width:760px"><span class="bar">my-sample.xlsx</span><table>
+      <thead><tr><th>author</th><th>body</th><th class="hl">Actor</th></tr></thead>
+      <tbody><tr><td>RSFSudan</td><td>…</td><td class="hl">Paramilitary</td></tr><tr><td>…</td><td>…</td><td class="hl">Journalist</td></tr></tbody></table></div>
+    <p class="small muted">Example: an account of the RSF is coded <i>Paramilitary</i>. Use a short list of types and reuse the same words, for example: government, armed group, politician, media, journalist, activist, diaspora, anonymous, other.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">4</span><h2>Ask your chatbot what you missed</h2></header><div class="body">
+  <section class="step"><header><span class="n">4</span><h2>Code the positions</h2></header><div class="body">
+    <p>In the column called <b>Position</b>, qualify the position each post takes in relation to your research question (or another framing you prefer). Write it as a short statement.</p>
+    <div class="sheet" style="max-width:760px"><span class="bar">my-sample.xlsx</span><table>
+      <thead><tr><th>author</th><th>body</th><th>Actor</th><th class="hl">Position</th></tr></thead>
+      <tbody><tr><td>RSFSudan</td><td class="wrap">"For peace to be achieved, we want South Sudanese forces out of the border."</td><td>Paramilitary</td><td class="hl wrap">South Sudanese forces must clear the border for peace to be achieved in Sudan.</td></tr></tbody></table></div>
+    <p class="small muted">When several posts make the same point, give them the same position, so you end up with a short list of positions.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Use a chatbot to enrich your codes</h2></header><div class="body">
     <ol>
-      <li>Open your chatbot in a new chat.</li>
-      <li>Attach the sample you downloaded in step 2 (use the paperclip or <b>+</b> button).</li>
-      <li>Copy the message below, paste it into the chat, and send. You can edit the message first.</li>
+      <li>Open your chatbot in a new chat and attach your coded sample (paperclip or <b>+</b> button).</li>
+      <li>Copy the message below, paste it in, and send. You can edit it first.</li>
+      <li>Check each suggestion against the posts. Add the ones that are accurate to your list of actor types and positions.</li>
     </ol>
     <textarea class="promptedit" id="ask"></textarea>
     <div class="acts"><button type="button" class="btn primary" id="copyAsk">Copy the message</button><button type="button" class="btn small" id="resetAsk">Undo my edits</button></div>
-    <p class="small muted">No attachment button? <button type="button" class="btn small" id="copySample">Copy the sample as text</button> and paste it after the message.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">5</span><h2>Adapt your codebook</h2></header><div class="body">
-    <p>Read the chatbot's suggestions as ideas to check, not as findings. Add the labels you agree with to step 3, and sharpen any definitions it found unclear.</p>
-  </div></section>
-
-  <div class="callout talk"><b>Talk with your group.</b> Do your labels work for every actor in your case? Agree on one codebook before moving on.</div>
-
-  <nav class="next" data-next="Classify"></nav>
+  <nav class="next" data-next="Classify your dataset"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
@@ -66,8 +66,10 @@
 "use strict";
 const { $, $$, esc, store, copy } = LAB;
 const nf = n => (+n || 0).toLocaleString("en-US");
+const c = LAB.curCase();
+if (c) $("#question").innerHTML = `<div class="callout"><b>Research question:</b> ${esc(c.rq)}</div>`;
 
-/* ---------- 1 · file ---------- */
+/* 1 · file */
 function showLoaded() {
   const P = LAB.posts();
   $("#loaded").innerHTML = P.length ? `<div class="see" style="margin:0 0 12px"><b>Using ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}. To use another file, choose it below.</div>` : "";
@@ -82,13 +84,13 @@ const d = $("#drop");
 ["dragenter", "dragover"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add("over"); }));
 ["dragleave", "drop"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove("over"); }));
 d.addEventListener("drop", e => open([...e.dataTransfer.files]));
-$("#demo").onclick = () => { const P = makeDemoData(); LAB.savePosts(P, "practice data (invented)"); showLoaded(); };
+$("#demo").onclick = () => { LAB.savePosts(makeDemoData(), "practice data (invented)"); showLoaded(); };
 showLoaded();
 
-/* ---------- 2 · sampling ---------- */
+/* 2 · sampling */
 const METHODS = [
   ["extremes", "Most and least engaged", "The 10 posts with the most engagement and the 10 with the least. Shows what gets attention and what is ignored, but favours loud accounts."],
-  ["random", "Random", "30 posts picked at random. Best for seeing how common a story is, but you may miss rare ones."],
+  ["random", "Random", "30 posts picked at random. Best for seeing how common a position is, but you may miss rare ones."],
   ["accounts", "Main accounts", "3 random posts from each of the 10 most engaged accounts. Shows what the main actors say."],
   ["time", "Spread over time", "Posts spread evenly across the days you collected. Shows how the conversation changes."],
 ];
@@ -101,7 +103,7 @@ renderMethods();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function makeSample() {
   const P = LAB.posts();
-  if (!P.length) { $("#smsg").className = "msg err"; $("#smsg").textContent = "Open your file in step 1 first."; return; }
+  if (!P.length) { $("#smsg").className = "msg err"; $("#smsg").textContent = "Upload your file in step 1 first."; return; }
   let S = [];
   if (method === "extremes") {
     const top = [...P].sort((a, b) => b.eng - a.eng).slice(0, 10), ids = new Set(top.map(p => p.id));
@@ -115,7 +117,7 @@ function makeSample() {
     S = S.slice(0, Math.max(30, days.length));
   }
   store.set("sample", S); store.set("sampleMethod", METHODS.find(m => m[0] === method)[1]);
-  $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts. Read them below.`;
+  $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts. Download them and code them in steps 3 and 4.`;
   renderSample();
 }
 function renderSample() {
@@ -128,59 +130,31 @@ function renderSample() {
 $("#make").onclick = makeSample;
 $("#dl").onclick = () => {
   const S = store.get("sample", []);
-  const ws = XLSX.utils.json_to_sheet(S.map(p => ({ id: p.id, author: p.author, date: (p.date || "").slice(0, 10), body: p.text, engagement: p.eng, why_sampled: p.why, link: p.url })));
-  ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 11 }, { wch: 80 }, { wch: 11 }, { wch: 16 }, { wch: 30 }];
+  const ws = XLSX.utils.json_to_sheet(S.map(p => ({ id: p.id, author: p.author, date: (p.date || "").slice(0, 10), body: p.text, engagement: p.eng, why_sampled: p.why, link: p.url, Actor: "", Position: "" })));
+  ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 11 }, { wch: 70 }, { wch: 11 }, { wch: 16 }, { wch: 28 }, { wch: 18 }, { wch: 50 }];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "sample"); XLSX.writeFile(wb, "my-sample.xlsx");
 };
 renderSample();
 
-/* ---------- 3 · codebook ---------- */
-const PH = {
-  actors: [["government_official", "a minister, ministry, army or government spokesperson"], ["media", "a news outlet or journalist"], ["activist", "an activist, NGO or civil society group"], ["anonymous", "an account whose owner you cannot tell"]],
-  narratives: [["blame_other_side", "says the other side caused the violence"], ["call_for_justice", "asks for investigation or accountability"], ["denial", "says the events did not happen or are exaggerated"], ["support_peace", "supports talks or the peace process"]],
-};
-let CB = store.get("codebook2", { actors: [{ l: "", d: "" }, { l: "", d: "" }, { l: "", d: "" }], narratives: [{ l: "", d: "" }, { l: "", d: "" }, { l: "", d: "" }, { l: "", d: "" }] });
-function saveCB() { store.set("codebook2", CB); store.set("codebook", cbText()); updateAsk(); }
-function cbText() {
-  const f = arr => arr.filter(r => r.l.trim()).map(r => `- ${r.l.trim()}: ${r.d.trim()}`).join("\n");
-  return `TYPES OF ACTORS\n${f(CB.actors) || "(none yet)"}\n- other: none of the above\n\nARGUMENTS, STANCES AND NARRATIVES\n${f(CB.narratives) || "(none yet)"}\n- other: none of the above`;
-}
-function renderCB() {
-  [["actors", "#cbActors"], ["narratives", "#cbNarr"]].forEach(([k, sel]) => {
-    $(sel).innerHTML = CB[k].map((r, i) => `<div class="cb-row">
-      <input type="text" data-k="${k}" data-i="${i}" data-f="l" value="${esc(r.l)}" placeholder="${PH[k][i] ? "e.g. " + esc(PH[k][i][0]) : "label"}" aria-label="Label">
-      <input type="text" data-k="${k}" data-i="${i}" data-f="d" value="${esc(r.d)}" placeholder="${PH[k][i] ? "e.g. " + esc(PH[k][i][1]) : "what it means"}" aria-label="What it means">
-      <button type="button" class="btn small" data-del="${k}:${i}" aria-label="Remove">✕</button></div>`).join("");
-  });
-  $$(".cb-row input").forEach(el => el.addEventListener("input", () => { CB[el.dataset.k][el.dataset.i][el.dataset.f] = el.value; saveCB(); }));
-  $$("[data-del]").forEach(b => b.onclick = () => { const [k, i] = b.dataset.del.split(":"); CB[k].splice(+i, 1); saveCB(); renderCB(); });
-}
-$$("[data-add]").forEach(b => b.onclick = () => { CB[b.dataset.add].push({ l: "", d: "" }); saveCB(); renderCB(); });
-renderCB();
-
-/* ---------- 4 · ask the chatbot ---------- */
+/* 5 · chatbot */
 function defaultAsk() {
-  const c = LAB.curCase();
-  return `I am a UN political analyst studying how ${c ? c.title : "a conflict"} is discussed on X.${c ? `\nMy question: ${c.focus}` : ""}
+  return `I am a UN political analyst studying ${c ? c.title : "a conflict"} on X.
+${c ? `My research question: ${c.rq}\n` : ""}
+I attached a sample of posts. I coded each post in two columns:
+- Actor: the type of actor who wrote it
+- Position: the position the post takes in relation to my research question
 
-I attached a sample of posts. I read them and wrote the codebook below.
+1. Are there other types of actors in these posts that my codes do not cover? List them, with two example posts each.
+2. Are there other positions that my codes do not cover? List them as short statements, with two example posts each.
+3. Point out any of my codes that seem wrong, overlap, or are unclear, and suggest a better wording.
 
-1. Suggest up to 5 more TYPES OF ACTORS and up to 6 more ARGUMENTS, STANCES OR NARRATIVES that appear in the posts but are missing from my codebook. For each, give a short label, a one-sentence definition, and two example posts (with a short quote translated into English).
-2. Tell me if any of my labels overlap or are unclear, and suggest better definitions.
-
-Use only the posts I attached. Do not invent posts, accounts or quotes.
-
-MY CODEBOOK
-${cbText()}`;
+Use only the posts I attached. Do not invent posts, accounts or quotes. Translate quotes into English.`;
 }
-let edited = store.get("askEdited", false);
-function updateAsk() { if (!edited) $("#ask").value = defaultAsk(); }
-$("#ask").value = edited ? store.get("ask", defaultAsk()) : defaultAsk();
-$("#ask").oninput = () => { edited = true; store.set("askEdited", true); store.set("ask", $("#ask").value); };
-$("#resetAsk").onclick = () => { edited = false; store.set("askEdited", false); updateAsk(); };
+let edited = store.get("askEdited2", false);
+$("#ask").value = edited ? store.get("ask2", defaultAsk()) : defaultAsk();
+$("#ask").oninput = () => { edited = true; store.set("askEdited2", true); store.set("ask2", $("#ask").value); };
+$("#resetAsk").onclick = () => { edited = false; store.set("askEdited2", false); $("#ask").value = defaultAsk(); };
 $("#copyAsk").onclick = () => copy($("#ask").value, "Message copied");
-$("#copySample").onclick = () => { const S = store.get("sample", []); if (!S.length) return LAB.toast("Make your sample in step 2 first."); copy(S.map(LAB.line).join("\n"), "Sample copied"); };
-store.set("codebook", cbText());
 </script>
 </body>
 </html>

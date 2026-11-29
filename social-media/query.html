@@ -3,138 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3 Design a query · Social media lab</title>
+<title>3 Design and test your queries · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 <style>
-.qcard { background: var(--bg); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px 12px; margin-top: 14px; }
-.qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.qn { font-family: var(--display); font-weight: 500; font-size: 17px; }
-.qgrid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px 12px; margin-top: 6px; }
-.qgrid.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.qcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px 22px; margin-top: 18px; }
+.qcard > h2 { margin: 0 0 4px; }
+.qpart { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.qpart > h3 { margin: 0 0 4px; color: var(--ink); font-size: 13px; }
+.qpart > p.hint { font-size: 15px; color: var(--ink-3); margin: 0 0 8px; }
+.qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+.qgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .qf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.qf > span { font-family: var(--display); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
-.qf input, .qf select { width: 100%; font-size: 15.5px; padding: 7px 9px; }
-.qfoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rule); }
-.qfoot .adv { flex: 1; min-width: 200px; }
-.keep { font-family: var(--display); font-size: 15px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-.keep input { width: 18px; height: 18px; accent-color: var(--deep); }
-@media (max-width: 900px) { .qgrid, .qgrid.six { grid-template-columns: 1fr 1fr; } .qgrid .wide { grid-column: 1 / -1; } }
+.qf > span { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.qf > span b { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-2); }
+.qf input, .qf select { width: 100%; }
+.op { font-family: var(--form); font-size: 13px; color: var(--teal); }
+.qout { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding: 12px 14px; background: var(--tint); border-radius: 10px; }
+.qout .adv { flex: 1; min-width: 240px; font-size: 14px; color: var(--ink); font-family: var(--form); }
+.sugg { margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--teal); border-radius: 10px; background: #fff; }
+.sugg .adv { font-family: var(--form); font-size: 14px; color: var(--ink); display: block; margin: 6px 0; }
+.final textarea { min-height: 70px; font-size: 14px; }
+.done { color: var(--good); font-weight: 500; }
+@media (max-width: 860px) { .qgrid, .qgrid.two { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">3</span> · Design a query</h1>
-  <p class="lede">A <i>query</i> is what you type into the search box. Good queries bring back posts about your case; bad ones bring back noise. Here you write queries for each actor, test them on X, and improve them until you are happy.</p>
+  <h1><span class="n">3</span> · Design and test your queries</h1>
+  <p class="lede">A query is what you type into X's search box. For each actor in your case, you will fill in a short form: who speaks, what they say, and when. The page turns it into an X search you can test. When you are happy, ask for the suggested query, which keeps your changes, and confirm it.</p>
   <div id="question"></div>
 
   <section class="step"><header><span class="n">1</span><h2>Log in to X</h2></header><div class="body">
-    <p>Open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> and log in. Use an account you are allowed to use for work, not a personal account that could identify you to the people you study.</p>
-    <div class="see"><b>You should see</b> your X home page. Keep that tab open and come back here.</div>
+    <p>Open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> and log in with an account you may use for work. Keep that tab open and come back here.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>Test your queries</h2></header><div class="body">
-    <p>Each box is one query. We filled in starting words for each actor; change them as you like. Agree in your group who follows which actor, and put your name next to it.</p>
-    <p>Click <b>See results</b> to open the search on X. Read the first 20 or 30 posts. Are they about your case? Change the words or settings, and click again. When a query works, tick <b>Keep</b>.</p>
-    <div id="table"></div>
-    <div class="acts"><button type="button" class="btn small" id="add">+ Add a query</button><button type="button" class="btn small" id="reset">Start again from the suggested queries</button></div>
-
-    <details class="more"><summary>How to write better queries</summary>
-      <ul class="small">
-        <li><b>Two words separated by a space</b> find posts with both words: fewer, more relevant results.</li>
-        <li><b>OR</b> between words finds posts with either word: <code>فلول OR الساحل</code>.</li>
-        <li><b>Quotation marks</b> find an exact phrase: <code>"acuerdo de paz"</code>.</li>
-        <li><b>A minus sign</b> leaves out posts with a word: <code>-football</code>.</li>
-        <li><b>Use your actor's own words</b>, in their language and script, including the words they use for the other side.</li>
-        <li><b>Place</b> only finds posts that carry a location, and few do. Leave it empty unless you need it. <span class="tbc">check</span></li>
-      </ul>
-    </details>
+  <section class="step"><header><span class="n">2</span><h2>Build and test a query for each actor</h2></header><div class="body">
+    <p>Agree in your group who follows which actor, and work on your own actor's box. For each part of the form, ask: does this help answer the research question?</p>
+    <ol class="small">
+      <li>Fill in what you know: accounts, words, language, period. Leave a field empty if you don't need it.</li>
+      <li>Click <b>See results on X</b> and read the first 20 or 30 posts. Are they about your case and your actor?</li>
+      <li>Change the form and test again until the results look right.</li>
+      <li>Click <b>Show the suggested query</b>. It combines the suggested query with your changes. Edit it if needed, then click <b>Use this as my final query</b>.</li>
+    </ol>
   </div></section>
 
-  <section class="step"><header><span class="n">3</span><h2>Confirm your queries</h2></header><div class="body">
-    <label class="f" for="qnotes">What did you notice while testing?</label>
-    <textarea id="qnotes" data-save="queryNotes" placeholder="e.g. فلول brings back mostly government supporters; adding الساحل removes unrelated posts."></textarea>
-    <div class="acts"><button type="button" class="btn primary" id="confirm">Confirm the queries I kept</button><span class="msg" id="msg"></span></div>
+  <div id="cards"></div>
+
+  <section class="step"><header><span class="n">3</span><h2>Discuss your results</h2></header><div class="body">
+    <p>Which words or accounts brought back the most relevant posts? Which brought back noise? What would the other actors' queries miss?</p>
+    <label class="f" for="qnotes">Notes</label>
+    <textarea id="qnotes" data-save="queryNotes"></textarea>
+    <div class="acts"><a class="btn primary" href="collect.html">Continue with my final queries</a><span class="msg" id="count"></span></div>
   </div></section>
 
-  <nav class="next" data-next="Collect posts"></nav>
+  <nav class="next" data-next="Collect your data"></nav>
 </main>
 <script src="cases.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
-const { $, $$, esc, store, toast } = LAB;
+const { $, $$, esc, store } = LAB;
 LAB.wireSaves();
 const c = LAB.curCase();
-const LANGS = [["", "Any"], ["ar", "Arabic"], ["fa", "Persian"], ["ps", "Pashto"], ["hy", "Armenian"], ["az", "Azerbaijani"], ["ru", "Russian"], ["uk", "Ukrainian"], ["ky", "Kyrgyz"], ["tg", "Tajik"], ["es", "Spanish"], ["fr", "French"], ["en", "English"]];
+const LANGS = [["", "Any language"], ["ar", "Arabic"], ["fa", "Persian (Dari)"], ["ps", "Pashto"], ["hy", "Armenian"], ["az", "Azerbaijani"], ["ru", "Russian"], ["ky", "Kyrgyz"], ["tg", "Tajik"], ["uz", "Uzbek"], ["es", "Spanish"], ["en", "English"], ["fr", "French"], ["tr", "Turkish"]];
 
-if (c) $("#question").innerHTML = `<div class="callout"><b>Your case:</b> ${esc(c.title)}<br><b>Your question:</b> ${esc(c.focus)}</div>`;
-else $("#question").innerHTML = `<div class="callout warm"><b>Choose a case first</b> on <a href="case.html">1 Case</a>, then come back.</div>`;
+if (!c) { $("#question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>, then come back.</div>`; }
+else $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}</div>`;
 
+/* ---------- query model ---------- */
+const blank = () => ({ who: "", from: "", to: "", at: "", blocks: ["", ""], not: "", lang: "", period: "", since: "", until: "", replies: "", links: "", likes: "", final: "", showSugg: false });
+const split = s => String(s || "").split(/[,،\n]+/).map(w => w.trim()).filter(Boolean);
 const quote = w => /\s/.test(w) && !/^".*"$/.test(w) ? `"${w}"` : w;
-function defaults() {
-  if (!c) return [blank()];
-  return c.pairs.map(p => ({ ...blank(), actor: p.who, words: p.queries.filter(q => !q.startsWith("from:")).map(quote).join(" OR "),
-    from: (p.queries.find(q => q.startsWith("from:")) || "").replace("from:", ""), lang: c.langs.length === 1 && c.langs[0] !== "en" ? c.langs[0] : "" }));
+const orGroup = list => list.length > 1 ? "(" + list.join(" OR ") + ")" : (list[0] || "");
+
+function tokenize(q) {
+  const out = []; let i = 0;
+  while (i < q.length) {
+    if (/\s/.test(q[i])) { i++; continue; }
+    if (q[i] === "(") { let d = 0, j = i; for (; j < q.length; j++) { if (q[j] === '"') { j = q.indexOf('"', j + 1); continue; } if (q[j] === "(") d++; if (q[j] === ")" && --d === 0) break; } out.push({ g: q.slice(i + 1, j) }); i = j + 1; continue; }
+    let j = i; while (j < q.length && !/\s/.test(q[j])) { if (q[j] === '"') { j = q.indexOf('"', j + 1); if (j < 0) j = q.length; } j++; }
+    out.push({ t: q.slice(i, j) }); i = j;
+  }
+  return out;
 }
-function blank() { return { actor: c ? c.pairs[0].who : "", who: "", words: "", lang: "", place: "", since: "", until: "", likes: "", from: "", keep: false }; }
-
-let rows = store.get("queries:" + (c ? c.id : "none"), null) || defaults();
-const save = () => store.set("queries:" + (c ? c.id : "none"), rows);
-
-function build(r) {
-  const p = [];
-  if (r.words.trim()) p.push(r.words.trim());
-  if (r.from.trim()) p.push(r.from.split(/[\s,]+/).filter(Boolean).map(h => "from:" + h.replace(/^@/, "")).join(" OR "));
-  if (r.lang) p.push("lang:" + r.lang);
-  if (r.place.trim()) p.push(`near:"${r.place.trim()}" within:50km`);
-  if (r.since) p.push("since:" + r.since);
-  if (r.until) p.push("until:" + r.until);
-  if (r.likes) p.push("min_faves:" + r.likes);
-  return p.join(" ");
+function parse(q) {
+  const f = blank(); f.blocks = [];
+  const acc = { from: [], to: [], at: [] };
+  for (const tok of tokenize(q)) {
+    if (tok.g !== undefined) {
+      const parts = tok.g.split(/\s+OR\s+/).map(s => s.trim()).filter(Boolean);
+      if (parts.every(p => /^(from:|to:|@)/.test(p))) parts.forEach(p => p.startsWith("from:") ? acc.from.push(p.slice(5)) : p.startsWith("to:") ? acc.to.push(p.slice(3)) : acc.at.push(p.slice(1)));
+      else f.blocks.push(parts.map(p => p.replace(/^"(.*)"$/, "$1")).join(", "));
+      continue;
+    }
+    const t = tok.t;
+    if (t.startsWith("lang:")) f.lang = t.slice(5);
+    else if (t.startsWith("since:")) f.since = t.slice(6);
+    else if (t.startsWith("until:")) f.until = t.slice(6);
+    else if (t === "-filter:links") f.links = "no";
+    else if (t === "filter:replies") f.replies = "only";
+    else if (t === "-filter:replies") f.replies = "no";
+    else if (t.startsWith("min_faves:")) f.likes = t.slice(10);
+    else if (t.startsWith("from:")) acc.from.push(t.slice(5));
+    else if (t.startsWith("to:")) acc.to.push(t.slice(3));
+    else if (t.startsWith("@")) acc.at.push(t.slice(1));
+    else if (t.startsWith("-")) f.not = [f.not, t.slice(1)].filter(Boolean).join(", ");
+    else if (t === "OR") continue;
+    else f.blocks.push(t.replace(/^"(.*)"$/, "$1"));
+  }
+  f.from = acc.from.join(", "); f.to = acc.to.join(", "); f.at = acc.at.join(", ");
+  while (f.blocks.length < 2) f.blocks.push("");
+  return f;
+}
+function build(f) {
+  const parts = [];
+  const accs = [...split(f.from).map(a => "from:" + a.replace(/^@/, "")), ...split(f.to).map(a => "to:" + a.replace(/^@/, "")), ...split(f.at).map(a => "@" + a.replace(/^@/, ""))];
+  if (accs.length) parts.push(orGroup(accs));
+  f.blocks.forEach(b => { const w = split(b).map(quote); if (w.length) parts.push(orGroup(w)); });
+  split(f.not).forEach(w => parts.push("-" + quote(w)));
+  if (f.lang) parts.push("lang:" + f.lang);
+  if (f.replies === "only") parts.push("filter:replies"); else if (f.replies === "no") parts.push("-filter:replies");
+  if (f.links === "no") parts.push("-filter:links");
+  if (f.likes) parts.push("min_faves:" + f.likes);
+  if (f.since) parts.push("since:" + f.since);
+  if (f.until) parts.push("until:" + f.until);
+  return parts.join(" ");
+}
+function merge(sugg, mine) {
+  const m = parse(sugg), add = (a, b) => [...new Set([...split(a), ...split(b)])].join(", ");
+  m.from = add(m.from, mine.from); m.to = add(m.to, mine.to); m.at = add(m.at, mine.at); m.not = add(m.not, mine.not);
+  mine.blocks.forEach((b, i) => { if (split(b).length) m.blocks[i] = add(m.blocks[i] || "", b); });
+  ["lang", "since", "until", "replies", "links", "likes"].forEach(k => { if (mine[k]) m[k] = mine[k]; });
+  return build(m);
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
 
-function render() {
-  const actors = c ? c.pairs.map(p => p.who) : [];
-  const F = (label, html, cls = "") => `<label class="qf ${cls}"><span>${label}</span>${html}</label>`;
-  $("#table").innerHTML = rows.map((r, i) => `<div class="qcard">
-    <div class="qhead"><span class="qn">Query ${i + 1}</span><button type="button" class="btn small" data-del="${i}" aria-label="Delete query ${i + 1}">Remove</button></div>
-    <div class="qgrid">
-      ${F("Actor", `<select data-i="${i}" data-k="actor">${[...new Set([...actors, r.actor])].filter(Boolean).map(a => `<option ${a === r.actor ? "selected" : ""}>${esc(a)}</option>`).join("")}<option value="__other">Other actor…</option></select>`)}
-      ${F("Who in your group", `<input type="text" data-i="${i}" data-k="who" value="${esc(r.who)}" placeholder="Your name">`)}
-      ${F("Search words", `<input type="text" dir="auto" data-i="${i}" data-k="words" value="${esc(r.words)}" placeholder="Words, names, hashtags">`, "wide")}
+/* ---------- state ---------- */
+const KEY = "q3:" + (c ? c.id : "none");
+let S = store.get(KEY, null) || (c ? c.groups.map(() => blank()) : []);
+const save = () => { store.set(KEY, S); store.set("confirmed", S.map((f, i) => f.final ? { actor: c.groups[i].name, who: f.who, query: f.final } : null).filter(Boolean)); count(); };
+function count() { const n = S.filter(f => f.final).length; $("#count").textContent = c ? `${n} of ${S.length} final queries confirmed.` : ""; }
+
+/* ---------- render ---------- */
+const F = (label, html, hint = "") => `<label class="qf"><span>${label}${hint ? ` <b>${hint}</b>` : ""}</span>${html}</label>`;
+function card(g, i) {
+  const f = S[i];
+  const inp = (k, ph = "", dir = "auto") => `<input type="text" dir="${dir}" data-i="${i}" data-k="${k}" value="${esc(/^b\d$/.test(k) ? f.blocks[+k.slice(1)] : f[k])}" placeholder="${esc(ph)}">`;
+  const periods = (c.periods || []).map((p, j) => `<option value="${j}" ${String(f.period) === String(j) ? "selected" : ""}>${esc(p.name)} (${esc(p.label)})</option>`).join("");
+  const q = build(f);
+  return `<div class="qcard" id="card${i}">
+    <span class="k" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)">Actor ${i + 1}</span>
+    <h2>${esc(g.name)}</h2>
+    <div class="qgrid two" style="margin-top:8px">${F("Who in your group follows this actor", inp("who", "Your name"))}</div>
+
+    <div class="qpart"><h3>Who is speaking, or being spoken to</h3>
+      <p class="hint">Account names without the @. Separate several with commas. Leave empty to search everyone.</p>
+      <div class="qgrid">
+        ${F("Posts from", inp("from", "e.g. ABDELAESPRIELLA"), "from:")}
+        ${F("Replies to", inp("to", "e.g. PactoHistorico"), "to:")}
+        ${F("Posts mentioning", inp("at", "e.g. MisionONUCol"), "@")}
+      </div>
     </div>
-    <div class="qgrid six">
-      ${F("Language", `<select data-i="${i}" data-k="lang">${LANGS.map(([v, t]) => `<option value="${v}" ${v === r.lang ? "selected" : ""}>${t}</option>`).join("")}</select>`)}
-      ${F("Place", `<input type="text" data-i="${i}" data-k="place" value="${esc(r.place)}" placeholder="City (optional)">`)}
-      ${F("From date", `<input type="date" data-i="${i}" data-k="since" value="${esc(r.since)}">`)}
-      ${F("To date", `<input type="date" data-i="${i}" data-k="until" value="${esc(r.until)}">`)}
-      ${F("Minimum likes", `<input type="number" min="0" data-i="${i}" data-k="likes" value="${esc(r.likes)}">`)}
-      ${F("Only from account", `<input type="text" data-i="${i}" data-k="from" value="${esc(r.from)}" placeholder="account">`)}
+
+    <div class="qpart"><h3>What they say</h3>
+      <p class="hint">Words, names, hashtags or phrases in the actor's own language. Separate them with commas. A post needs <b>one</b> word from each box.</p>
+      <div class="qgrid">
+        ${F("Any of these words", inp("b0", "e.g. peace agreement, JEP"), "OR")}
+        ${F("And any of these words", inp("b1", "e.g. a second topic, or a group"), "AND (… OR …)")}
+        ${F("Leave out posts with", inp("not", "e.g. football"), "−")}
+      </div>
+      ${f.blocks.length > 2 ? `<div class="qgrid" style="margin-top:10px">${f.blocks.slice(2).map((b, k) => F("And any of these words", `<input type="text" dir="auto" data-i="${i}" data-k="b${k + 2}" value="${esc(b)}">`, "AND")).join("")}</div>` : ""}
     </div>
-    <div class="qfoot">
-      <span class="adv" id="q${i}">${esc(build(r))}</span>
-      <a class="btn small primary" id="go${i}" href="${xURL(build(r))}" target="_blank" rel="noopener">See results on X</a>
-      <label class="keep"><input type="checkbox" data-i="${i}" data-k="keep" ${r.keep ? "checked" : ""}> Keep</label>
+
+    <div class="qpart"><h3>Where and when</h3>
+      <div class="qgrid">
+        ${F("Language", `<select data-i="${i}" data-k="lang">${LANGS.map(([v, t]) => `<option value="${v}" ${v === f.lang ? "selected" : ""}>${t}</option>`).join("")}</select>`, "lang:")}
+        ${F("Period", `<select data-i="${i}" data-k="period"><option value="">Choose dates yourself</option>${periods}</select>`)}
+        ${F("Minimum likes", `<input type="number" min="0" data-i="${i}" data-k="likes" value="${esc(f.likes)}" placeholder="e.g. 10">`, "min_faves:")}
+        ${F("From date", `<input type="date" data-i="${i}" data-k="since" value="${esc(f.since)}">`, "since:")}
+        ${F("To date (not included)", `<input type="date" data-i="${i}" data-k="until" value="${esc(f.until)}">`, "until:")}
+        <span></span>
+        ${F("Replies", `<select data-i="${i}" data-k="replies"><option value="">Posts and replies</option><option value="only" ${f.replies === "only" ? "selected" : ""}>Only replies</option><option value="no" ${f.replies === "no" ? "selected" : ""}>No replies</option></select>`, "filter:replies")}
+        ${F("Links", `<select data-i="${i}" data-k="links"><option value="">Keep posts with links</option><option value="no" ${f.links === "no" ? "selected" : ""}>Leave out posts with links (removes most news)</option></select>`, "-filter:links")}
+      </div>
     </div>
-  </div>`).join("");
-  $$("#table [data-k]").forEach(el => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
-    const r = rows[el.dataset.i], k = el.dataset.k;
-    if (k === "actor" && el.value === "__other") { const n = prompt("Name of the actor:"); if (n) r.actor = n; save(); return render(); }
-    r[k] = el.type === "checkbox" ? el.checked : el.value; save();
-    const q = build(r); $("#q" + el.dataset.i).textContent = q; $("#go" + el.dataset.i).href = xURL(q);
-  }));
-  $$("#table [data-del]").forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); save(); render(); });
+
+    <div class="qout"><span class="adv" id="q${i}">${esc(q || "Fill in the form to build your query.")}</span>
+      <a class="btn small primary" id="go${i}" ${q ? `href="${xURL(q)}"` : ""} target="_blank" rel="noopener">See results on X</a></div>
+
+    <div class="acts"><button type="button" class="btn" data-sugg="${i}">${f.showSugg ? "Hide" : "Show"} the suggested query</button>${f.final ? '<span class="done">✓ Final query confirmed</span>' : ""}</div>
+    ${f.showSugg ? `<div class="sugg">
+      <span class="small muted">Suggested for this actor:</span><span class="adv" dir="auto">${esc(g.query)}</span>
+      ${g.notes ? `<p class="small" style="margin:6px 0 0">${esc(g.notes)}</p>` : ""}
+      <div class="final" style="margin-top:12px"><label class="f" for="fin${i}">Suggested query with your changes (you can edit it)</label>
+        <textarea id="fin${i}" dir="auto">${esc(f.final || merge(g.query, f))}</textarea></div>
+      <div class="acts"><a class="btn small" id="tryfin${i}" href="${xURL(f.final || merge(g.query, f))}" target="_blank" rel="noopener">See results on X</a>
+        <button type="button" class="btn small primary" data-final="${i}">Use this as my final query</button></div>
+    </div>` : ""}
+  </div>`;
 }
-$("#add").onclick = () => { rows.push(blank()); save(); render(); };
-$("#reset").onclick = () => { if (confirm("Replace your queries with the suggested ones?")) { rows = defaults(); save(); render(); } };
-$("#confirm").onclick = () => {
-  const kept = rows.filter(r => r.keep && build(r)).map(r => ({ actor: r.actor, who: r.who, query: build(r) }));
-  if (!kept.length) { $("#msg").className = "msg err"; $("#msg").textContent = "Tick Keep next to at least one query first."; return; }
-  store.set("confirmed", kept);
-  $("#msg").className = "msg ok"; $("#msg").textContent = `${kept.length} quer${kept.length === 1 ? "y" : "ies"} confirmed. Continue to step 4.`;
-};
-render();
+function render() {
+  if (!c) return;
+  $("#cards").innerHTML = c.groups.map(card).join("");
+  $$("#cards [data-k]").forEach(el => el.addEventListener(el.tagName === "SELECT" || el.type === "date" ? "change" : "input", () => {
+    const i = +el.dataset.i, k = el.dataset.k, f = S[i];
+    if (/^b\d$/.test(k)) f.blocks[+k.slice(1)] = el.value;
+    else f[k] = el.value;
+    if (k === "period") { const p = c.periods[+el.value]; if (p) { f.since = p.since; f.until = p.until; } save(); return render(); }
+    save();
+    const q = build(f); $("#q" + i).textContent = q || "Fill in the form to build your query.";
+    const a = $("#go" + i); if (q) a.href = xURL(q); else a.removeAttribute("href");
+  }));
+  $$("#cards [data-sugg]").forEach(b => b.onclick = () => { const f = S[+b.dataset.sugg]; f.showSugg = !f.showSugg; save(); render(); $("#card" + b.dataset.sugg).scrollIntoView({ block: "nearest" }); });
+  $$("#cards textarea[id^=fin]").forEach(t => t.addEventListener("input", () => { $("#tryfin" + t.id.slice(3)).href = xURL(t.value.trim()); }));
+  $$("#cards [data-final]").forEach(b => b.onclick = () => { const i = +b.dataset.final; S[i].final = $("#fin" + i).value.trim(); save(); render(); LAB.toast("Final query saved. It will appear in step 4."); });
+}
+render(); count();
 </script>
 </body>
 </html>

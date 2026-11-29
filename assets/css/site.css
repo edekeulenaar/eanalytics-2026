@@ -5,12 +5,19 @@
 /* Headings and labels: National (Klim). Body text: Adobe Caslon Pro (self-hosted).
    National's licensed web files go in assets/fonts/National-*.woff2; until
    then, machines with the font installed use it via local(). */
-@font-face { font-family: "Caslon"; src: local("Adobe Caslon Pro"), local("ACaslonPro-Regular"), url("../fonts/ACaslonPro-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Caslon"; src: local("Adobe Caslon Pro Italic"), local("ACaslonPro-Italic"), url("../fonts/ACaslonPro-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Caslon"; src: local("Adobe Caslon Pro Semibold"), local("ACaslonPro-Semibold"), url("../fonts/ACaslonPro-Semibold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "National"; src: url("../fonts/National-Regular.woff2") format("woff2"), local("National Regular"), local("Test National Regular"), local("TestNational-Regular"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "National"; src: url("../fonts/National-Medium.woff2") format("woff2"), local("National Medium"), local("Test National Medium"), local("TestNational-Medium"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "National"; src: url("../fonts/National-Semibold.woff2") format("woff2"), local("National Semibold"), local("Test National Semibold"), local("TestNational-Semibold"); font-weight: 600; font-style: normal; font-display: swap; }
+/* Fonts: National (Klim) for all text; iA Writer Quattro (OFL) for form fields.
+   National's licensed web files go in assets/fonts/National-*.woff2; until then,
+   machines with National installed use it via local(). */
+@font-face { font-family: "National"; src: url("../fonts/National-Regular.woff2") format("woff2"), local("Test National Regular"), local("TestNational-Regular"), local("National Regular"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "National"; src: url("../fonts/National-RegularItalic.woff2") format("woff2"), local("Test National Regular Italic"), local("TestNational-RegularItalic"), local("National Regular Italic"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "National"; src: url("../fonts/National-Medium.woff2") format("woff2"), local("Test National Medium"), local("TestNational-Medium"), local("National Medium"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "National"; src: url("../fonts/National-MediumItalic.woff2") format("woff2"), local("Test National Medium Italic"), local("TestNational-MediumItalic"), local("National Medium Italic"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "National"; src: url("../fonts/National-Semibold.woff2") format("woff2"), local("Test National Semibold"), local("TestNational-Semibold"), local("National Semibold"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "National"; src: url("../fonts/National-Bold.woff2") format("woff2"), local("Test National Bold"), local("TestNational-Bold"), local("National Bold"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Regular.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Bold.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Italic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-BoldItalic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 700; font-style: italic; font-display: swap; }
 
 :root {
   --slate: #314349;
@@ -33,7 +40,8 @@
   --bad: #B3261E;
 
   --display: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --body: "Caslon", Georgia, "Times New Roman", serif;
+  --body: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --form: "Quattro", ui-monospace, Menlo, monospace;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }
@@ -64,7 +72,7 @@ h1 .n { color: var(--teal); }
 h2 { font-family: var(--display); font-weight: 500; font-size: 1.45rem; line-height: 1.25; margin: 0 0 10px; }
 h3 { font-family: var(--display); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); font-weight: 500; margin: 22px 0 8px; }
 p { margin: 0 0 12px; }
-.lede { color: var(--ink-2); font-size: 22px; line-height: 1.55; margin: 0 0 8px; }
+.lede { color: var(--ink-2); font-size: 20px; line-height: 1.55; margin: 0 0 8px; }
 .muted { color: var(--ink-3); }
 .small { font-size: 17px; }
 code, kbd { font-family: var(--mono); font-size: .86em; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
@@ -197,10 +205,10 @@ footer.foot .dot { display: inline-block; width: 10px; height: 10px; border-radi
 /* interface text (labels, nav, buttons, tables, numbers) uses the heading face */
 .nav a, .brand small, .btn, label.f, .msg, .k, .case .k, .side .k, .card .k, .stat .k, th, .tbc, .next .go span, .next .back,
 .step > header .n, ol.steps > li::before, footer.foot, .toast, .qlist .g, details.more > summary, .card .go { font-family: var(--display); }
-body { font-size: 19.5px; }
+body { font-size: 17.5px; }
 
 @media (max-width: 640px) {
-  body { font-size: 18px; }
+  body { font-size: 16.5px; }
   .wrap { padding: 30px 16px 80px; }
   .top .in { padding: 10px 16px; }
   .lede { font-size: 19.5px; }
@@ -266,3 +274,7 @@ textarea.promptedit { font-family: var(--mono); font-size: 14px; min-height: 260
 .seg button { font: 500 15px var(--display); padding: 8px 14px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule-2); }
 .seg button[aria-pressed="true"] { background: var(--deep); color: #fff; }
+
+/* form fill-ins in iA Writer Quattro */
+input, textarea, select, .prompt, textarea.promptedit, .qf input, .qf select, .cb-row input { font-family: var(--form) !important; }
+input, textarea, select { font-size: 15px; }

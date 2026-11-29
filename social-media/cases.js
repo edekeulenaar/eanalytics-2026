@@ -1,187 +1,282 @@
-/* Case studies for the social media analysis lab.
-   status "ready": actors + starter queries come from Emillie's exercise plan.
-   status "draft": pairs and/or starter queries were drafted for the site and
-   still need checking (marked "tbc" on the page).
-   `countries` are ISO 3166-1 numeric codes, used to highlight the map. */
+/* Case studies for the social media lab.
+   Research questions, platforms, periods and queries are taken from
+   "E de Keulenaar - UN eAnalytics exercises.md" (29 November 2026).
+   Short descriptions were written for the site from the context in that file.
+   Each `group` is one actor (or exchange between actors) with a suggested X query.
+   `countries`: ISO 3166-1 numeric codes for the map. `cc`: country codes for links. */
 const CASES = [
   {
-    id: "syria",
-    region: "Middle East",
-    title: "Syria: sectarian discourse after the March 2025 coastal violence",
-    lonlat: [35.9, 35.4],
-    countries: ["760"],
-    status: "ready",
-    summary: "In March 2025, violence on the Syrian coast killed large numbers of civilians, many of them Alawite. This case looks at how government supporters and Alawite communities talk about the events, about the new security forces, and about each other.",
-    focus: "How do government supporters and Alawite users frame the coastal violence, and who is blamed?",
-    actors: ["Government supporters", "Alawite community", "Diaspora and foreign amplifiers"],
-    pairs: [
-      { side: "A", who: "Government supporters", queries: ["الأمن العام", "فلول", "الساحل السوري"], gloss: ["General Security", "\"remnants\" (of the old regime)", "the Syrian coast"] },
-      { side: "B", who: "Alawite community", queries: ["العلويين", "الأمن العام", "الساحل السوري"], gloss: ["the Alawites", "General Security", "the Syrian coast"] }
-      ,{ side: "C", who: "Diaspora and foreign amplifiers", queries: [], gloss: [] }
-    ],
-    langs: ["ar"],
-    trends: "sy",
+    id: "syria", region: "Middle East", short: "Syria",
+    title: "Syria: Alawite communities and government supporters",
+    lonlat: [35.9, 35.4], countries: ["760"],
+    cc: [["sy", "Syria", "syria"]],
+    summary: "In March 2025, violence on the Syrian coast killed large numbers of Alawite civilians. This case follows how pro-government commenters and Alawite communities talk about, and to, each other online.",
+    rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future pogroms?",
     platforms: [
-      { name: "X", why: "Default for this lab. Active Arabic-language political debate and diaspora amplifiers." },
-      { name: "Facebook", why: "Very widely used inside Syria, including local community pages.", tbc: true },
-      { name: "Telegram", why: "News and mobilisation channels on both sides (collect with 4CAT, not in this session)." }
-    ]
+      { name: "X", why: "Used by both camps and by the diaspora." },
+      { name: "Telegram", why: "Main platform for the March 2025 hate speech, according to SEEN/CIR." }
+    ],
+    gap: "Facebook, Syria's dominant platform, cannot be collected.",
+    periods: [
+      { name: "Baseline", since: "2025-01-01", until: "2025-03-06", label: "2025-01-01 to 2025-03-05" },
+      { name: "Coastal violence", since: "2025-03-06", until: "2025-03-16", label: "2025-03-06 to 2025-03-15" },
+      { name: "Aftermath", since: "2025-03-16", until: "", label: "2025-03-16 onward" }
+    ],
+    groups: [
+      { name: "Government supporters speaking about Alawites",
+        query: `(فلول OR النصيرية OR نصيرية OR العلويين OR "الطائفة العلوية") (الساحل OR اللاذقية OR جبلة OR طرطوس OR بانياس OR حمص) lang:ar -filter:links since:2025-01-01`,
+        notes: "فلول ⚠ (\"remnants\", a label equating Alawites with Assad loyalists); النصيرية ⚠ (derogatory term for Alawites)." },
+      { name: "Alawites and sympathisers speaking about the government and its forces",
+        query: `("الأمن العام" OR الجولاني OR الدواعش OR التكفيريين OR "حكومة الجولاني") (العلويين OR الساحل OR "مجازر الساحل" OR "إبادة العلويين") lang:ar -filter:links since:2025-01-01`,
+        notes: "الجولاني (al-Sharaa's former nom de guerre, used pejoratively); الدواعش ⚠ and التكفيريين ⚠ (labels equating the forces with ISIS and takfiri groups)." },
+      { name: "Direct exchanges between the two camps (replies only)",
+        query: `(فلول OR النصيرية OR العلويين) ("الأمن العام" OR الجولاني OR الدواعش) lang:ar filter:replies since:2025-01-01`, notes: "" },
+      { name: "Early-warning lexicon (mobilisation and calls to violence)",
+        query: `(نفير OR "النفير العام" OR فزعة OR ثأر OR تطهير OR إبادة OR ذبح) (العلويين OR النصيرية OR فلول OR الساحل) lang:ar since:2025-01-01`,
+        notes: "نفير / النفير العام (call to mobilise); فزعة (tribal call to arms); ثأر (revenge); تطهير ⚠ (cleansing); ذبح ⚠ (slaughter). Track volume over time: a rise before or after an incident is the signal to flag." },
+      { name: "Diaspora and English-language discourse",
+        query: `("Alawite massacre" OR "Alawite genocide" OR "coastal massacres" OR "Syrian coast") -filter:links since:2025-03-01`, notes: "" }
+    ],
+    extra: "Telegram: start from the channels named in the SEEN/CIR study (for example, \"Zeno Yasser Al-Mahameed Network\") and expand by forwards."
   },
   {
-    id: "caucasus",
-    region: "South Caucasus",
-    title: "Caucasus: the Armenia–Azerbaijan peace process",
-    lonlat: [46.2, 40.0],
-    countries: ["051", "031"],
-    status: "draft",
-    summary: "After the August 2025 Washington agreement and the proposed TRIPP transit route, Armenia and Azerbaijan are moving towards a peace treaty. This case compares how Azerbaijani-speaking and Armenian-speaking users talk about peace, the route and each other after the agreement.",
-    focus: "How do Azerbaijani- and Armenian-speaking users talk about the peace process, and do they acknowledge each other's concerns?",
-    actors: ["Azerbaijani-speaking users", "Armenian-speaking users", "Government and opposition voices on both sides"],
-    pairs: [
-      { side: "A", who: "Azerbaijani-speaking users", queries: ["sülh sazişi", "Zəngəzur dəhlizi", "TRIPP"], gloss: ["peace agreement", "Zangezur corridor", "Trump Route (TRIPP)"], tbc: true },
-      { side: "B", who: "Armenian-speaking users", queries: ["խաղաղության պայմանագիր", "TRIPP", "Սյունիք"], gloss: ["peace treaty", "Trump Route (TRIPP)", "Syunik (the region the route crosses)"], tbc: true }
-      ,{ side: "C", who: "Officials on both sides", queries: [], gloss: [] }
-    ],
-    langs: ["az", "hy"],
-    trends: "am",
-    trends2: "az",
+    id: "colombia", region: "South America", short: "Colombia: peace process",
+    title: "Colombia: right- and left-wing conversations about the peace process",
+    lonlat: [-74.1, 4.6], countries: ["170"],
+    cc: [["co", "Colombia", "colombia"]],
+    summary: "Abelardo de la Espriella was elected president in June 2026 and took office in August. This case follows how the right and the left talk about the 2016 peace accords since then.",
+    rq: "How have online conversations about the peace accords developed since De la Espriella's election?",
     platforms: [
-      { name: "X", why: "Default for this lab. Smaller user base in both countries, but used by officials, journalists and diaspora." },
-      { name: "Facebook", why: "The main platform for political discussion in Armenia and Azerbaijan.", tbc: true },
-      { name: "Telegram", why: "Popular news channels, especially Russian-language ones (4CAT, not in this session)." }
-    ]
+      { name: "X", why: "Main venue for Colombian political debate, with the deepest research baseline." },
+      { name: "TikTok", why: "An option." }
+    ],
+    gap: "",
+    periods: [
+      { name: "Campaign", since: "2026-01-01", until: "2026-06-22", label: "2026-01-01 to 2026-06-21" },
+      { name: "President-elect", since: "2026-06-22", until: "2026-08-07", label: "2026-06-22 to 2026-08-06" },
+      { name: "In office", since: "2026-08-07", until: "", label: "2026-08-07 onward" }
+    ],
+    groups: [
+      { name: "Both camps on the peace process (partisan vocabulary)",
+        query: `("acuerdo de paz" OR "paz total" OR JEP OR "firmantes de paz" OR "Segunda Marquetalia" OR FARC) (mamertos OR petristas OR guerrilleros OR narcoguerrilla OR castrochavismo OR paracos OR uribistas OR Espriella OR Cepeda) lang:es -filter:links`,
+        notes: "mamertos ⚠ (slur for leftists); paracos ⚠ (slur equating the right with paramilitaries); narcoguerrilla and castrochavismo (labels used against the accords and the left)." },
+      { name: "Anti-peace, critical of the accords",
+        query: `("impunidad JEP" OR "paz con impunidad" OR narcoguerrilla OR castrochavismo OR "curules FARC" OR "Segunda Marquetalia" OR "paz total fracasó" OR "mano dura") lang:es -filter:links`, notes: "" },
+      { name: "Pro-peace, supportive of implementation",
+        query: `("implementación del acuerdo" OR "cumplir el acuerdo de paz" OR "firmantes de paz" OR reincorporación OR "líderes sociales asesinados" OR #NosEstánMatando OR #DefendamosLaPaz) lang:es -filter:links`, notes: "" },
+      { name: "Posts by De la Espriella about the peace process",
+        query: `from:ABDELAESPRIELLA (paz OR acuerdo OR JEP OR FARC OR "paz total" OR guerrilla OR firmantes)`, notes: "" },
+      { name: "Replies to De la Espriella on the peace process",
+        query: `to:ABDELAESPRIELLA (paz OR acuerdo OR JEP OR FARC OR guerrilla)`, notes: "" },
+      { name: "Opposition posts and replies",
+        query: `(from:PactoHistorico OR to:PactoHistorico) (paz OR acuerdo OR JEP OR firmantes OR Espriella)`,
+        notes: "Add Iván Cepeda's account in the same way. [confirm handle]" }
+    ],
+    extra: "Add the period dates to each query to compare the campaign, the president-elect period and the first months in office."
   },
   {
-    id: "colombia",
-    region: "South America",
-    title: "Colombia: the peace process and the UN Verification Mission",
-    lonlat: [-74.1, 4.6],
-    countries: ["170"],
-    status: "ready",
-    summary: "Around the 2026 presidential election, the 2016 peace agreement is again a dividing line. This case looks at how the Pacto Histórico camp and the camp around Abelardo de la Espriella speak about the peace process, about each other and about the UN Verification Mission.",
-    focus: "How do the two political camps talk about the peace agreement and the UN's role in it?",
-    actors: ["Pacto Histórico camp (Petro's coalition)", "Camp around Abelardo de la Espriella", "UN Verification Mission"],
-    pairs: [
-      { side: "A", who: "Pacto Histórico camp", queries: ["@ABDELAESPRIELLA", "Pacto Histórico", "acuerdo de paz"], gloss: ["De la Espriella's account", "Petro's coalition", "peace agreement"] },
-      { side: "B", who: "De la Espriella camp", queries: ["@PactoHistorico", "De la Espriella", "acuerdo de paz"], gloss: ["Pacto Histórico's account", "Abelardo de la Espriella", "peace agreement"] }
-      ,{ side: "C", who: "UN Verification Mission", queries: ["Misión de Verificación", "acuerdo de paz ONU"], gloss: ["the Verification Mission", "peace agreement UN"], tbc: true }
+    id: "colombia-un", region: "South America", short: "Colombia: UN Mission",
+    title: "Colombia: the UN Verification Mission",
+    lonlat: [-75.6, 6.2], countries: ["170"],
+    cc: [["co", "Colombia", "colombia"]],
+    summary: "The UN Verification Mission monitors the implementation of the 2016 peace agreement. This case follows how Colombians speak about the Mission and the UN's role in the peace process.",
+    rq: "How do Colombian citizens evaluate UN missions in the peace process?",
+    platforms: [{ name: "X", why: "Main venue for Colombian political debate; the Mission has an account there." }],
+    gap: "",
+    periods: [],
+    groups: [
+      { name: "Replies to the Mission's account", query: `to:MisionONUCol lang:es`, notes: "[confirm handle]" },
+      { name: "Replies mentioning the Mission",
+        query: `(@MisionONUCol OR "Misión de Verificación" OR "Misión de la ONU" OR "ONU en Colombia" OR Jenča OR Jenca) lang:es filter:replies`, notes: "" },
+      { name: "Evaluative posts (critical and supportive)",
+        query: `("Misión de Verificación" OR "Misión de la ONU" OR "la ONU") ("acuerdo de paz" OR Colombia) (inútil OR injerencia OR "fuera la ONU" OR burócratas OR impunidad OR respaldo OR gracias OR necesaria OR apoyo) lang:es -filter:links`,
+        notes: "inútil (useless); injerencia (interference); burócratas (bureaucrats); respaldo (backing)." }
     ],
-    pairNote: "The search words for each camp include the other camp's name or account, so you see how each side speaks about the other. Camp names are used instead of government and opposition because those roles changed with the August 2026 transfer of power.",
-    pairNoteTbc: true,
-    langs: ["es"],
-    trends: "co",
-    platforms: [
-      { name: "X", why: "Default for this lab. Central to Colombian political debate; candidates and parties are very active." },
-      { name: "TikTok", why: "Growing fast for campaign content among younger voters." },
-      { name: "Facebook", why: "Still the largest platform by users.", tbc: true }
-    ]
+    extra: "Useful moments to compare: Security Council meetings on Colombia (quarterly) and the mandate renewal in October 2026. Miroslav Jenča is the Special Representative."
   },
   {
-    id: "sudan",
-    region: "East Africa",
-    title: "Sudan: SAF and RSF supporters",
-    lonlat: [25.35, 13.63],
-    countries: ["729"],
-    status: "ready",
-    summary: "The war between the Sudanese Armed Forces (SAF) and the Rapid Support Forces (RSF) is fought online too, especially around the siege and fall of El Fasher. This case compares how each side's supporters describe the other and the events in El Fasher.",
-    focus: "How do SAF and RSF supporters describe El Fasher and each other?",
-    actors: ["SAF supporters", "RSF supporters", "Humanitarian and international voices"],
-    pairs: [
-      { side: "A", who: "SAF supporters", queries: ["بل بس", "جنجويد", "الفاشر"], gloss: ["\"bal bas\" (pro-SAF slogan)", "\"Janjaweed\" (term for the RSF)", "El Fasher"] },
-      { side: "B", who: "RSF supporters", queries: ["الدعم السريع", "الكيزان", "الفاشر"], gloss: ["Rapid Support Forces", "\"Kizan\" (term for Islamists linked to the army)", "El Fasher"] }
-      ,{ side: "C", who: "Humanitarian and international voices", queries: [], gloss: [] }
-    ],
-    langs: ["ar"],
-    trends: "sd",
+    id: "venezuela", region: "South America", short: "Venezuela",
+    title: "Venezuela: legitimacy of the US-led democratic transition",
+    lonlat: [-66.9, 10.5], countries: ["862"],
+    cc: [["ve", "Venezuela", "venezuela"]],
+    summary: "Maduro was captured in a US operation on 3 January 2026, and Delcy Rodríguez was sworn in as interim president on 5 January. This case follows how Venezuelans at home and abroad judge the transition and the US role in it.",
+    rq: "How do Venezuelan citizens and diasporas evaluate the US-led democratic transition process?",
     platforms: [
-      { name: "X", why: "Default for this lab. Both sides run active Arabic-language campaigns." },
-      { name: "Facebook", why: "The most used platform inside Sudan.", tbc: true },
-      { name: "TikTok", why: "Video from the front line circulates widely here." }
-    ]
+      { name: "X", why: "Main venue for political debate." },
+      { name: "TikTok and Instagram", why: "For diaspora content." }
+    ],
+    gap: "",
+    periods: [{ name: "Since Maduro's capture", since: "2026-01-03", until: "", label: "2026-01-03 onward" }],
+    groups: [
+      { name: "Legitimacy of the transition and the US role",
+        query: `(transición OR "transición democrática" OR "elecciones libres" OR "gobierno interino" OR Delcy) (Trump OR Rubio OR EEUU OR gringos OR imperio OR Washington) (legítimo OR ilegítimo OR tutelada OR protectorado OR colonia OR secuestro OR liberación OR libertad) lang:es -filter:links since:2026-01-03`,
+        notes: "Three blocks: transition, US role, legitimacy judgement. If results are thin, drop the third block and code legitimacy by hand." },
+      { name: "Whole spectrum, vernacular (transition only)",
+        query: `(transición OR "transición democrática" OR "elecciones libres" OR "cronograma electoral" OR "falsa transición") (escuálidos OR guarimberos OR pitiyanqui OR vendepatria OR "rodilla en tierra" OR "secuestro de Maduro" OR "traición a Maduro" OR enchufados OR boliburgueses OR narcorégimen OR "la tiranía" OR "hasta el final" OR "Delcy no" OR chavistas OR opositores) lang:es -filter:links since:2026-01-03`,
+        notes: "Chavista: escuálidos ⚠, guarimberos ⚠ (opposition, protesters); pitiyanqui ⚠, vendepatria ⚠ (pro-US, sellout); \"rodilla en tierra\" (loyalty slogan); \"secuestro de Maduro\" (capture framed as kidnapping); \"traición a Maduro\" (hardliners who reject Rodríguez). Opposition: enchufados ⚠, boliburgueses ⚠ (regime insiders); narcorégimen ⚠, \"la tiranía\" (the government); \"hasta el final\" (slogan associated with Machado)." },
+      { name: "Diaspora",
+        query: `(diáspora OR "venezolanos en el exterior" OR exilio OR exiliados OR migrantes OR "volver a Venezuela") (transición OR Delcy OR elecciones OR Trump OR "María Corina") lang:es -filter:links since:2026-01-03`,
+        notes: "lang:es also returns Colombian and other non-Venezuelan posts; filter by account during coding." }
+    ],
+    extra: ""
   },
   {
-    id: "bougainville",
-    region: "Oceania",
-    title: "Oceania: Bougainville's independence process",
-    lonlat: [155.4, -6.2],
-    countries: ["598"],
-    status: "draft",
-    summary: "Bougainville voted 97.7% for independence in 2019, and ratification still depends on Papua New Guinea's national parliament. This case compares pro-independence Bougainvillean voices with PNG-wide conversations about the process.",
-    focus: "How do pro-independence Bougainvilleans and wider PNG audiences talk about ratification and independence?",
-    actors: ["Pro-independence Bougainvilleans", "PNG national government and audiences", "Regional and international observers"],
-    pairs: [
-      { side: "A", who: "Pro-independence voices", queries: ["Bougainville independence", "Toroama", "#Bougainville"], gloss: ["", "Bougainville President Ishmael Toroama", ""], tbc: true },
-      { side: "B", who: "PNG-wide conversation", queries: ["Bougainville ratification", "Marape Bougainville", "PNG parliament Bougainville"], gloss: ["", "PNG Prime Minister James Marape", ""], tbc: true }
-      ,{ side: "C", who: "Regional and international observers", queries: [], gloss: [] }
-    ],
-    langs: ["en", "tpi"],
-    trends: "pg",
+    id: "centralasia", region: "Central Asia", short: "Kyrgyzstan · Tajikistan",
+    title: "Kyrgyzstan and Tajikistan: the border conflict",
+    lonlat: [70.6, 40.0], countries: ["417", "762"],
+    cc: [["kg", "Kyrgyzstan", "kyrgyzstan"], ["tj", "Tajikistan", "tajikistan"]],
+    summary: "Kyrgyzstan and Tajikistan fought deadly border clashes in 2021 and 2022, then signed a border treaty in March 2025. This case follows how Kyrgyz and Tajik users talk about the border and each other.",
+    rq: "How are Tajik and Kyrgyz online relations shaped by border disputes?",
     platforms: [
-      { name: "Facebook", why: "By far the main platform in PNG and Bougainville. Ask whether Zeeschuimer supports it before choosing it.", tbc: true },
-      { name: "X", why: "Default for this lab, but expect few posts: mostly officials, journalists and regional observers." },
-      { name: "TikTok", why: "Growing among younger users.", tbc: true }
-    ]
+      { name: "Instagram and Telegram", why: "Dominant in both countries." },
+      { name: "VK", why: "For Russian-language groups." },
+      { name: "X", why: "Volume will be low." }
+    ],
+    gap: "TikTok is officially blocked in Kyrgyzstan, so a TikTok sample will be skewed. Tajik content will be scarce because of state restrictions.",
+    periods: [
+      { name: "April 2021 clashes", since: "2021-04-28", until: "2021-05-16", label: "2021-04-28 to 2021-05-15" },
+      { name: "September 2022 clashes", since: "2022-09-14", until: "2022-10-16", label: "2022-09-14 to 2022-10-15" },
+      { name: "Border treaty", since: "2025-03-01", until: "2025-05-01", label: "signed 2025-03-13; compare 2025-03-01 to 2025-04-30" },
+      { name: "Since the treaty", since: "2025-05-01", until: "", label: "2025-05-01 onward" }
+    ],
+    groups: [
+      { name: "Russian (both sides)",
+        query: `(Баткен OR Ворух OR Исфара OR Кок-Таш OR "договор о границе" OR "граница вечной дружбы") (кыргызы OR таджики OR агрессия OR провокация OR предательство)`,
+        notes: "агрессия (aggression); провокация (provocation); предательство (betrayal, often used about land swaps). \"Граница вечной дружбы\" (border of eternal friendship) echoes the presidents' framing of the treaty and helps surface sarcasm." },
+      { name: "Kyrgyz keywords (Instagram, Telegram)", query: `тажиктер OR "чек ара" OR Баткен OR "чек ара келишими"`,
+        notes: "тажиктер (Tajiks) · чек ара (border) · Баткен · чек ара келишими (border agreement)." },
+      { name: "Tajik keywords (Instagram, Telegram)", query: `қирғизҳо OR сарҳад OR Ворух OR "шартномаи сарҳадӣ"`,
+        notes: "қирғизҳо (Kyrgyz) · сарҳад (border) · Ворух · шартномаи сарҳадӣ (border treaty)." },
+      { name: "Hashtags to test", query: `#Баткен OR #Batken OR #Ворух OR #Исфара`, notes: "" }
+    ],
+    extra: "Reference outlets for the Telegram seed list (useful as nodes, not as opinion content): Kaktus.media, 24.kg, Turmush (Kyrgyz); Asia-Plus, Khovar, Avesta (Tajik)."
   },
   {
-    id: "centralasia",
-    region: "Central Asia",
-    title: "Central Asia: the Kyrgyzstan–Tajikistan border, or Kyrgyz electoral reform",
-    lonlat: [71.0, 40.0],
-    countries: ["417", "762"],
-    status: "draft",
-    summary: "Choose one of two focuses. The border focus compares how Kyrgyz and Tajik users talk about the border, after the 2021–22 clashes and the 2025 border treaty. The electoral focus looks at public views on Kyrgyzstan's electoral reform.",
-    focus: "Border: how do Kyrgyz and Tajik users talk about the border and each other since the treaty? Electoral: what do Kyrgyz users think of the electoral reform?",
-    actors: ["Kyrgyz users", "Tajik users", "Officials and state media", "Critics and independent media (electoral focus)"],
-    pairs: [
-      { side: "A", who: "Kyrgyz perspective (border)", queries: ["чек ара", "Баткен", "граница Таджикистан"], gloss: ["border (Kyrgyz)", "Batken region", "border with Tajikistan (Russian)"], tbc: true },
-      { side: "B", who: "Tajik perspective (border)", queries: ["сарҳад", "Ворух", "граница Кыргызстан"], gloss: ["border (Tajik)", "Vorukh enclave", "border with Kyrgyzstan (Russian)"], tbc: true }
-      ,{ side: "C", who: "Officials and state media", queries: [], gloss: [] }
-    ],
-    pairNote: "For the electoral focus instead, follow supporters of the reform (\"шайлоо\" · \"Жогорку Кеңеш\") or its critics (\"избирательная реформа\" · \"выборы Кыргызстан\"). These search words are drafts.",
-    pairNoteTbc: true,
-    langs: ["ky", "tg", "ru"],
-    trends: "kg",
-    trends2: "tj",
+    id: "afghanistan", region: "South Asia", short: "Afghanistan",
+    title: "Afghanistan: women's rights, the Taliban and rights supporters",
+    lonlat: [69.2, 34.5], countries: ["004"],
+    cc: [["af", "Afghanistan", "afghanistan"]],
+    summary: "Since returning to power, the Taliban have barred girls from secondary school and restricted women's work and movement. This case compares what Taliban actors say about women's rights online with what rights supporters say, and with policy on the ground.",
+    rq: "To what extent do Taliban actors recognise the demands of women's rights online? How does this differ from policies on the ground?",
     platforms: [
-      { name: "X", why: "Default for this lab, but expect a small, elite user base." },
-      { name: "Instagram", why: "Very widely used in Kyrgyzstan; Zeeschuimer supports it.", tbc: true },
-      { name: "Telegram", why: "Major news channels in Russian, Kyrgyz and Tajik (4CAT, not in this session)." }
-    ]
+      { name: "X", why: "The Taliban's preferred platform." },
+      { name: "TikTok", why: "An option." }
+    ],
+    gap: "",
+    periods: [],
+    groups: [
+      { name: "Posts by the Taliban spokesperson on women and girls",
+        query: `from:Zabehulah_M33 (زنان OR ښځې OR دختران OR نجونې OR حجاب OR women OR girls OR education)`,
+        notes: "[confirm handle: Pajhwok counted 13 X accounts in Zabihullah Mujahid's name]. Repeat with deputy spokesperson Hamdullah Fitrat and Suhail Shaheen [confirm handles]." },
+      { name: "Pro-Taliban framing: rights \"within sharia\"",
+        query: `("حقوق شرعی زنان" OR "در چارچوب شریعت" OR "د شریعت په رڼا" OR "امارت اسلامی") (زنان OR ښځې OR دختران OR حجاب) -filter:links`,
+        notes: "\"Sharia rights of women\" and \"within the framework of sharia\" (Dari); \"in light of sharia\" (Pashto). These phrases mark recognition on the Taliban's own terms, which is the core of the research question." },
+      { name: "Women's rights supporters",
+        query: `(#LetAfghanGirlsLearn OR #StopGenderApartheid OR "آپارتاید جنسیتی" OR "نان کار آزادی" OR "حقوق زنان افغانستان" OR "آموزش دختران") -filter:links`,
+        notes: "\"Gender apartheid\" (Dari); \"bread, work, freedom\" (slogan of Afghan women protesters)." },
+      { name: "Exchanges between the two camps",
+        query: `(to:Zabehulah_M33 OR "امارت اسلامی") (زنان OR دختران OR women OR girls) filter:replies`, notes: "" }
+    ],
+    extra: "Comparison with policy on the ground: set the online claims against the de facto authorities' decrees (for example, the 2024 Law on the Promotion of Virtue and Prevention of Vice) and UNAMA human rights updates."
   },
   {
-    id: "afghanistan",
-    region: "South Asia",
-    title: "Afghanistan: girls' education under the Islamic Emirate",
-    lonlat: [69.2, 34.5],
-    countries: ["004"],
-    status: "ready",
-    summary: "Girls have been barred from secondary school and university since the Taliban returned to power. This case compares how the Taliban and their supporters, and women activists and the diaspora, speak about girls' education and about each other.",
-    focus: "How does each side speak about the other, and how far do each side's messages reach?",
-    actors: ["The Taliban and their supporters", "Women activists", "The Afghan diaspora"],
-    pairs: [
-      { side: "A", who: "The Taliban and their supporters", queries: ["from:Zabehulah_M33", "آموزش دختران", "امارت اسلامی"], gloss: ["posts from spokesperson Zabihullah Mujahid's account", "girls' education", "Islamic Emirate"], tbcIdx: [0] },
-      { side: "B", who: "Women activists and the diaspora", queries: ["#LetAfghanGirlsLearn", "امارت اسلامی", "آموزش دختران"], gloss: ["", "Islamic Emirate", "girls' education"] }
-    ],
-    langs: ["fa", "ps", "en"],
-    trends: "af",
+    id: "caucasus", region: "South Caucasus", short: "Armenia · Azerbaijan",
+    title: "Caucasus: Armenian and Azerbaijani conversations about each other and TRIPP",
+    lonlat: [46.2, 40.0], countries: ["051", "031"],
+    cc: [["am", "Armenia", "armenia"], ["az", "Azerbaijan", "azerbaijan"]],
+    summary: "The joint declaration establishing the Trump Route for International Peace and Prosperity (TRIPP) was signed at the White House on 8 August 2025, alongside the initialling of the peace agreement. An implementation framework followed on 13 January 2026; the final treaty has not yet been signed.",
+    rq: "How have Azerbaijani and Armenian sentiments about one another changed since the TRIPP accords?",
     platforms: [
-      { name: "X", why: "Default for this lab. The Taliban's official spokespeople post here, as do many activists and diaspora voices." },
-      { name: "Facebook", why: "The most used platform inside Afghanistan.", tbc: true },
-      { name: "Telegram", why: "Used by Taliban-affiliated outlets (4CAT, not in this session)." }
-    ]
+      { name: "Telegram", why: "Main vector of mutual hate speech since 2020, according to DFRLab." },
+      { name: "VK and X", why: "For Russian-language amplification." },
+      { name: "Instagram", why: "Widely used in both countries." }
+    ],
+    gap: "",
+    periods: [
+      { name: "Before the accords", since: "2025-06-01", until: "2025-08-08", label: "2025-06-01 to 2025-08-07" },
+      { name: "After the accords", since: "2025-08-08", until: "2025-10-01", label: "2025-08-08 to 2025-09-30" },
+      { name: "Implementation", since: "2026-01-13", until: "", label: "2026-01-13 onward" }
+    ],
+    groups: [
+      { name: "Armenian side", query: `(TRIPP OR Ադրբեջան OR ադրբեջանցիներ OR թուրք OR Սյունիք) -filter:links since:2025-06-01`,
+        notes: "թուրք ⚠ (\"Turk\", used for Azerbaijanis); Սյունիք (Syunik, the province TRIPP crosses)." },
+      { name: "Azerbaijani side", query: `(TRIPP OR "Zəngəzur dəhlizi" OR ermənilər OR Ermənistan OR "Qərbi Azərbaycan") -filter:links since:2025-06-01`,
+        notes: "\"Qərbi Azərbaycan\" (\"Western Azerbaijan\", an irredentist frame for Armenia)." },
+      { name: "Russian-language (both sides and Russian amplifiers)",
+        query: `(TRIPP OR "маршрут Трампа" OR "Зангезурский коридор") (армяне OR азербайджанцы OR Пашинян OR Алиев OR хач) -filter:links since:2025-06-01`,
+        notes: "хач ⚠ (racist term, most often aimed at Armenians)." }
+    ],
+    extra: "Telegram seed channels (from published research): Bez Tormozov and Caliber (pro-government Azerbaijani); Rybar, Colonelcassad, WarGonzo (Russian channels that cover Armenia). Use DFRLab's 2023 study as the pre-accord baseline."
+  },
+  {
+    id: "sudan", region: "East Africa", short: "Sudan",
+    title: "Sudan: conditions for peace",
+    lonlat: [32.5, 15.6], countries: ["729"],
+    cc: [["sd", "Sudan", "sudan"]],
+    summary: "The war between the Sudanese Armed Forces (SAF) and the Rapid Support Forces (RSF) continues alongside several mediation tracks. This case compares the conditions for peace set by each side's supporters and by civilians.",
+    rq: "How do the conditions for peace set by Sudanese citizens compare with those of the RSF and the SAF?",
+    platforms: [{ name: "X, Telegram, TikTok", why: "X suspended Hemedti's and the RSF's official accounts in October 2024; follow where that messaging moved." }],
+    gap: "",
+    periods: [],
+    groups: [
+      { name: "SAF and supporters",
+        query: `(الجيش OR "القوات المسلحة" OR "بل بس") ("لا تفاوض" OR "إعلان جدة" OR "خروج الدعم السريع" OR حسم OR استسلام OR جنجويد) lang:ar -filter:links`,
+        notes: "\"No negotiation\"; \"Jeddah Declaration\"; \"RSF withdrawal\"; حسم (decisive military victory); استسلام (surrender); جنجويد ⚠ (Janjaweed, label for the RSF)." },
+      { name: "RSF and supporters",
+        query: `("الدعم السريع" OR تأسيس OR "حكومة تأسيس") ("دولة 56" OR "دولة ٥٦" OR "سودان جديد" OR هدنة OR "وقف إطلاق النار" OR الكيزان) lang:ar -filter:links`,
+        notes: "تأسيس (Tasis, the RSF-led parallel government); \"دولة 56\" (\"the 1956 state\", RSF framing against the post-independence elite); \"New Sudan\"; truce; ceasefire; الكيزان ⚠ (label for Islamists and the SAF camp). Search both Western and Arabic numerals." },
+      { name: "Civilians and anti-war voices",
+        query: `("لا للحرب" OR "وقف الحرب" OR "حكم مدني" OR صمود OR العدالة OR "عودة النازحين") lang:ar -filter:links`,
+        notes: "\"No to war\"; \"stop the war\"; \"civilian rule\"; Sumud (civilian coalition); justice; \"return of the displaced\"." },
+      { name: "Mediation tracks", query: `(الرباعية OR "خارطة الطريق" OR "منبر جدة" OR مفاوضات) السودان lang:ar -filter:links`,
+        notes: "The Quad (United States, Saudi Arabia, UAE, Egypt); \"roadmap\"; \"Jeddah platform\"; negotiations." }
+    ],
+    extra: "Telegram reference stream: CIR's Sudan Witness channel, \"Shahid Al Sudan\"."
+  },
+  {
+    id: "bougainville", region: "Oceania", short: "Bougainville",
+    title: "Bougainville: the independence process",
+    lonlat: [155.4, -6.2], countries: ["598"],
+    cc: [["pg", "Papua New Guinea", "papua-new-guinea"], ["au", "Australia", "australia"]],
+    summary: "Bougainville voted 97.7% for independence in 2019. The result was tabled in Papua New Guinea's Parliament on 27 August 2026; ratification needs 75% of MPs, and a vote was reported to begin on 24 November 2026. Check the outcome before collecting.",
+    rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
+    platforms: [
+      { name: "X and TikTok", why: "Collectable, but expect low volume from Bougainville itself." },
+      { name: "Instagram", why: "An option." }
+    ],
+    gap: "Facebook, the dominant platform in PNG and Bougainville, cannot be collected.",
+    periods: [
+      { name: "Lead-up", since: "2026-06-01", until: "2026-08-27", label: "2026-06-01 to 2026-08-26" },
+      { name: "Tabling and debate", since: "2026-08-27", until: "2026-11-24", label: "2026-08-27 to 2026-11-23" },
+      { name: "Vote", since: "2026-11-24", until: "", label: "2026-11-24 onward" }
+    ],
+    groups: [
+      { name: "Bougainvillean voices",
+        query: `("Bougainville independence" OR "Kuri Resolution" OR Toroama OR "97.7" OR "Me'ekamui" OR "free Bougainville") -filter:links since:2026-06-01`, notes: "" },
+      { name: "Papua New Guinean voices",
+        query: `Bougainville (Marape OR "national unity" OR secession OR "break up" OR "one PNG" OR "Melanesian Framework" OR "75 percent") -filter:links since:2026-06-01`, notes: "" },
+      { name: "Australian voices",
+        query: `Bougainville (Australia OR Albanese OR Canberra OR Panguna OR "Pacific security") -filter:links since:2026-06-01 lang:en`,
+        notes: "Panguna: the copper mine at the root of the conflict." },
+      { name: "Tok Pisin (test)", query: `(Bogenvil OR Bougainville) (indipendens OR independens OR fridom)`, notes: "" }
+    ],
+    extra: ""
   }
 ];
 
-/* Platforms and their free collection tools.
-   Zeeschuimer support list is from memory of the project's README. */
+/* Platforms and free collection tools (from the lab instructions and the cheat sheet). */
 const PLATFORM_TOOLS = [
-  { name: "X / Twitter", tool: "Zeeschuimer", ok: true },
-  { name: "Instagram", tool: "Zeeschuimer", ok: true },
-  { name: "TikTok", tool: "Zeeschuimer", ok: true },
-  { name: "LinkedIn", tool: "Zeeschuimer", ok: true },
-  { name: "Threads", tool: "Zeeschuimer", ok: true, tbc: true },
-  { name: "Truth Social", tool: "Zeeschuimer", ok: true },
-  { name: "Facebook", tool: "No Zeeschuimer support that I know of", ok: false, tbc: true },
-  { name: "Telegram", tool: "4CAT (not in this session)", ok: false },
-  { name: "VK", tool: "4CAT (not in this session)", ok: false }
+  { platform: "X", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Posts, replies, quotes; author, followers, date, likes, reposts, replies, views, hashtags, links, media" },
+  { platform: "TikTok", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Videos and comments; caption, author, date, plays, likes, shares, comments, music, hashtags" },
+  { platform: "Instagram", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Posts and reels; caption, author, date, likes, comments, media" },
+  { platform: "Threads, Truth Social, Gab, Pinterest, 9gag, Imgur, Douyin, RedNote, Weibo", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Posts as they load in the browser, with their metadata" },
+  { platform: "Telegram", tool: "4CAT", url: "https://github.com/digitalmethodsinitiative/4cat", data: "Messages from public channels and groups; date, views, forwards, replies, media" },
+  { platform: "Telegram", tool: "Telemetry", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/telemetry", data: "Search of public messages and channels; engagement and mentioned channels (15 free searches a day)" },
+  { platform: "Telegram", tool: "TGStat", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/tgstat", data: "Channel statistics: subscribers, reach, views, shares, mentions" },
+  { platform: "VK", tool: "4CAT", url: "https://github.com/digitalmethodsinitiative/4cat", data: "Posts and comments from public communities [check which modules are enabled]" },
+  { platform: "Bluesky, 4chan, Tumblr", tool: "4CAT", url: "https://github.com/digitalmethodsinitiative/4cat", data: "Posts collected directly from these platforms" },
+  { platform: "YouTube", tool: "YouTube Data Tools", url: "https://www.digitalmethods.net/Dmi/ToolYouTubeDataTools", data: "Videos, channels and comments via the YouTube API" },
+  { platform: "Facebook", tool: "Who Posted What", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/who-posted-what", data: "Keyword search of public posts within a date range (no export)" },
+  { platform: "Facebook, Instagram, Threads", tool: "Meta Content Library", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/meta-content-library", data: "Eligible public posts; approved researchers only" },
+  { platform: "Fringe platforms (Telegram, Gab, Truth Social, VK, Rumble and others)", tool: "Open Measures", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/open-measures", data: "Archived posts; timelines and activity (free public version)" }
 ];

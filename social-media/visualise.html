@@ -10,33 +10,33 @@
 <body>
 <main class="wrap">
   <h1><span class="n">8</span> · Visualise</h1>
-  <p class="lede">Three charts help you see your results: who tells which story, which stories and actors get attention, and how stories rise and fall over time. Open the file the chatbot gave you, and the charts draw themselves.</p>
+  <p class="lede">Re-upload your classified spreadsheet to see your results in three charts: engagement per actor type or position, the relations between actor types and positions, and positions over time.</p>
 
   <section class="step"><header><span class="n">1</span><h2>Open your classified file</h2></header><div class="body">
     <div class="drop" id="drop">
       <label class="btn primary"><input type="file" id="file" accept=".xlsx,.csv,.txt" hidden>Choose your file</label>
-      <span>or drag it here: <b>classified-posts.xlsx</b> from step 7.</span>
+      <span>or drag it here: <b>classified-posts.xlsx</b> from step 7, with the columns Actor and Position.</span>
     </div>
     <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
     <p class="msg" id="msg"></p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>Who tells which story?</h2></header><div class="body">
-    <p>This <b>alluvial diagram</b> links each type of actor (left) to the narratives they put forward (right). The thicker the band, the more posts.</p>
+  <section class="step"><header><span class="n">2</span><h2>Alluvial diagram: actor types and positions</h2></header><div class="body">
+    <p>Each band links a type of actor (left) to a position (right). The thicker the band, the more posts. Which actors hold which positions? Do some positions come from one type of actor only?</p>
     <div class="acts"><span class="seg" id="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></div>
     <div class="chartbox" id="alluvial"><p class="muted small">Open your file first.</p></div>
     <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button></div>
   </div></section>
 
-  <section class="step"><header><span class="n">3</span><h2>What gets attention?</h2></header><div class="body">
-    <p>In this <b>circle packing</b>, each small circle is an account, sized by the engagement its posts received. Circles are grouped by type of actor, or by narrative.</p>
-    <div class="acts"><span class="seg" id="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Group by type of actor</button><button type="button" data-v="narrative" aria-pressed="false">Group by narrative</button></span></div>
+  <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
+    <p>Each small circle is an account, sized by the engagement its posts received, and grouped by actor type or by position. Which actors and positions get the most attention?</p>
+    <div class="acts"><span class="seg" id="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Group by type of actor</button><button type="button" data-v="narrative" aria-pressed="false">Group by position</button></span></div>
     <div class="chartbox" id="packing"><p class="muted small">Open your file first.</p></div>
     <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button></div>
   </div></section>
 
-  <section class="step"><header><span class="n">4</span><h2>How do stories change over time?</h2></header><div class="body">
-    <p>This <b>bump chart</b> shows each narrative as a stream. The thicker it is on a given day or week, the more posts; the order shows which narrative led.</p>
+  <section class="step"><header><span class="n">4</span><h2>Bump chart: positions over time</h2></header><div class="body">
+    <p>Each stream is a position. The thicker it is on a given day or week, the more posts; the order shows which position led. Do positions shift around key events?</p>
     <div class="acts"><span class="seg" id="bcPeriod"><button type="button" data-v="day" aria-pressed="false">By day</button><button type="button" data-v="week" aria-pressed="true">By week</button></span></div>
     <div class="chartbox" id="bump"><p class="muted small">Open your file first.</p></div>
     <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button></div>
@@ -44,13 +44,13 @@
 
   <section class="step"><header><span class="n">5</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
     <p>Attach your classified file to a chat, then paste one of these requests. You can edit it first.</p>
-    <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Narratives by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
+    <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Positions by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
     <textarea class="promptedit" id="vp" style="min-height:200px;margin-top:12px"></textarea>
     <div class="acts"><button type="button" class="btn primary" id="copyVp">Copy the request</button></div>
   </div></section>
 
   <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
-  <nav class="next" data-next="Report"></nav>
+  <nav class="next" data-next="Verify and report"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
@@ -71,10 +71,10 @@ const pick = (cols, names) => { const low = cols.map(c => c.toLowerCase().trim()
 const num = v => +String(v ?? "").replace(/[, ]/g, "") || 0;
 function normalise(rows) {
   const cols = Object.keys(rows[0] || {});
-  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor_type", "actor type", "type_of_actor"]),
-    nar: pick(cols, ["narrative", "narratives", "stance", "argument"]), date: pick(cols, ["date", "timestamp", "created_at", "time"]),
+  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor", "actor_type", "actor type", "type_of_actor"]),
+    nar: pick(cols, ["position", "narrative", "narratives", "stance", "argument"]), date: pick(cols, ["date", "timestamp", "created_at", "time"]),
     eng: pick(cols, ["engagement"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]) };
-  const missing = [["narrative", m.nar], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
+  const missing = [["Position", m.nar], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
   if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot added the new columns.`);
   return rows.map(r => {
     const d = new Date(r[m.date]); const day = isNaN(d) ? "" : d.toISOString().slice(0, 10);
@@ -103,7 +103,7 @@ dz.addEventListener("drop", e => { if (e.dataTransfer.files[0]) open(e.dataTrans
 $("#demo").onclick = () => {
   const types = { northland_mfa: "government", unity_party_n: "politician", daily_north_news: "media", journalist_k: "media", fact_desk_region: "media", southland_voice: "media", peace_now_south: "activist", womens_dialogue_ns: "activist", southland_youth: "activist", diaspora_south_eu: "diaspora", north_veterans: "activist" };
   const nar = t => /martyr|forget|accountable|invaders/i.test(t) ? "blame_other_side" : /dialogue|families|women|prices|commission/i.test(t) ? "support_peace" : /fake/i.test(t) ? "debunking" : /foreign|without asking/i.test(t) ? "distrust_of_deal" : "other";
-  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, actor_type: types[p.author] || "anonymous", narrative: nar(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes })));
+  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, Actor: types[p.author] || "anonymous", Position: nar(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes })));
   $("#msg").className = "msg ok"; $("#msg").textContent = "Practice data opened (invented posts).";
   drawAll();
 };
@@ -151,9 +151,9 @@ let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTime
 
 /* ---------- chatbot requests ---------- */
 const VP = [
-`I attached a spreadsheet of social media posts that I classified, with the columns author, actor_type, narrative and a date. Make a stacked bar chart: one bar per type of actor (actor_type), split by narrative, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
-`I attached a spreadsheet of social media posts that I classified, with the columns author, actor_type, narrative and engagement (or likes, reposts and replies). Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their actor_type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
-`I attached a spreadsheet of social media posts that I classified, with a date column and a narrative column. Make a line chart with one line per narrative, showing the number of posts per week. Mark the three biggest peaks and list the dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a spreadsheet of social media posts that I classified, with the columns author, Actor, Position and a date. Make a stacked bar chart: one bar per type of actor (Actor), split by Position, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
+`I attached a spreadsheet of social media posts that I classified, with the columns author, Actor, Position and engagement (or likes, reposts and replies). Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their Actor type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a spreadsheet of social media posts that I classified, with a date column and a Position column. Make a line chart with one line per position, showing the number of posts per week. Mark the three biggest peaks and list the dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
 ];
 let vpIdx = 0;
 $("#vp").value = VP[0];

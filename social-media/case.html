@@ -8,8 +8,8 @@
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">1</span> · Choose a case</h1>
-  <p class="lede">Your group of 3 or 4 picks one case. Click it on the map or in the list to read what it is about and which actors are involved. You will decide who follows which actor in step 3.</p>
+  <h1><span class="n">1</span> · Choose a case study</h1>
+  <p class="lede">Your group picks one case study. Click it on the map or in the list to read its research question, the platforms that matter and the actors involved.</p>
 
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
@@ -32,13 +32,12 @@
 <script>
 "use strict";
 const { $, $$, esc, store, toast } = LAB;
-const SHORT = { syria: "Syria", caucasus: "Armenia · Azerbaijan", colombia: "Colombia", sudan: "Sudan", bougainville: "Bougainville", centralasia: "Kyrgyzstan · Tajikistan", afghanistan: "Afghanistan" };
-const TBC = ' <span class="tbc">draft</span>';
+const SHORT = Object.fromEntries(CASES.map(c => [c.id, c.short]));
 
 function renderCases() {
   const cur = store.get("case");
   $("#cases").innerHTML = CASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === cur}">
-    <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.focus.split(" Electoral:")[0])}</span></button>`).join("");
+    <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("");
   $$("#cases .case").forEach(b => b.onclick = () => pick(b.dataset.c, true));
 }
 function pick(id, scroll) {
@@ -50,13 +49,17 @@ function renderChosen() {
   const c = LAB.curCase();
   if (!c) { $("#chosen").innerHTML = ""; return; }
   $("#chosen").innerHTML = `<div class="chosen">
-    <div class="t">${esc(c.title)}${c.status === "draft" ? TBC : ""}</div>
+    <div class="t">${esc(c.title)}</div>
     <p>${esc(c.summary)}</p>
-    <p><b>Our question:</b> ${esc(c.focus)}</p>
-    <h3>Actors in this case</h3>
-    <ul>${c.pairs.map(p => `<li>${esc(p.who)}</li>`).join("")}</ul>
-    ${c.pairNote ? `<p class="small muted">${esc(c.pairNote)}${c.pairNoteTbc ? ' <span class="tbc">tbc</span>' : ""}</p>` : ""}
-    <div class="see"><b>Saved.</b> Your group works on this case. Continue to <a href="platform.html">2 Pick your platform</a>.</div>
+    <h3>Research question</h3>
+    <p>${esc(c.rq)}</p>
+    <h3>Platforms</h3>
+    <ul>${c.platforms.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.why)}</li>`).join("")}</ul>
+    ${c.gap ? `<p class="small muted">Gap: ${esc(c.gap)}</p>` : ""}
+    <h3>Actors</h3>
+    <ul>${c.groups.map(g => `<li>${esc(g.name)}</li>`).join("")}</ul>
+    <p class="small muted">Within your group, each person or pair follows one actor.</p>
+    <div class="see"><b>Saved.</b> Your group works on this case. Continue to <a href="platform.html">2 Choose a platform</a>.</div>
   </div>`;
 }
 function markMap() {
@@ -69,8 +72,8 @@ async function drawMap() {
     const w = window.WORLD_110M;
     const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
     const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
-    const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4] };
-    $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the seven case studies">
+    const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], colombia: ["end", 10], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
+    $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the case studies">
       ${land.features.map(f => `<path class="land" data-id="${f.id}" d="${path(f)}"></path>`).join("")}
       ${CASES.map(c => { const [x, y] = proj(c.lonlat), [a, dy] = pos[c.id] || ["start", 4];
         return `<g class="pin" data-c="${c.id}" tabindex="0" role="button" aria-label="${esc(c.title)}"><circle class="dot" cx="${x}" cy="${y}" r="7"></circle>

@@ -3,51 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2 Pick your platform · Social media lab</title>
+<title>2 Choose a platform · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">2</span> · Pick your platform</h1>
-  <p class="lede">Different countries, communities and political camps use different platforms. Before any analysis, find out where the conversation you care about actually happens.</p>
+  <h1><span class="n">2</span> · Choose a platform</h1>
+  <p class="lede">Different countries, communities and political camps use different platforms. In an ideal research session, you first find out where the conversation you care about happens, and which free tool can collect it.</p>
 
   <div class="hypo-note"><b>Not for today.</b><span>In this lab we all work on <b>X</b>, so groups can compare results. Read this page to see how you would choose a platform in your own work, then go on to step 3.</span></div>
 
   <div class="hypo">
-    <section class="step"><header><span class="n">1</span><h2>Find out which platforms people use</h2></header><div class="body">
-      <p>These free sources rank websites and platforms by country. Look at two of them, because each measures something different.</p>
-      <ul id="sources">
-        <li><a href="https://www.semrush.com/trending-websites/" target="_blank" rel="noopener">Semrush, Trending websites</a>: the most visited websites in a country.</li>
-        <li><a href="https://datareportal.com/reports" target="_blank" rel="noopener">DataReportal, Digital reports</a>: how many people use each platform, by country.</li>
-        <li><a href="https://gs.statcounter.com/social-media-stats" target="_blank" rel="noopener">StatCounter, Social media stats</a>: each platform's share of visits, by country and over time.</li>
-      </ul>
-      <div id="caseLinks"></div>
+    <section class="step"><header><span class="n">1</span><h2>The platforms that make most sense for your case</h2></header><div class="body">
+      <div id="candidates"><p class="small">Choose a case study on <a href="case.html">1 Case</a> to see its platforms.</p></div>
     </div></section>
 
-    <section class="step"><header><span class="n">2</span><h2>Ask three questions about each platform</h2></header><div class="body">
-      <ol>
-        <li><b>Who uses it?</b> X is often used by officials, journalists and the diaspora rather than most people in a country. Facebook, Telegram or TikTok may reach far more people.</li>
-        <li><b>In which languages?</b> Do the actors you follow post there in their own language?</li>
-        <li><b>Can you collect it?</b> Some platforms are easy to collect with free tools; others are closed.</li>
-      </ol>
+    <section class="step"><header><span class="n">2</span><h2>Check which platforms people use in the country</h2></header><div class="body">
+      <p>Each source measures something different, so look at more than one.</p>
+      <div id="countryLinks"><p class="small">Choose a case study first.</p></div>
+    </div></section>
+
+    <section class="step"><header><span class="n">3</span><h2>Find a free tool to collect it</h2></header><div class="body">
       <div class="tw"><table>
-        <thead><tr><th>Platform</th><th>Free tool to collect it</th></tr></thead>
-        <tbody>
-          <tr><td>X, TikTok, Instagram, Threads, Truth Social, Gab, Pinterest, 9gag, Imgur, Douyin, RedNote, Weibo</td><td><a href="https://github.com/digitalmethodsinitiative/zeeschuimer" target="_blank" rel="noopener">Zeeschuimer</a>, a Firefox add-on (no technical skills needed)</td></tr>
-          <tr><td>Telegram, Bluesky, 4chan, Tumblr</td><td><a href="https://github.com/digitalmethodsinitiative/4cat" target="_blank" rel="noopener">4CAT</a> (needs someone to install it on a server)</td></tr>
-          <tr><td>YouTube</td><td><a href="https://www.digitalmethods.net/Dmi/ToolYouTubeDataTools" target="_blank" rel="noopener">YouTube Data Tools</a>, a website</td></tr>
-          <tr><td>Facebook</td><td>No free tool for most users. The Meta Content Library is open to approved researchers only.</td></tr>
-        </tbody>
+        <thead><tr><th>Platform</th><th>Tool</th><th>What can be collected</th></tr></thead>
+        <tbody id="tools"></tbody>
       </table></div>
-    </div></section>
-
-    <section class="step"><header><span class="n">3</span><h2>Choose two or three candidates, then one</h2></header><div class="body">
-      <p>Write down which platforms you considered, which one you chose, and what it will miss. This goes into your report.</p>
-      <div id="candidates"></div>
+      <p class="small muted" style="margin-top:10px">Tools change often. Check the link before relying on one. More tools are listed in the <a href="../resources/cheat-sheet.html">cheat sheet</a>.</p>
     </div></section>
   </div>
 
-  <nav class="next" data-next="Design a query"></nav>
+  <nav class="next" data-next="Design and test your queries"></nav>
 </main>
 <script src="cases.js"></script>
 <script src="lab.js"></script>
@@ -55,13 +40,17 @@
 "use strict";
 const { $, esc } = LAB;
 const c = LAB.curCase();
-const CN = { sy: "Syria", am: "Armenia", az: "Azerbaijan", co: "Colombia", sd: "Sudan", pg: "Papua New Guinea", kg: "Kyrgyzstan", tj: "Tajikistan", af: "Afghanistan" };
 if (c) {
-  const ccs = [c.trends, c.trends2].filter(Boolean);
-  $("#caseLinks").innerHTML = `<p class="small">For your case: ${ccs.map(cc => `<a href="https://www.semrush.com/trending-websites/${cc}/all" target="_blank" rel="noopener">top websites in ${esc(CN[cc])}</a>`).join(" · ")}.</p>`;
-  $("#candidates").innerHTML = `<p class="small">For ${esc(c.title.split(":")[0])}, likely candidates are:</p>
-    <ul>${c.platforms.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.why)}${p.tbc ? ' <span class="tbc">check</span>' : ""}</li>`).join("")}</ul>`;
+  $("#candidates").innerHTML = `<p>For <b>${esc(c.title)}</b>:</p>
+    <ul>${c.platforms.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.why)}</li>`).join("")}</ul>
+    ${c.gap ? `<p class="small muted">Gap: ${esc(c.gap)}</p>` : ""}`;
+  $("#countryLinks").innerHTML = c.cc.map(([code, name, slug]) => `<h3>${esc(name)}</h3><ul>
+      <li><a href="https://www.semrush.com/trending-websites/${code}/all" target="_blank" rel="noopener">Semrush: most visited websites in ${esc(name)}</a></li>
+      <li><a href="https://datareportal.com/reports/digital-2026-${slug}" target="_blank" rel="noopener">DataReportal: Digital 2026, ${esc(name)}</a> (how many people use each platform)</li>
+      <li><a href="https://gs.statcounter.com/social-media-stats/all/${slug}" target="_blank" rel="noopener">StatCounter: social media share in ${esc(name)}</a> (over time)</li>
+    </ul>`).join("");
 }
+$("#tools").innerHTML = PLATFORM_TOOLS.map(t => `<tr><td>${esc(t.platform)}</td><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)}</a></td><td>${esc(t.data)}</td></tr>`).join("");
 </script>
 </body>
 </html>

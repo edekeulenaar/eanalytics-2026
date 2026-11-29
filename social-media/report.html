@@ -3,58 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>9 Report · Social media lab</title>
+<title>9 Verify · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">9</span> · Report</h1>
-  <p class="lede">Bring your group together, compare what each actor says, and write a short assessment for a colleague who was not in the room. Then present it to everyone.</p>
+  <h1><span class="n">9</span> · Verify</h1>
+  <p class="lede">Finalise your report, present your results to everyone, and give each other feedback. Much of the report is already filled in from the earlier steps; check and complete each part.</p>
 
-  <section class="step"><header><span class="n">1</span><h2>Discuss in your group</h2></header><div class="body">
-    <ul>
-      <li>How did you check the chatbot's labels? Would you trust them?</li>
-      <li>Whose voices are in your data, and whose are missing?</li>
-      <li>Which other platforms should you look at for this case?</li>
-      <li>What other questions could you ask of this data?</li>
-    </ul>
-  </div></section>
-
-  <section class="step"><header><span class="n">2</span><h2>What did you find?</h2></header><div class="body">
-    <p>Three to five points: the main stories, who tells them, how far they travel, and how they change over time. Use your charts from step 8.</p>
-    <textarea id="findings" data-save="r_findings" style="min-height:150px"></textarea>
-  </div></section>
-
-  <section class="step"><header><span class="n">3</span><h2>How sure are you?</h2></header><div class="body">
-    <p>This is the <b>statement of uncertainty</b>, the most important part of your report. Answer in a sentence or two each.</p>
-    <label class="f" for="u1">Whose voices does the data leave out?</label>
-    <textarea id="u1" data-save="r_missing" placeholder="e.g. People inside the country who are not on X; people who post in other languages."></textarea>
-    <label class="f" for="u2">What might your search words have missed?</label>
-    <textarea id="u2" data-save="r_queries" placeholder="e.g. Our words are used more by one side; we searched only one week."></textarea>
-    <label class="f" for="u3">How far can you trust the chatbot's labels?</label>
-    <textarea id="u3" data-save="r_ai"></textarea>
-    <label class="f" for="conf">Overall, how confident are you in your findings?</label>
-    <select id="conf" data-save="r_conf"><option value="">Choose…</option><option>Low</option><option>Moderate</option><option>High</option></select>
-  </div></section>
-
-  <section class="step"><header><span class="n">4</span><h2>Get your report</h2></header><div class="body">
+  <section class="step"><header><span class="n">1</span><h2>Finalise your report</h2></header><div class="body">
+    <label class="f" for="r1">1. Case study description, including the research question</label>
+    <textarea id="r1" data-save="v_r1"></textarea>
+    <label class="f" for="r2">2. Choice of platform and tool availability</label>
+    <textarea id="r2" data-save="v_r2"></textarea>
+    <label class="f" for="r3">3. Queries</label>
+    <textarea id="r3" data-save="v_r3" style="min-height:130px"></textarea>
+    <label class="f" for="r4">4. Results: data (number of posts, accounts, dates, anything odd)</label>
+    <textarea id="r4" data-save="v_r4"></textarea>
+    <label class="f" for="r5">5. Classification (sampling method, actor types, positions, how you checked the chatbot)</label>
+    <textarea id="r5" data-save="v_r5" style="min-height:150px"></textarea>
+    <label class="f" for="r6">6. Results: figures and descriptions</label>
+    <textarea id="r6" data-save="v_r6" style="min-height:150px" placeholder="Describe what each chart from step 8 shows. Add the downloaded charts to your document or slides."></textarea>
     <div class="acts">
       <button type="button" class="btn primary" id="copy">Copy my report</button>
       <button type="button" class="btn" id="dl">Download it</button>
+      <button type="button" class="btn small" id="refill">Fill in again from earlier steps</button>
     </div>
-    <p class="small muted" style="margin-top:10px">Paste it into an email or a Word document. It includes your case, search words, labels and the agreement check from earlier steps.</p>
-    <details class="more"><summary>Preview</summary><div class="prompt" id="preview" style="font-family:var(--body);font-size:16px;max-height:none"></div></details>
   </div></section>
 
-  <section class="step"><header><span class="n">5</span><h2>Present to everyone</h2></header><div class="body">
-    <p>Each group has about 5 minutes. A simple structure:</p>
-    <ol>
-      <li><b>Your case and question</b>, in one sentence.</li>
-      <li><b>Your data:</b> platform, queries, number of posts, dates.</li>
-      <li><b>One chart</b> from step 8, and what it shows.</li>
-      <li><b>Your main findings</b>, one per actor.</li>
-      <li><b>How sure you are</b>, and what would make you surer.</li>
-    </ol>
+  <section class="step"><header><span class="n">2</span><h2>Present your results</h2></header><div class="body">
+    <p>Show the whole team:</p>
+    <ul>
+      <li>your <b>queries</b>,</li>
+      <li>your <b>classification prompt</b>,</li>
+      <li>your <b>visualisations</b>, and what they show.</li>
+    </ul>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Round of feedback from groups</h2></header><div class="body">
+    <ul>
+      <li>What queries could have been included?</li>
+      <li>How could the prompt have been strengthened?</li>
+      <li>Is the classification robust?</li>
+    </ul>
+    <label class="f" for="fb">Feedback you received</label>
+    <textarea id="fb" data-save="v_fb"></textarea>
   </div></section>
 
   <nav class="next"></nav>
@@ -63,48 +56,30 @@
 <script src="lab.js"></script>
 <script>
 "use strict";
-const { $, $$, store } = LAB;
-const ag = store.get("agreement", null);
-if (!store.get("f:r_ai") && ag) store.set("f:r_ai", `We checked ${ag.n} rows by hand and agreed with the chatbot's labels on ${ag.pct}% of them.`);
-LAB.wireSaves();
-
-function report() {
-  const c = LAB.curCase(), p = LAB.curPair(), P = LAB.posts();
-  const v = id => $("#" + id).value.trim() || "(not filled in)";
-  const dates = P.map(x => x.date).filter(d => /^\d{4}-/.test(d)).sort();
-  return [
-    `${c ? c.title : "Social media assessment"}`,
-    "",
-    new Date().toISOString().slice(0, 10),
-    "",
-    "QUESTION",
-    c ? c.focus : "",
-    "",
-    "DATA",
-    `Platform: X. Queries: ${store.get("confirmed", []).map(q => `${q.query} (${q.actor})`).join("; ") || "(none confirmed)"}.`,
-    P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
-    store.get("f:queryNotes", "") ? `Notes: ${store.get("f:queryNotes", "")}` : "",
-    `Sample: ${store.get("sampleMethod", "(not recorded)")}.`,
-    "",
-    "CODEBOOK",
-    store.get("codebook", "") || "(none)",
-    "",
-    "FINDINGS",
-    v("findings"),
-    "",
-    "STATEMENT OF UNCERTAINTY",
-    `Overall confidence: ${$("#conf").value || "(not chosen)"}.`,
-    `Voices left out: ${v("u1")}`,
-    `Search limits: ${v("u2")}`,
-    `Chatbot labels: ${v("u3")}`,
-    "These findings describe posts found with the words above, on one platform, in one period. They do not measure public opinion in the country as a whole.",
-  ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
+const { $, store } = LAB;
+function auto() {
+  const c = LAB.curCase(), P = LAB.posts(), conf = store.get("confirmed", []);
+  const dates = P.map(p => p.date).filter(d => /^\d{4}-/.test(d)).sort();
+  const lines = k => store.get("f:" + k, "").split("\n").map(s => s.trim()).filter(Boolean);
+  return {
+    v_r1: c ? `${c.title}\n${c.summary}\nResearch question: ${c.rq}` : "",
+    v_r2: c ? `Platform used: X (collected with Zeeschuimer).\nPlatforms that matter for this case: ${c.platforms.map(p => p.name).join("; ")}.${c.gap ? " Gap: " + c.gap : ""}` : "",
+    v_r3: conf.map(q => `${q.actor}${q.who ? " (" + q.who + ")" : ""}:\n${q.query}`).join("\n\n"),
+    v_r4: P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
+    v_r5: [store.get("sampleMethod", null) ? `Sample: ${store.get("sampleMethod")}.` : "", lines("codesActors").length ? `Actor types: ${lines("codesActors").join("; ")}.` : "", lines("codesPositions").length ? `Positions: ${lines("codesPositions").join("; ")}.` : ""].filter(Boolean).join("\n"),
+  };
 }
-const prev = () => { $("#preview").textContent = report(); };
-$$("textarea, select").forEach(el => el.addEventListener("input", prev));
+function fill(force) { const a = auto(); Object.entries(a).forEach(([k, v]) => { if (v && (force || !store.get("f:" + k))) store.set("f:" + k, v); }); }
+fill(false);
+LAB.wireSaves();
+$("#refill").onclick = () => { if (confirm("Replace parts 1 to 5 with the information from the earlier steps?")) { fill(true); location.reload(); } };
+const titles = ["Case study and research question", "Platform and tool availability", "Queries", "Results: data", "Classification", "Results: figures and descriptions"];
+function report() {
+  return ["SOCIAL MEDIA ANALYSIS REPORT", new Date().toISOString().slice(0, 10), "",
+    ...titles.flatMap((t, i) => [`${i + 1}. ${t.toUpperCase()}`, $("#r" + (i + 1)).value.trim() || "(not filled in)", ""])].join("\n");
+}
 $("#copy").onclick = () => LAB.copy(report(), "Report copied");
-$("#dl").onclick = () => LAB.download("social-media-assessment.txt", report());
-prev();
+$("#dl").onclick = () => LAB.download("social-media-report.txt", report());
 </script>
 </body>
 </html>

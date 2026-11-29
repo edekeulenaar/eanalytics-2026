@@ -3,46 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>7 Classify · Social media lab</title>
+<title>7 Classify your dataset · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">7</span> · Classify</h1>
-  <p class="lede">Now a chatbot applies your codebook to every post: for each one, it says which type of actor wrote it and which argument or narrative it puts forward. You give it your file and your instructions; it gives you back the same file with new columns.</p>
+  <h1><span class="n">7</span> · Classify your dataset</h1>
+  <p class="lede">Turn your codes into a prompt. A chatbot then applies them to every post in your dataset, and gives you back your spreadsheet with an Actor and a Position for each post.</p>
   <div class="callout warm"><b>Check your office's rules.</b> Posts are public but contain personal data. Use a chatbot your office allows for this.</div>
 
-  <section class="step"><header><span class="n">1</span><h2>Open your chatbot and attach your file</h2></header><div class="body">
-    <p>Open a new chat. Click the paperclip or <b>+</b> button and attach <b>my-posts.xlsx</b> from your Downloads folder.</p>
-  </div></section>
-
-  <section class="step"><header><span class="n">2</span><h2>Paste the instructions</h2></header><div class="body">
-    <p>These instructions already contain your codebook from step 6. You can change them. Then copy, paste into the chat, and send.</p>
-    <textarea class="promptedit" id="prompt" style="min-height:360px"></textarea>
-    <div class="acts"><button type="button" class="btn primary" id="copy">Copy the instructions</button><button type="button" class="btn small" id="reset">Undo my edits</button></div>
-    <details class="more"><summary>The chatbot can't open files, or my file is too big</summary>
-      <p class="small">Send the posts as text instead, 50 at a time. Paste the instructions above, then:</p>
-      <div class="acts"><button type="button" class="btn small" id="batch">Copy the next 50 posts</button><span class="msg" id="bmsg"></span></div>
-      <p class="small">Ask the chatbot to answer with one line per post: <code>id,actor_type,narrative</code>. Repeat until all batches are done, then copy all its answers into a spreadsheet.</p>
-    </details>
-  </div></section>
-
-  <section class="step"><header><span class="n">3</span><h2>Download its file</h2></header><div class="body">
-    <p>The chatbot should give you a file to download, named something like <b>classified-posts.xlsx</b>. Click it to save it. You will use it in step 8.</p>
-    <div class="see"><b>You should see</b> your posts with three new columns: <code>actor_type</code>, <code>narrative</code> and <code>evidence</code>.</div>
-  </div></section>
-
-  <section class="step"><header><span class="n">4</span><h2>Check its work</h2></header><div class="body">
-    <p>Chatbots make mistakes, especially with dialects, sarcasm and coded language. Open the file and read <b>20 rows</b>. For each, ask yourself: would I have given the same labels?</p>
-    <div class="acts">
-      <label for="agree" style="font-family:var(--display)">I agreed with</label>
-      <input type="number" id="agree" min="0" max="20" style="width:90px" data-save="agree20">
-      <span style="font-family:var(--display)">of 20 rows</span>
+  <section class="step"><header><span class="n">1</span><h2>Create a prompt based on your classifications</h2></header><div class="body">
+    <p>Paste your list of actor types and your list of positions from step 6, one per line. The prompt below updates as you type.</p>
+    <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+      <div><label class="f" for="actors">Your actor types</label><textarea id="actors" data-save="codesActors" style="min-height:150px" placeholder="Paramilitary&#10;Government&#10;Journalist&#10;Activist&#10;Other"></textarea></div>
+      <div><label class="f" for="positions">Your positions</label><textarea id="positions" data-save="codesPositions" style="min-height:150px" placeholder="South Sudanese forces must clear the border for peace to be achieved in Sudan.&#10;Peace requires the army to win first.&#10;Other"></textarea></div>
     </div>
-    <div id="verdict"></div>
-    <details class="more"><summary>A more precise check (Cohen's kappa)</summary>
-      <p class="small">Researchers also correct agreement for chance with a measure called Cohen's kappa. A kappa above 0.6 is usually considered good, 0.4 to 0.6 moderate, below 0.4 low (Landis and Koch, 1977). Ask your chatbot to calculate it if you label 20 posts yourself and give it both sets of labels.</p>
+    <label class="f" for="prompt" style="margin-top:20px">Your prompt (you can edit it)</label>
+    <textarea class="promptedit" id="prompt" style="min-height:340px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copy">Copy the prompt</button><button type="button" class="btn small" id="reset">Rebuild from my codes</button></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Paste your prompt and attach your dataset</h2></header><div class="body">
+    <ol>
+      <li>Open your chatbot in a new chat.</li>
+      <li>Attach <b>my-posts.xlsx</b> with the paperclip or <b>+</b> button.</li>
+      <li>Paste the prompt and send.</li>
+      <li>Download the file it gives you, <b>classified-posts.xlsx</b>.</li>
+    </ol>
+    <details class="more"><summary>The chatbot can't open files, or my file is too big</summary>
+      <p class="small">Send the posts as text, 50 at a time, after the prompt. Ask for one line per post: <code>id,Actor,Position</code>.</p>
+      <div class="acts"><button type="button" class="btn small" id="batch">Copy the next 50 posts</button><span class="msg" id="bmsg"></span></div>
     </details>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Preview your results</h2></header><div class="body">
+    <p>Open <b>classified-posts.xlsx</b> and read a few rows: do the Actor and Position columns look right? Then upload it in step 8 to visualise your results.</p>
+    <div class="acts"><a class="btn primary" href="visualise.html">Go to step 8: Visualise</a></div>
   </div></section>
 
   <nav class="next" data-next="Visualise"></nav>
@@ -53,51 +49,45 @@
 "use strict";
 const { $, store, copy } = LAB;
 LAB.wireSaves();
-function defaultPrompt() {
-  const c = LAB.curCase();
-  return `I attached a spreadsheet of posts from X about ${c ? c.title : "a conflict"}. Each row is one post; the text is in the "body" column and the account in the "author" column.
+const c = LAB.curCase();
+const lines = id => $("#" + id).value.split("\n").map(s => s.trim()).filter(Boolean);
+function build() {
+  const A = lines("actors"), P = lines("positions");
+  return `I attached a spreadsheet of posts from X${c ? ` about ${c.title}` : ""}. Each row is one post: the text is in the "body" column and the account in the "author" column.
+${c ? `\nMy research question: ${c.rq}\n` : ""}
+Classify every post using ONLY the categories below.
 
-Label every post using ONLY my codebook below.
+ACTOR TYPES (who wrote the post)
+${A.length ? A.map(a => "- " + a).join("\n") : "- (paste your actor types above)"}
+- Other
 
-Add three columns to the spreadsheet:
-- actor_type: the one type of actor that best describes the account that wrote the post
-- narrative: the one argument, stance or narrative that best describes the post
-- evidence: a short quote from the post (at most 15 words) that supports the narrative, translated into English in brackets if needed
+POSITIONS (the position the post takes on the research question)
+${P.length ? P.map(p => "- " + p).join("\n") : "- (paste your positions above)"}
+- Other
 
-If nothing fits, write "other". Keep all the original columns and rows. Do not skip any post.
+Add two columns to the spreadsheet:
+- Actor: one actor type from the list
+- Position: one position from the list, copied exactly
+If none fits, write "Other". Keep all original columns and rows, and do not skip any post.
 
-Give me the result as a downloadable file called classified-posts.xlsx. Then show me a short table: how many posts have each narrative, and for each narrative the three accounts with the most engagement.
+Give me the result as a downloadable file called classified-posts.xlsx. Then show me a short table with the number of posts for each Actor and each Position.
 
-Do not invent posts or accounts.
-
-MY CODEBOOK
-${store.get("codebook", "(write your codebook in step 6 first)")}`;
+Do not invent posts or accounts. If a post is not in a language you can read reliably, write "Unsure" in both columns.`;
 }
-let edited = store.get("clsEdited", false);
-$("#prompt").value = edited ? store.get("cls", defaultPrompt()) : defaultPrompt();
-$("#prompt").oninput = () => { edited = true; store.set("clsEdited", true); store.set("cls", $("#prompt").value); };
-$("#reset").onclick = () => { edited = false; store.set("clsEdited", false); $("#prompt").value = defaultPrompt(); };
-$("#copy").onclick = () => copy($("#prompt").value, "Instructions copied");
+let edited = store.get("clsEdited2", false);
+$("#prompt").value = edited ? store.get("cls2", build()) : build();
+$("#prompt").oninput = () => { edited = true; store.set("clsEdited2", true); store.set("cls2", $("#prompt").value); };
+["#actors", "#positions"].forEach(s => $(s).addEventListener("input", () => { if (!edited) $("#prompt").value = build(); }));
+$("#reset").onclick = () => { edited = false; store.set("clsEdited2", false); $("#prompt").value = build(); };
+$("#copy").onclick = () => copy($("#prompt").value, "Prompt copied");
 
 const P = LAB.posts(); let batch = store.get("batch", 0); const total = Math.ceil(P.length / 50);
 $("#batch").onclick = () => {
-  if (!P.length) { $("#bmsg").textContent = "Open your file on page 6 first."; return; }
+  if (!P.length) { $("#bmsg").textContent = "Upload your file on page 6 first."; return; }
   if (batch >= total) batch = 0;
   copy(P.slice(batch * 50, batch * 50 + 50).map(LAB.line).join("\n"), `Batch ${batch + 1} of ${total} copied`);
   batch++; store.set("batch", batch); $("#bmsg").textContent = `Batch ${batch} of ${total} copied.`;
 };
-
-function verdict() {
-  const n = +$("#agree").value;
-  if ($("#agree").value === "" || n < 0 || n > 20) { $("#verdict").innerHTML = ""; return; }
-  const pct = Math.round(n / 20 * 100);
-  store.set("agreement", { n: 20, pct });
-  const [t, m] = pct >= 80 ? ["Good.", "You can use the chatbot's labels, and mention this check in your report."]
-    : pct >= 60 ? ["Moderate.", "Look at the rows where you disagreed. Are your definitions clear? Sharpen them in step 6 and run the classification again."]
-    : ["Low.", "Don't rely on these labels yet. Make your definitions clearer, give an example for each label, and run the classification again."];
-  $("#verdict").innerHTML = `<div class="see"><b>${pct}% agreement. ${t}</b> ${m}</div>`;
-}
-$("#agree").addEventListener("input", verdict); verdict();
 </script>
 </body>
 </html>

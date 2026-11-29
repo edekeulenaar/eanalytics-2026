@@ -15,9 +15,9 @@ const LAB = (() => {
 
   /* ---------- page chrome ---------- */
   const PAGES = [
-    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform"], ["query.html", "3 Query"],
-    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Label"], ["classify.html", "7 Classify"],
-    ["visualise.html", "8 Visualise"], ["report.html", "9 Report"], ["resources.html", "Resources"],
+    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform"], ["query.html", "3 Queries"],
+    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Sample & code"], ["classify.html", "7 Classify"],
+    ["visualise.html", "8 Visualise"], ["report.html", "9 Verify"], ["resources.html", "Resources"],
   ];
   function chrome() {
     const inLab = /\/social-media\//.test(location.pathname);
@@ -31,7 +31,7 @@ const LAB = (() => {
     document.body.prepend(...top.childNodes);
     const foot = document.createElement("footer");
     foot.className = "foot";
-    foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Your work is saved in this browser only.</span>`;
+    foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
     ($("main") || document.body).appendChild(foot);
     const i = PAGES.findIndex(([h]) => h === here);
     const nx = $(".next");

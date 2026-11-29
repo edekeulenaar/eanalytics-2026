@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>4 Collect posts · Social media lab</title>
+<title>4 Collect your data · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">4</span> · Collect posts</h1>
-  <p class="lede">You will save the posts your queries find with <b>Zeeschuimer</b>, a free add-on for the Firefox browser made by the Digital Methods Initiative at the University of Amsterdam. Follow the steps in order. It takes about 20 minutes.</p>
+  <h1><span class="n">4</span> · Collect your data</h1>
+  <p class="lede">Once you are satisfied with your queries, you can collect your data. You will save the posts your queries find with <b>Zeeschuimer</b>, a free add-on for the Firefox browser made by the Digital Methods Initiative at the University of Amsterdam. Follow the steps in order. It takes about 20 minutes.</p>
 
   <section class="step"><header><span class="n">1</span><h2>Download Firefox</h2></header><div class="body">
     <p>Zeeschuimer only works in Firefox. If you do not have it yet, go to <a href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">mozilla.org/firefox</a>, click the yellow download button, open the file and follow the instructions.</p>
@@ -87,7 +87,7 @@ const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=type
 $("#queries").innerHTML = conf.length
   ? `<p>Your confirmed queries:</p><ul class="qlist">${conf.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}${q.who ? " · " + esc(q.who) : ""}</span>
       <span class="q adv" style="flex:1;font-size:15px">${esc(q.query)}</span><a class="btn small primary" href="${xURL(q.query)}" target="_blank" rel="noopener">Open on X</a></li>`).join("")}</ul>`
-  : `<div class="callout warm"><b>No confirmed queries yet.</b> Go to <a href="query.html">3 Design a query</a>, tick Keep next to the queries that work, and click Confirm.</div>`;
+  : `<div class="callout warm"><b>No confirmed queries yet.</b> Go to <a href="query.html">3 Queries</a> and click <b>Use this as my final query</b> for your actor.</div>`;
 
 async function convert(files) {
   $("#msg").className = "msg"; $("#msg").textContent = "Working…";
