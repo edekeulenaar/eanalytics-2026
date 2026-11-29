@@ -24,12 +24,7 @@
       <li>Firefox asks whether to add Zeeschuimer. Click <b>Add</b>, then <b>OK</b>.</li>
       <li>Click the puzzle-piece icon at the top right of Firefox, find Zeeschuimer, and click the pin so its icon stays in the toolbar.</li>
     </ol>
-    <figure><img src="../assets/img/lab/zeeschuimer-release.jpg" alt="The Zeeschuimer release page on GitHub, with the Assets section at the bottom." loading="lazy"><figcaption>The Zeeschuimer download page. The .xpi file is listed under Assets, at the bottom.</figcaption></figure>
-    <div class="sheet" style="max-width:520px"><span class="bar">Assets</span><table><tbody>
-      <tr><td class="hl">📦 zeeschuimer-1.14.4.xpi</td><td style="color:#888">5 MB</td></tr>
-      <tr><td style="color:#555">Source code (zip)</td><td></td></tr>
-      <tr><td style="color:#555">Source code (tar.gz)</td><td></td></tr></tbody></table></div>
-    <p class="small muted">Click the file ending in .xpi (the version number may be newer).</p>
+    <figure><img src="../assets/img/lab/zeeschuimer-release.jpg" alt="The Zeeschuimer release page on GitHub, with the Assets section at the bottom." loading="lazy"><figcaption>The Zeeschuimer download page. Click the file ending in .xpi under Assets (the version number may be newer).</figcaption></figure>
     <div class="see"><b>You should see</b> a new Zeeschuimer icon at the top right of Firefox.</div>
   </div></section>
 
@@ -38,81 +33,79 @@
     <figure><img src="../assets/img/lab/foxscroller.jpg" alt="The FoxScroller page on Firefox Add-ons, with a blue 'Add to Firefox' button." loading="lazy"><figcaption>FoxScroller on Firefox Add-ons. Click the blue button.</figcaption></figure>
   </div></section>
 
-  <section class="step"><header><span class="n">4</span><h2>Switch Zeeschuimer on</h2></header><div class="body">
+  <section class="step"><header><span class="n">4</span><h2>Log in to X first</h2></header><div class="body">
+    <p>Before collecting anything, open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> in <b>Firefox</b> and log in. Zeeschuimer can only save posts that X shows you, and X shows search results only to logged-in users.</p>
+    <div class="see"><b>You should see</b> your X home page in Firefox.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Switch Zeeschuimer on</h2></header><div class="body">
     <ol>
       <li>Click the Zeeschuimer icon. A panel opens with a list of platforms.</li>
       <li>Switch on <b>X/Twitter</b> only. If it already lists items from before, click <b>Delete</b> so you start empty.</li>
       <li>Go to your X tab and refresh the page (press <kbd>F5</kbd>, or <kbd>⌘</kbd> <kbd>R</kbd> on a Mac). Zeeschuimer only saves what loads after it is switched on.</li>
     </ol>
-    <figure class="half"><img src="../assets/img/lab/zeeschuimer-panel.png" alt="The Zeeschuimer panel: a list of platforms, each with an on/off switch, a number of items, and buttons to delete or download." loading="lazy"><figcaption>The Zeeschuimer panel (screenshot from the Zeeschuimer project; your version looks slightly different). Each platform has an on/off switch.</figcaption></figure>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-panel.png" alt="The Zeeschuimer panel, with X/Twitter switched on and 0 items." loading="lazy"><figcaption>What you should see: X/Twitter switched ON, every other platform OFF.</figcaption></figure>
   </div></section>
 
-  <section class="step"><header><span class="n">5</span><h2>Open your queries and scroll</h2></header><div class="body">
+  <section class="step"><header><span class="n">6</span><h2>Open your queries and scroll</h2></header><div class="body">
     <div id="queries"></div>
     <p style="margin-top:12px">Open the first query. Scroll down slowly for 3 to 5 minutes, or click the FoxScroller button in the toolbar to scroll for you (click it again to stop). Then do the same with the next query.</p>
     <div class="see"><b>You should see</b> the number next to X/Twitter in the Zeeschuimer panel go up as you scroll.</div>
   </div></section>
 
-  <section class="step"><header><span class="n">6</span><h2>Download your posts as a spreadsheet</h2></header><div class="body">
+  <section class="step"><header><span class="n">7</span><h2>Download your posts as a CSV</h2></header><div class="body">
     <ol>
       <li>Click the Zeeschuimer icon.</li>
-      <li>Next to X/Twitter, click <b>Download</b> and choose <b>.csv</b>.</li>
+      <li>Next to X/Twitter, click <b>Download</b>, then <b>.csv</b>.</li>
       <li>The file goes to your Downloads folder. Its name starts with <code>zeeschuimer-export-twitter</code>.</li>
     </ol>
-    <p>That file uses semicolons to separate columns, which some versions of Excel open as one jumbled column. To get a file that opens cleanly, drop it here:</p>
-    <div class="drop" id="drop">
-      <label class="btn primary"><input type="file" id="file" accept=".csv,.ndjson,.json,.txt" multiple hidden>Choose your file</label>
-      <span>or drag it here. You get <b>my-posts.xlsx</b>, with an extra <b>engagement</b> column.</span>
-    </div>
-    <p class="msg" id="msg" style="margin-top:8px"></p>
-    <p class="small muted">Your file is read on your computer and is not uploaded anywhere.</p>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-download.png" alt="The Zeeschuimer panel with 180 X/Twitter items and the Download menu open, offering .ndjson (original) and .csv." loading="lazy"><figcaption>Click Download next to X/Twitter, then .csv.</figcaption></figure>
   </div></section>
 
-  <section class="step"><header><span class="n">7</span><h2>Switch Zeeschuimer off</h2></header><div class="body">
+  <section class="step"><header><span class="n">8</span><h2>Prepare your file for the next steps</h2></header><div class="body">
+    <p>Drop the Zeeschuimer file here. It is tidied up for the rest of the lab (clear column names, a link to each post and each author, total engagement) and saved again as a CSV named after your case, for example <code id="fname">eAnalytics - Syria - X - all posts.csv</code>.</p>
+    <div class="drop" id="drop">
+      <label class="btn primary"><input type="file" id="file" accept=".csv,.ndjson,.json,.txt" multiple hidden>Choose your file</label>
+      <span>or drag it here.</span>
+    </div>
+    <p class="msg" id="msg" style="margin-top:8px"></p>
+    <p class="small muted">Your file is read on your computer and is not uploaded anywhere. It is also kept in this browser for steps 5 to 7.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">9</span><h2>Switch Zeeschuimer off</h2></header><div class="body">
     <p>Click the Zeeschuimer icon and switch X/Twitter off, so it stops saving posts while you browse.</p>
   </div></section>
 
   <nav class="next" data-next="Get to know your data"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
-<script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
 <script src="cases.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
 const { $, esc, store } = LAB;
 const c = LAB.curCase();
-const conf = store.get("confirmed", []);
+const conf = store.get("confirmed", []).filter(q => !c || !q.caseId || q.caseId === c.id);
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-$("#queries").innerHTML = conf.length
-  ? `<p>Your confirmed queries:</p><ul class="qlist">${conf.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}${q.who ? " · " + esc(q.who) : ""}</span>
-      <span class="q adv" style="flex:1;font-size:15px">${esc(q.query)}</span><a class="btn small primary" href="${xURL(q.query)}" target="_blank" rel="noopener">Open on X</a></li>`).join("")}</ul>`
-  : `<div class="callout warm"><b>No confirmed queries yet.</b> Go to <a href="query.html">3 Queries</a> and click <b>Use this as my final query</b> for your actor.</div>`;
+const list = conf.length ? conf : (c ? c.groups.map(g => ({ actor: g.name, query: g.query })) : []);
+$("#queries").innerHTML = list.length
+  ? `<p>${conf.length ? "Your final queries:" : "You have not confirmed any queries in step 3, so here are the suggested ones for your case:"}</p><ul class="qlist">${list.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}</span>
+      <span class="q adv" dir="auto" style="flex:1;font-size:15px">${esc(q.query)}</span><a class="btn small primary" href="${xURL(q.query)}" target="_blank" rel="noopener">Open on X</a></li>`).join("")}</ul>`
+  : `<div class="callout warm"><b>No queries yet.</b> Choose a case on <a href="case.html">1 Case</a> and build your queries on <a href="query.html">3 Queries</a>.</div>`;
+$("#fname").textContent = LAB.fileName("all posts");
 
 async function convert(files) {
   $("#msg").className = "msg"; $("#msg").textContent = "Working…";
   try {
     const posts = await LAB.readFiles(files);
-    LAB.savePosts(posts, files.map(f => f.name).join(", "));
-    const rows = posts.map(p => {
-      const r = p._raw || {};
-      return { date: (p.date || "").slice(0, 10), author: p.author, author_name: r.author_fullname || "", body: p.text,
-        likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: +(r.impression_count || 0) || "",
-        engagement: p.eng, language: r.language_guess || "", followers: r.author_followers || "", link: p.url, id: p.id };
-    });
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws["!autofilter"] = { ref: ws["!ref"] };
-    ws["!cols"] = [{ wch: 11 }, { wch: 18 }, { wch: 18 }, { wch: 70 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 12 }, { wch: 9 }, { wch: 10 }, { wch: 30 }, { wch: 22 }];
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "posts");
-    XLSX.writeFile(wb, "my-posts.xlsx");
-    $("#msg").className = "msg ok"; $("#msg").textContent = `Done: ${posts.length.toLocaleString("en-US")} posts. my-posts.xlsx is in your Downloads folder.`;
+    const name = LAB.fileName("all posts");
+    await LAB.saveDataset(posts, name);
+    const ds = await LAB.dataset();
+    LAB.download(name, LAB.toCSV(ds.rows, ds.cols), "text/csv");
+    $("#msg").className = "msg ok"; $("#msg").textContent = `Done: ${posts.length.toLocaleString("en-US")} posts. "${name}" is in your Downloads folder.`;
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message + " Ask a facilitator for help."; }
 }
-$("#file").onchange = e => { convert([...e.target.files]); e.target.value = ""; };
-const d = $("#drop");
-["dragenter", "dragover"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add("over"); }));
-["dragleave", "drop"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove("over"); }));
-d.addEventListener("drop", e => convert([...e.dataTransfer.files]));
+LAB.dropZone($("#drop"), $("#file"), convert);
 </script>
 </body>
 </html>

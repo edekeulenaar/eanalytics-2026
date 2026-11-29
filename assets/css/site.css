@@ -278,3 +278,22 @@ textarea.promptedit { font-family: var(--mono); font-size: 14px; min-height: 260
 /* form fill-ins in iA Writer Quattro */
 input, textarea, select, .prompt, textarea.promptedit, .qf input, .qf select, .cb-row input { font-family: var(--form) !important; }
 input, textarea, select { font-size: 15px; }
+
+/* ---- 29 Nov revisions ---- */
+.nav a.off { color: #A3ACAE; }
+.nav a.off[aria-current="page"] { color: var(--ink-3); }
+ol.steps > li.off { background: #F1F3F3; }
+ol.steps > li.off::before { background: #9AA6A9; }
+ol.steps > li.off h2 a, ol.steps > li.off p { color: var(--ink-3); }
+.method { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: 13.5px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--rule); }
+.chip.ok { background: #E7F3EC; border-color: #B9DCC6; color: #1F5E38; }
+.chip.new { background: #FFF6E0; border-color: #EDD9A3; color: #6B4E00; }
+.codetable td { vertical-align: top; }
+.codetable input { width: 100%; min-width: 150px; font-size: 14.5px; padding: 6px 8px; }
+.codetable tr.coded td { background: #F3FAF5; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 14.5px; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.srcs { font-size: 14px; color: var(--ink-3); margin-top: 6px; }

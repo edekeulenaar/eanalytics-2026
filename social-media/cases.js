@@ -85,7 +85,7 @@ const CASES = [
     gap: "",
     periods: [],
     groups: [
-      { name: "Replies to the Mission's account", query: `to:MisionONUCol lang:es`, notes: "[confirm handle]" },
+      { name: "Replies to the Mission's account", query: `to:MisionONUCol lang:es`, notes: "" },
       { name: "Replies mentioning the Mission",
         query: `(@MisionONUCol OR "Misión de Verificación" OR "Misión de la ONU" OR "ONU en Colombia" OR Jenča OR Jenca) lang:es filter:replies`, notes: "" },
       { name: "Evaluative posts (critical and supportive)",

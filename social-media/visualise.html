@@ -3,54 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>8 Visualise · Social media lab</title>
+<title>7 Visualise · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
-<style>.chartbox svg text { font-family: var(--display) !important; }</style>
+<style>
+.chartbox svg text { font-family: var(--display) !important; }
+.key label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.key input[type=color] { width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: none; cursor: pointer; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 10px; }
+.ctrl .lab { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-right: 6px; }
+</style>
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">8</span> · Visualise</h1>
-  <p class="lede">Re-upload your classified spreadsheet to see your results in three charts: engagement per actor type or position, the relations between actor types and positions, and positions over time.</p>
+  <h1><span class="n">7</span> · Visualise</h1>
+  <p class="lede">Re-upload your classified CSV to see your results in three charts: the relations between actor types and positions, engagement per actor type or position, and positions over time.</p>
 
-  <section class="step"><header><span class="n">1</span><h2>Open your classified file</h2></header><div class="body">
+  <section class="step"><header><span class="n">1</span><h2>Upload your classified CSV</h2></header><div class="body">
     <div class="drop" id="drop">
-      <label class="btn primary"><input type="file" id="file" accept=".xlsx,.csv,.txt" hidden>Choose your file</label>
-      <span>or drag it here: <b>classified-posts.xlsx</b> from step 7, with the columns Actor and Position.</span>
+      <label class="btn primary"><input type="file" id="file" accept=".csv,.xlsx,.txt" hidden>Choose your file</label>
+      <span>or drag it here: the file from the chatbot, with the columns <b>Actor</b> and <b>Position</b>.</span>
     </div>
     <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
     <p class="msg" id="msg"></p>
+    <div class="ctrl"><span><span class="lab">Colours</span><select id="palette"><option value="un">UN slides</option><option value="cb">Colour-blind safe</option><option value="soft">Soft</option></select></span>
+      <span class="small muted">Click any colour in a chart's key to change it.</span></div>
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Alluvial diagram: actor types and positions</h2></header><div class="body">
-    <p>Each band links a type of actor (left) to a position (right). The thicker the band, the more posts. Which actors hold which positions? Do some positions come from one type of actor only?</p>
-    <div class="acts"><span class="seg" id="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></div>
-    <div class="chartbox" id="alluvial"><p class="muted small">Open your file first.</p></div>
+    <p>Each band links a type of actor (left) to a position (right). Which actors hold which positions? Do some positions come from one type of actor only?</p>
+    <div class="ctrl">
+      <span><span class="lab">Left side</span><span class="seg" data-opt="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></span>
+      <span><span class="lab">Band size</span><span class="seg" data-opt="alSize"><button type="button" data-v="posts" aria-pressed="true">Number of posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span>
+    </div>
+    <div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
+    <div class="key" id="key-alluvial"></div>
     <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button></div>
+    <p class="srcs">Alluvial diagram by <a href="https://www.rawgraphs.io/learning/how-to-make-an-alluvial-diagram" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/alluvialdiagram" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
   <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
-    <p>Each small circle is an account, sized by the engagement its posts received, and grouped by actor type or by position. Which actors and positions get the most attention?</p>
-    <div class="acts"><span class="seg" id="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Group by type of actor</button><button type="button" data-v="narrative" aria-pressed="false">Group by position</button></span></div>
-    <div class="chartbox" id="packing"><p class="muted small">Open your file first.</p></div>
+    <p>Each small circle is an account, sized by the engagement its posts received (likes, reposts, replies, quotes and views), and grouped by actor type or by position. Which actors and positions get the most attention?</p>
+    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span></div>
+    <div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
+    <div class="key" id="key-packing"></div>
     <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button></div>
+    <p class="srcs">Circle packing by <a href="https://www.rawgraphs.io/learning/how-to-make-a-circle-packing" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/circlepacking" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
   <section class="step"><header><span class="n">4</span><h2>Bump chart: positions over time</h2></header><div class="body">
-    <p>Each stream is a position. The thicker it is on a given day or week, the more posts; the order shows which position led. Do positions shift around key events?</p>
-    <div class="acts"><span class="seg" id="bcPeriod"><button type="button" data-v="day" aria-pressed="false">By day</button><button type="button" data-v="week" aria-pressed="true">By week</button></span></div>
-    <div class="chartbox" id="bump"><p class="muted small">Open your file first.</p></div>
+    <p>Each stream is a position. Its thickness is the number of posts in that period; the order shows which position led. Do positions shift around key events?</p>
+    <div class="ctrl"><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="month" aria-pressed="false">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span></div>
+    <div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
+    <div class="key" id="key-bump"></div>
     <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button></div>
+    <p class="srcs">Bump chart by <a href="https://www.rawgraphs.io/learning/how-to-make-a-bump-chart" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/bumpchart" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
   <section class="step"><header><span class="n">5</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
-    <p>Attach your classified file to a chat, then paste one of these requests. You can edit it first.</p>
+    <p>Attach your classified CSV to a chat, then paste one of these requests. You can edit it first.</p>
     <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Positions by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
-    <textarea class="promptedit" id="vp" style="min-height:200px;margin-top:12px"></textarea>
+    <textarea class="promptedit" id="vp" style="min-height:180px;margin-top:12px"></textarea>
     <div class="acts"><button type="button" class="btn primary" id="copyVp">Copy the request</button></div>
   </div></section>
 
   <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
-  <nav class="next" data-next="Verify and report"></nav>
+  <nav class="next" data-next="Verify"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
@@ -62,29 +79,36 @@
 <script>
 "use strict";
 const { $, $$, esc, store, copy, download } = LAB;
-const PAL = ["#2F555D", "#F5613B", "#5CBECF", "#B4518E", "#4D97A4", "#5E4483", "#C98500", "#0C3E7E", "#8A9A9E", "#E8A33D", "#7FB685", "#9B6B9E"];
-const opt = { alLeft: "actor_type", cpGroup: "actor_type", bcPeriod: "week" };
+const PALETTES = {
+  un: ["#2F555D", "#F5613B", "#5CBECF", "#B4518E", "#4D97A4", "#5E4483", "#C98500", "#0C3E7E", "#8A9A9E", "#E8A33D", "#7FB685", "#9B6B9E"],
+  cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
+  soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
+};
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "day", palette: store.get("vizPalette", "un") };
+let custom = store.get("vizColors", {});
 let ROWS = [];
+$("#palette").value = opt.palette;
 
 /* ---------- read the classified file ---------- */
 const pick = (cols, names) => { const low = cols.map(c => c.toLowerCase().trim()); for (const n of names) { const i = low.indexOf(n); if (i >= 0) return cols[i]; } return ""; };
 const num = v => +String(v ?? "").replace(/[, ]/g, "") || 0;
 function normalise(rows) {
   const cols = Object.keys(rows[0] || {});
-  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor", "actor_type", "actor type", "type_of_actor"]),
-    nar: pick(cols, ["position", "narrative", "narratives", "stance", "argument"]), date: pick(cols, ["date", "timestamp", "created_at", "time"]),
-    eng: pick(cols, ["engagement"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]) };
-  const missing = [["Position", m.nar], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
-  if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot added the new columns.`);
+  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor", "actor_type", "actor type"]),
+    pos: pick(cols, ["position", "narrative", "stance"]), date: pick(cols, ["date", "timestamp", "created_at"]),
+    eng: pick(cols, ["engagement"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]), v: pick(cols, ["views", "impression_count"]) };
+  const missing = [["Position", m.pos], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
+  if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot filled in the Actor and Position columns.`);
   return rows.map(r => {
-    const d = new Date(r[m.date]); const day = isNaN(d) ? "" : d.toISOString().slice(0, 10);
-    let week = ""; if (day) { const w = new Date(day); w.setUTCDate(w.getUTCDate() - ((w.getUTCDay() + 6) % 7)); week = w.toISOString().slice(0, 10); }
-    return { author: String(r[m.author] || "unknown").replace(/^@/, ""), actor_type: String((m.at && r[m.at]) || "not labelled").trim().toLowerCase(),
-      narrative: String(r[m.nar] || "not labelled").trim().toLowerCase(), day, week,
-      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]), posts: 1 };
+    const d = String(r[m.date] || "").match(/^(\d{4})-(\d{2})-(\d{2})/) || (() => { const x = new Date(r[m.date]); return isNaN(x) ? null : x.toISOString().match(/^(\d{4})-(\d{2})-(\d{2})/); })();
+    return { author: String(r[m.author] || "unknown").replace(/^@/, ""), actor_type: String((m.at && r[m.at]) || "Not coded").trim() || "Not coded",
+      position: String(r[m.pos] || "Not coded").trim() || "Not coded",
+      day: d ? `${d[1]}-${d[2]}-${d[3]}` : "", month: d ? `${d[1]}-${d[2]}-01` : "", year: d ? `${d[1]}-01-01` : "",
+      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]) + num(r[m.v]), posts: 1 };
   });
 }
-async function open(file) {
+async function open(files) {
+  const file = files[0]; if (!file) return;
   $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
   try {
     let rows;
@@ -95,69 +119,82 @@ async function open(file) {
     drawAll();
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
 }
-$("#file").onchange = e => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ""; };
-const dz = $("#drop");
-["dragenter", "dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
-["dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
-dz.addEventListener("drop", e => { if (e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
+LAB.dropZone($("#drop"), $("#file"), open);
 $("#demo").onclick = () => {
-  const types = { northland_mfa: "government", unity_party_n: "politician", daily_north_news: "media", journalist_k: "media", fact_desk_region: "media", southland_voice: "media", peace_now_south: "activist", womens_dialogue_ns: "activist", southland_youth: "activist", diaspora_south_eu: "diaspora", north_veterans: "activist" };
-  const nar = t => /martyr|forget|accountable|invaders/i.test(t) ? "blame_other_side" : /dialogue|families|women|prices|commission/i.test(t) ? "support_peace" : /fake/i.test(t) ? "debunking" : /foreign|without asking/i.test(t) ? "distrust_of_deal" : "other";
-  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, Actor: types[p.author] || "anonymous", Position: nar(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes })));
+  const types = { northland_mfa: "Government", unity_party_n: "Politician", daily_north_news: "Media", journalist_k: "Media", fact_desk_region: "Media", southland_voice: "Media", peace_now_south: "Activist", womens_dialogue_ns: "Activist", southland_youth: "Activist", diaspora_south_eu: "Diaspora", north_veterans: "Activist" };
+  const pos = t => /martyr|forget|accountable|invaders/i.test(t) ? "The other side is to blame" : /dialogue|families|women|prices|commission/i.test(t) ? "Peace brings benefits" : /fake/i.test(t) ? "Disinformation must be corrected" : /foreign|without asking/i.test(t) ? "The deal ignores us" : "Other";
+  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, Actor: types[p.author] || "Anonymous", Position: pos(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views })));
   $("#msg").className = "msg ok"; $("#msg").textContent = "Practice data opened (invented posts).";
   drawAll();
 };
 
-/* ---------- charts ---------- */
-const scale = vals => ({ scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: vals.map((d, i) => ({ domain: d, range: PAL[i % PAL.length] })) });
+/* ---------- colours ---------- */
 const uniq = (rows, k) => { const c = new Map(); rows.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]); };
+function colourMap(values) { const P = PALETTES[opt.palette]; const m = {}; values.forEach((v, i) => { m[v] = custom[opt.palette + "|" + v] || P[i % P.length]; }); return m; }
+const scale = (domains, cmap, prefix = "") => ({ scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: domains.map(d => ({ domain: prefix + d, range: cmap[d] })) });
+function key(id, cmap, onChange) {
+  $("#key-" + id).innerHTML = Object.entries(cmap).map(([v, col]) => `<label><input type="color" value="${col}" data-v="${esc(v)}" aria-label="Colour for ${esc(v)}"><span>${esc(v)}</span></label>`).join("");
+  $$(`#key-${id} input[type=color]`).forEach(inp => inp.addEventListener("change", () => { custom[opt.palette + "|" + inp.dataset.v] = inp.value; store.set("vizColors", custom); drawAll(); }));
+}
+
+/* ---------- charts ---------- */
 function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
 function render(el, impl, rows, types, mapping, vo) {
   const box = $("#" + el); box.innerHTML = "";
   const W = Math.max(640, Math.min(1000, box.clientWidth - 30));
   const parsed = raw.parseDataset(rows, types);
-  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.max(400, Math.round(W * 0.55)), background: "#ffffff", ...vo } }).renderToDOM(box); }
+  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.max(420, Math.round(W * 0.55)), background: "#ffffff", ...vo } }).renderToDOM(box); }
   catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
 }
 function drawAlluvial() {
   const top = topAccounts(12);
-  const left = opt.alLeft;
-  const rows = ROWS.map(r => ({ left: left === "author" ? (top.has(r.author) ? "@" + r.author : "other accounts") : r.actor_type, narrative: r.narrative }));
-  const L = uniq(rows, "left"), N = uniq(rows, "narrative");
-  render("alluvial", rawcharts.alluvialdiagram, rows, { left: "string", narrative: "string" }, { steps: { value: ["left", "narrative"] } },
-    { colorScale: scale([...L.map(v => "left - " + v), ...N.map(v => "narrative - " + v)]), showValues: true, linksOpacity: 0.6, nodesWidth: 8, nodesPadding: 8, marginLeft: 4, marginRight: 4 });
+  const rows = ROWS.map(r => ({ left: opt.alLeft === "author" ? (top.has(r.author) ? "@" + r.author : "Other accounts") : r.actor_type, position: r.position, engagement: r.engagement }));
+  const L = uniq(rows, "left"), N = uniq(rows, "position");
+  const cmap = colourMap([...new Set([...L, ...N])]);
+  const mapping = { steps: { value: ["left", "position"] } };
+  if (opt.alSize === "engagement") mapping.size = { value: "engagement", config: { aggregation: "sum" } };
+  render("alluvial", rawcharts.alluvialdiagram, rows, { left: "string", position: "string", engagement: "number" }, mapping,
+    { colorScale: { scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: [...L.map(v => ({ domain: "left - " + v, range: cmap[v] })), ...N.map(v => ({ domain: "position - " + v, range: cmap[v] }))] },
+      showValues: true, linksOpacity: 0.6, nodesWidth: 8, nodesPadding: 8, marginLeft: 4, marginRight: 4 });
+  key("alluvial", cmap);
 }
 function drawPacking() {
   const top = topAccounts(40), g = opt.cpGroup;
-  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "others", engagement: r.engagement }));
+  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "Other accounts", engagement: r.engagement }));
+  const G = uniq(rows, "group"), cmap = colourMap(G);
   render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", engagement: "number" },
     { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["account"], config: { aggregation: ["csvDistinct"] } } },
-    { colorScale: scale(uniq(rows, "group")), showHierarchyLabels: true, showLegend: true, legendWidth: 180, autoHideLabels: true });
+    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true });
+  key("packing", cmap);
 }
 function drawBump() {
-  const k = opt.bcPeriod === "day" ? "day" : "week";
-  const rows = ROWS.filter(r => r[k]).map(r => ({ period: r[k], narrative: r.narrative, posts: 1 }));
-  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this chart cannot be drawn.</p>'; return; }
-  render("bump", rawcharts.bumpchart, rows, { period: { type: "date", dateFormat: "YYYY-MM-DD" }, narrative: "string", posts: "number" },
-    { x: { value: "period" }, streams: { value: "narrative" }, size: { value: "posts", config: { aggregation: "sum" } } },
-    { colorScale: scale(uniq(rows, "narrative")), showLegend: true, legendWidth: 180, streamsPadding: 2 });
+  const k = opt.bcPeriod;
+  const rows = ROWS.filter(r => r[k]).map(r => ({ period: r[k], position: r.position, posts: 1 }));
+  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this chart cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
+  if (new Set(rows.map(r => r.period)).size < 2) { $("#bump").innerHTML = `<p class="msg err">All your posts fall in one ${k}. Choose a shorter period to see change over time.</p>`; $("#key-bump").innerHTML = ""; return; }
+  const N = uniq(rows, "position"), cmap = colourMap(N);
+  render("bump", rawcharts.bumpchart, rows, { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", posts: "number" },
+    { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } },
+    { colorScale: scale(N, cmap), showLegend: false, streamsPadding: 2 });
+  key("bump", cmap);
 }
 function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); }
-[["alLeft", drawAlluvial], ["cpGroup", drawPacking], ["bcPeriod", drawBump]].forEach(([id, fn]) => {
-  $$(`#${id} button`).forEach(b => b.onclick = () => { opt[id] = b.dataset.v; $$(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x === b)); if (ROWS.length) fn(); });
+$$("[data-opt]").forEach(seg => {
+  const name = seg.dataset.opt;
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => { opt[name] = b.dataset.v; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
 });
-$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Open your file first."); download(b.dataset.svg + ".svg", new XMLSerializer().serializeToString(s), "image/svg+xml"); });
+$("#palette").onchange = () => { opt.palette = $("#palette").value; store.set("vizPalette", opt.palette); drawAll(); };
+$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", new XMLSerializer().serializeToString(s), "image/svg+xml"); });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 300); });
 
 /* ---------- chatbot requests ---------- */
 const VP = [
-`I attached a spreadsheet of social media posts that I classified, with the columns author, Actor, Position and a date. Make a stacked bar chart: one bar per type of actor (Actor), split by Position, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
-`I attached a spreadsheet of social media posts that I classified, with the columns author, Actor, Position and engagement (or likes, reposts and replies). Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their Actor type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
-`I attached a spreadsheet of social media posts that I classified, with a date column and a Position column. Make a line chart with one line per position, showing the number of posts per week. Mark the three biggest peaks and list the dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a CSV of social media posts that I classified, with the columns author, Actor, Position and date. Make a stacked bar chart: one bar per type of actor (Actor), split by Position, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
+`I attached a CSV of social media posts that I classified, with the columns author, Actor, Position and engagement. Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their Actor type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a CSV of social media posts that I classified, with a date column and a Position column. Make a line chart with one line per position, showing the number of posts per month. Mark the three biggest peaks and list their dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
 ];
-let vpIdx = 0;
 $("#vp").value = VP[0];
-$$("#vpPick button").forEach(b => b.onclick = () => { vpIdx = +b.dataset.v; $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[vpIdx]; });
+$$("#vpPick button").forEach(b => b.onclick = () => { $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[+b.dataset.v]; });
 $("#copyVp").onclick = () => copy($("#vp").value, "Request copied");
 </script>
 </body>

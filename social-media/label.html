@@ -3,59 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>6 Sample and code · Social media lab</title>
+<title>6 Sample and classify · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">6</span> · Sample and code</h1>
-  <p class="lede">Draw a sample of your posts so you can quickly code what kind of actor wrote each one, and what position it takes on your research question. These codes become the instructions for the chatbot in step 7.</p>
+  <h1><span class="n">6</span> · Sample and classify</h1>
+  <p class="lede">Draw a sample of your posts and code each one: what kind of actor wrote it, and what position it takes on your research question. Then a chatbot suggests codes you missed and classifies all the other posts with your final list.</p>
   <div id="question"></div>
+  <div id="data"></div>
 
-  <section class="step"><header><span class="n">1</span><h2>Upload your spreadsheet</h2></header><div class="body">
-    <div id="loaded"></div>
-    <div class="drop" id="drop">
-      <label class="btn primary"><input type="file" id="file" accept=".xlsx,.csv,.ndjson,.json,.txt" multiple hidden>Choose your file</label>
-      <span>or drag it here: <b>my-posts.xlsx</b>, or the CSV from Zeeschuimer.</span>
-    </div>
-    <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
-    <p class="msg" id="msg"></p>
-  </div></section>
-
-  <section class="step"><header><span class="n">2</span><h2>Choose a sampling method</h2></header><div class="body">
+  <section class="step"><header><span class="n">1</span><h2>Choose a sampling method</h2></header><div class="body">
     <p>Each method shows you something different. Note which one you used: it goes in your report.</p>
     <div class="methods" id="methods"></div>
-    <div class="acts"><button type="button" class="btn primary" id="make">Make my sample</button><button type="button" class="btn" id="dl" disabled>Download the sample</button><span class="msg" id="smsg"></span></div>
-    <div id="sample"></div>
+    <div class="acts"><button type="button" class="btn primary" id="make">Draw my sample</button><span class="msg" id="smsg"></span></div>
   </div></section>
 
-  <section class="step"><header><span class="n">3</span><h2>Code the actors</h2></header><div class="body">
-    <p>Open the sample you downloaded. It has an empty column called <b>Actor</b>. For each post, name the user by their position or type.</p>
-    <div class="sheet" style="max-width:760px"><span class="bar">my-sample.xlsx</span><table>
-      <thead><tr><th>author</th><th>body</th><th class="hl">Actor</th></tr></thead>
-      <tbody><tr><td>RSFSudan</td><td>…</td><td class="hl">Paramilitary</td></tr><tr><td>…</td><td>…</td><td class="hl">Journalist</td></tr></tbody></table></div>
-    <p class="small muted">Example: an account of the RSF is coded <i>Paramilitary</i>. Use a short list of types and reuse the same words, for example: government, armed group, politician, media, journalist, activist, diaspora, anonymous, other.</p>
+  <section class="step"><header><span class="n">2</span><h2>Code your sample</h2></header><div class="body">
+    <p>For each post, fill in two codes. Your codes are saved in this browser as you type, so you can close the page and come back.</p>
+    <ul>
+      <li><b>Actor:</b> name the user by their position or type, for example <i>Government</i>, <i>Armed group</i>, <i>Media</i>, <i>Activist</i>. Reuse the same words.</li>
+      <li><b>Position:</b> the position the post takes in relation to your research question (or another framing you prefer), written as a short statement.</li>
+    </ul>
+    <div class="sheet" style="max-width:900px"><span class="bar">Example, with a hypothetical post</span><table>
+      <thead><tr><th>author</th><th>body</th><th class="hl">Actor</th><th class="hl">Position</th></tr></thead>
+      <tbody><tr><td>RadioTamazuj</td><td class="wrap">"For security to be put in place, we need the support of South Sudanese forces."</td><td class="hl">Media</td><td class="hl wrap">South Sudanese forces are needed for security in Sudan.</td></tr></tbody></table></div>
+    <div id="coding" style="margin-top:18px"><p class="muted small">Draw your sample in step 1 first.</p></div>
   </div></section>
 
-  <section class="step"><header><span class="n">4</span><h2>Code the positions</h2></header><div class="body">
-    <p>In the column called <b>Position</b>, qualify the position each post takes in relation to your research question (or another framing you prefer). Write it as a short statement.</p>
-    <div class="sheet" style="max-width:760px"><span class="bar">my-sample.xlsx</span><table>
-      <thead><tr><th>author</th><th>body</th><th>Actor</th><th class="hl">Position</th></tr></thead>
-      <tbody><tr><td>RSFSudan</td><td class="wrap">"For peace to be achieved, we want South Sudanese forces out of the border."</td><td>Paramilitary</td><td class="hl wrap">South Sudanese forces must clear the border for peace to be achieved in Sudan.</td></tr></tbody></table></div>
-    <p class="small muted">When several posts make the same point, give them the same position, so you end up with a short list of positions.</p>
+  <section class="step"><header><span class="n">3</span><h2>Download your coded file</h2></header><div class="body">
+    <p>This CSV contains <b>all</b> your posts. The column <b>sampled</b> marks the posts you coded, and the columns <b>Actor</b> and <b>Position</b> hold your codes. The chatbot uses your coded posts as examples to classify the rest.</p>
+    <div class="acts"><button type="button" class="btn primary" id="dl">Download the CSV</button><span class="msg" id="dmsg"></span></div>
+    <p class="small muted">File name: <span id="fname"></span>. You can also open this file again later on any computer: your codes come back with it.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">5</span><h2>Use a chatbot to enrich your codes</h2></header><div class="body">
+  <section class="step"><header><span class="n">4</span><h2>Ask a chatbot to enrich your codes</h2></header><div class="body">
     <ol>
-      <li>Open your chatbot in a new chat and attach your coded sample (paperclip or <b>+</b> button).</li>
+      <li>Open your chatbot in a new chat and attach the CSV you just downloaded (paperclip or <b>+</b> button).</li>
       <li>Copy the message below, paste it in, and send. You can edit it first.</li>
-      <li>Check each suggestion against the posts. Add the ones that are accurate to your list of actor types and positions.</li>
     </ol>
-    <textarea class="promptedit" id="ask"></textarea>
-    <div class="acts"><button type="button" class="btn primary" id="copyAsk">Copy the message</button><button type="button" class="btn small" id="resetAsk">Undo my edits</button></div>
+    <textarea class="promptedit" id="askA" style="min-height:300px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copyA">Copy the message</button><button type="button" class="btn small" id="resetA">Undo my edits</button></div>
+    <figure class="half"><img src="../assets/img/lab/chatbot-prompt.png" alt="A chat with an attached spreadsheet and the message asking for other actor types and positions." loading="lazy"><figcaption>What it looks like in the chat: the attached file above your message.</figcaption></figure>
   </div></section>
 
-  <nav class="next" data-next="Classify your dataset"></nav>
+  <section class="step"><header><span class="n">5</span><h2>Check the final list, then classify all posts</h2></header><div class="body">
+    <ol>
+      <li>Read the chatbot's suggestions and its final list. Check each one against the posts. Delete or reword what is wrong.</li>
+      <li>Paste your checked list into the box below. The message updates.</li>
+      <li>Copy the message and send it in <b>the same chat</b>. Download the file it gives you.</li>
+    </ol>
+    <label class="f" for="finalList">My checked final list (actor types and positions)</label>
+    <textarea id="finalList" data-save="finalList" style="min-height:140px"></textarea>
+    <label class="f" for="askB">Message to classify all posts (you can edit it)</label>
+    <textarea class="promptedit" id="askB" style="min-height:240px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div>
+    <div class="see"><b>You should get</b> a CSV with every post filled in, named <span id="fname2"></span>. Open it, read a few rows, then upload it in step 7.</div>
+  </div></section>
+
+  <nav class="next" data-next="Visualise"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
@@ -65,29 +71,37 @@
 <script>
 "use strict";
 const { $, $$, esc, store, copy } = LAB;
+LAB.wireSaves();
 const nf = n => (+n || 0).toLocaleString("en-US");
 const c = LAB.curCase();
 if (c) $("#question").innerHTML = `<div class="callout"><b>Research question:</b> ${esc(c.rq)}</div>`;
+$("#fname").textContent = LAB.fileName("sample tagged");
+$("#fname2").textContent = LAB.fileName("all posts tagged");
 
-/* 1 · file */
-function showLoaded() {
+/* ---------- data status ---------- */
+function showData() {
   const P = LAB.posts();
-  $("#loaded").innerHTML = P.length ? `<div class="see" style="margin:0 0 12px"><b>Using ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}. To use another file, choose it below.</div>` : "";
+  $("#data").innerHTML = P.length
+    ? `<div class="see" style="margin-bottom:6px"><b>Using ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}.</div>`
+    : `<div class="callout warm"><b>No file yet?</b> Go back to <a href="collect.html">4 Collect</a> and prepare your file in step 8, or use a sample dataset:
+        <div class="acts" style="margin-top:10px"><button type="button" class="btn small" disabled title="To be added">Sample dataset <span class="tbc">to come</span></button>
+        <button type="button" class="btn small" id="demo">Practice data (invented posts)</button></div></div>`;
+  $("#data").innerHTML += `<details class="more"><summary>Use another file</summary><div class="drop" id="drop" style="margin-top:8px">
+      <label class="btn small"><input type="file" id="file" accept=".csv,.ndjson,.json,.xlsx,.txt" hidden>Choose a file</label>
+      <span class="small">Your prepared CSV from step 4, or a coded CSV you downloaded earlier (your codes come back).</span></div><p class="msg" id="msg"></p></details>`;
+  const d = $("#demo"); if (d) d.onclick = async () => {
+    const rows = makeDemoData().map(p => ({ id: p.id, author: p.author, body: p.text, timestamp: p.date, like_count: p.likes, retweet_count: p.reposts, reply_count: p.replies, quote_count: p.quotes, impression_count: p.views, author_followers: 1000 + (p.author.length * 3517) % 90000, link: `https://x.com/${p.author}/status/${p.id}` }));
+    await LAB.saveDataset(await LAB.readFiles([new File([Papa.unparse(rows)], "practice.csv")]), "practice data (invented)"); location.reload();
+  };
+  LAB.dropZone($("#drop"), $("#file"), async files => {
+    $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
+    try { await LAB.saveDataset(await LAB.readFiles(files), files[0].name); location.reload(); }
+    catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
+  });
 }
-async function open(files) {
-  $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
-  try { const P = await LAB.readFiles(files); LAB.savePosts(P, files.map(f => f.name).join(", ")); $("#msg").textContent = ""; showLoaded(); }
-  catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message + " Ask a facilitator for help."; }
-}
-$("#file").onchange = e => { open([...e.target.files]); e.target.value = ""; };
-const d = $("#drop");
-["dragenter", "dragover"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add("over"); }));
-["dragleave", "drop"].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove("over"); }));
-d.addEventListener("drop", e => open([...e.dataTransfer.files]));
-$("#demo").onclick = () => { LAB.savePosts(makeDemoData(), "practice data (invented)"); showLoaded(); };
-showLoaded();
+showData();
 
-/* 2 · sampling */
+/* ---------- sampling ---------- */
 const METHODS = [
   ["extremes", "Most and least engaged", "The 10 posts with the most engagement and the 10 with the least. Shows what gets attention and what is ignored, but favours loud accounts."],
   ["random", "Random", "30 posts picked at random. Best for seeing how common a position is, but you may miss rare ones."],
@@ -101,60 +115,117 @@ function renderMethods() {
 }
 renderMethods();
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function makeSample() {
+function draw() {
   const P = LAB.posts();
-  if (!P.length) { $("#smsg").className = "msg err"; $("#smsg").textContent = "Upload your file in step 1 first."; return; }
+  if (!P.length) { $("#smsg").className = "msg err"; $("#smsg").textContent = "Prepare your file in step 4 first."; return; }
+  if (store.get("sample", []).length && !confirm("Draw a new sample? Codes you already entered are kept, but the list of posts to code changes.")) return;
   let S = [];
   if (method === "extremes") {
     const top = [...P].sort((a, b) => b.eng - a.eng).slice(0, 10), ids = new Set(top.map(p => p.id));
-    S = [...top.map(p => ({ ...p, why: "most engaged" })), ...[...P].sort((a, b) => a.eng - b.eng).filter(p => !ids.has(p.id)).slice(0, 10).map(p => ({ ...p, why: "least engaged" }))];
-  } else if (method === "random") S = shuffle(P).slice(0, 30).map(p => ({ ...p, why: "random" }));
-  else if (method === "accounts") LAB.accounts(P).sort((a, b) => b.eng - a.eng).slice(0, 10).forEach(a => S.push(...shuffle(a.posts).slice(0, 3).map(p => ({ ...p, why: "@" + a.author }))));
+    S = [...top.map(p => [p.id, "most engaged"]), ...[...P].sort((a, b) => a.eng - b.eng).filter(p => !ids.has(p.id)).slice(0, 10).map(p => [p.id, "least engaged"])];
+  } else if (method === "random") S = shuffle(P).slice(0, 30).map(p => [p.id, "random"]);
+  else if (method === "accounts") LAB.accounts(P).sort((a, b) => b.eng - a.eng).slice(0, 10).forEach(a => S.push(...shuffle(a.posts).slice(0, 3).map(p => [p.id, "@" + a.author])));
   else {
     const byDay = new Map(); P.forEach(p => { const k = (p.date || "").slice(0, 10) || "no date"; (byDay.get(k) || byDay.set(k, []).get(k)).push(p); });
     const days = [...byDay.keys()].sort(), per = Math.max(1, Math.ceil(30 / days.length));
-    days.forEach(k => S.push(...shuffle(byDay.get(k)).slice(0, per).map(p => ({ ...p, why: k }))));
+    days.forEach(k => S.push(...shuffle(byDay.get(k)).slice(0, per).map(p => [p.id, k])));
     S = S.slice(0, Math.max(30, days.length));
   }
   store.set("sample", S); store.set("sampleMethod", METHODS.find(m => m[0] === method)[1]);
-  $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts. Download them and code them in steps 3 and 4.`;
-  renderSample();
+  $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts drawn. Code them in step 2.`;
+  renderCoding();
 }
-function renderSample() {
-  const S = store.get("sample", []);
-  $("#dl").disabled = !S.length;
-  if (!S.length) return;
-  $("#sample").innerHTML = `<div class="tw tall" style="margin-top:14px"><table><thead><tr><th>#</th><th>Account</th><th>Post</th><th class="num">Engagement</th></tr></thead><tbody>
-    ${S.map((p, i) => `<tr><td class="muted">${i + 1}</td><td>@${esc(p.author)}<div class="small muted">${esc(p.why)}</div></td><td class="txt" dir="auto">${esc(p.text)}</td><td class="num">${nf(p.eng)}</td></tr>`).join("")}</tbody></table></div>`;
-}
-$("#make").onclick = makeSample;
-$("#dl").onclick = () => {
-  const S = store.get("sample", []);
-  const ws = XLSX.utils.json_to_sheet(S.map(p => ({ id: p.id, author: p.author, date: (p.date || "").slice(0, 10), body: p.text, engagement: p.eng, why_sampled: p.why, link: p.url, Actor: "", Position: "" })));
-  ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 11 }, { wch: 70 }, { wch: 11 }, { wch: 16 }, { wch: 28 }, { wch: 18 }, { wch: 50 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "sample"); XLSX.writeFile(wb, "my-sample.xlsx");
-};
-renderSample();
+$("#make").onclick = draw;
 
-/* 5 · chatbot */
-function defaultAsk() {
-  return `I am a UN political analyst studying ${c ? c.title : "a conflict"} on X.
-${c ? `My research question: ${c.rq}\n` : ""}
-I attached a sample of posts. I coded each post in two columns:
+/* ---------- coding table ---------- */
+let codes = store.get("codes", {});
+const saveCodes = () => { store.set("codes", codes); };
+function renderCoding() {
+  const S = store.get("sample", []), byId = new Map(LAB.posts().map(p => [p.id, p]));
+  if (!S.length) return;
+  const vals = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+  $("#coding").innerHTML = `<datalist id="dlA">${vals("Actor").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+    <datalist id="dlP">${vals("Position").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+    <div class="tw tall" style="max-height:640px"><table class="codetable"><thead><tr><th>#</th><th>Post</th><th class="num">Engagement</th><th style="width:20%">Actor</th><th style="width:28%">Position</th></tr></thead><tbody>
+    ${S.map(([id, why], i) => { const p = byId.get(id); if (!p) return ""; const cd = codes[id] || {};
+      return `<tr data-id="${esc(id)}" class="${cd.Actor && cd.Position ? "coded" : ""}"><td class="muted">${i + 1}<div class="small">${esc(why)}</div></td>
+        <td class="txt" dir="auto"><div class="small muted">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">@${esc(p.author)}</a>` : "@" + esc(p.author)}</div>${esc(p.text)}</td>
+        <td class="num">${nf(p.eng)}</td>
+        <td><input type="text" list="dlA" data-c="Actor" value="${esc(cd.Actor || "")}" aria-label="Actor for post ${i + 1}"></td>
+        <td><input type="text" list="dlP" dir="auto" data-c="Position" value="${esc(cd.Position || "")}" aria-label="Position for post ${i + 1}"></td></tr>`; }).join("")}
+    </tbody></table></div><p class="small muted" id="count"></p>`;
+  $$("#coding input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const tr = inp.closest("tr"), id = tr.dataset.id;
+      codes[id] = { ...(codes[id] || {}), [inp.dataset.c]: inp.value };
+      if (!codes[id].Actor && !codes[id].Position) delete codes[id];
+      saveCodes(); tr.classList.toggle("coded", !!(codes[id] && codes[id].Actor && codes[id].Position)); count();
+      clearTimeout(window._ub); window._ub = setTimeout(updateB, 400);
+    });
+    inp.addEventListener("change", () => renderLists());
+  });
+  count();
+}
+function renderLists() {
+  const vals = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+  const a = $("#dlA"), p = $("#dlP"); if (!a) return;
+  a.innerHTML = vals("Actor").map(v => `<option value="${esc(v)}">`).join("");
+  p.innerHTML = vals("Position").map(v => `<option value="${esc(v)}">`).join("");
+  updateA(); updateB();
+}
+function count() { const S = store.get("sample", []); const n = S.filter(([id]) => codes[id] && codes[id].Actor && codes[id].Position).length; const el = $("#count"); if (el) el.textContent = `${n} of ${S.length} posts coded. Saved in this browser.`; }
+renderCoding();
+
+/* ---------- download all posts with codes ---------- */
+$("#dl").onclick = async () => {
+  const ds = await LAB.dataset();
+  if (!ds) { $("#dmsg").className = "msg err"; $("#dmsg").textContent = "Prepare your file in step 4 first."; return; }
+  const sampled = new Set(store.get("sample", []).map(x => x[0]));
+  const rows = ds.rows.map(r => ({ ...r, sampled: sampled.has(String(r.id)) ? "yes" : "", Actor: (codes[r.id] || {}).Actor || "", Position: (codes[r.id] || {}).Position || "" }));
+  const cols = [...ds.cols.filter(cn => !["sampled", "Actor", "Position"].includes(cn)), "sampled", "Actor", "Position"];
+  LAB.download(LAB.fileName("sample tagged"), LAB.toCSV(rows, cols), "text/csv");
+  const n = Object.keys(codes).length;
+  $("#dmsg").className = "msg ok"; $("#dmsg").textContent = `Downloaded ${nf(rows.length)} posts, ${n} with your codes.`;
+};
+
+/* ---------- prompts ---------- */
+const codeList = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+function defaultA() {
+  return `${c ? `My research question: ${c.rq}\n\n` : ""}I attached a spreadsheet of posts. I coded a sample of them (the rows marked "yes" in the "sampled" column) in two columns:
 - Actor: the type of actor who wrote it
 - Position: the position the post takes in relation to my research question
 
-1. Are there other types of actors in these posts that my codes do not cover? List them, with two example posts each.
-2. Are there other positions that my codes do not cover? List them as short statements, with two example posts each.
-3. Point out any of my codes that seem wrong, overlap, or are unclear, and suggest a better wording.
+1. Are there other types of actors in these posts that my codes do not cover? List them, with one example each.
+2. Are there other positions that my codes do not cover? List them as short statements, with one example each.
+
+Then give me a final list of actor types and a final list of positions, combining my codes and your suggestions, that I can use to classify all the posts.
 
 Use only the posts I attached. Do not invent posts, accounts or quotes. Translate quotes into English.`;
 }
-let edited = store.get("askEdited2", false);
-$("#ask").value = edited ? store.get("ask2", defaultAsk()) : defaultAsk();
-$("#ask").oninput = () => { edited = true; store.set("askEdited2", true); store.set("ask2", $("#ask").value); };
-$("#resetAsk").onclick = () => { edited = false; store.set("askEdited2", false); $("#ask").value = defaultAsk(); };
-$("#copyAsk").onclick = () => copy($("#ask").value, "Message copied");
+function defaultB() {
+  const L = $("#finalList").value.trim() || `ACTOR TYPES\n${codeList("Actor").map(x => "- " + x).join("\n") || "- (paste the checked list here)"}\n\nPOSITIONS\n${codeList("Position").map(x => "- " + x).join("\n") || "- (paste the checked list here)"}`;
+  return `I checked your final list and edited it. Use only this list:
+
+${L}
+
+Now classify every post in the spreadsheet I attached. Fill in the Actor and Position columns for all rows that are still empty, using only the list above. Use my coded rows as examples. If nothing fits, write "Other". Keep my own codes as they are, and keep all other columns and rows.
+
+Give me the result as a downloadable CSV file called "${LAB.fileName("all posts tagged")}". Then show me a short table with the number of posts for each Actor and each Position.
+
+Do not invent posts or accounts. If you cannot read a post reliably, write "Unsure".`;
+}
+function editable(id, key, fn) {
+  const el = $("#" + id); let edited = store.get(key + "Edited", false);
+  el.value = edited ? store.get(key, fn()) : fn();
+  el.oninput = () => { edited = true; store.set(key + "Edited", true); store.set(key, el.value); };
+  return { update() { if (!store.get(key + "Edited", false)) el.value = fn(); }, reset() { store.set(key + "Edited", false); el.value = fn(); } };
+}
+const A = editable("askA", "promptA", defaultA), B = editable("askB", "promptB", defaultB);
+function updateA() { A.update(); } function updateB() { B.update(); }
+$("#finalList").addEventListener("input", updateB);
+$("#resetA").onclick = () => A.reset(); $("#resetB").onclick = () => B.reset();
+$("#copyA").onclick = () => copy($("#askA").value, "Message copied");
+$("#copyB").onclick = () => copy($("#askB").value, "Message copied");
 </script>
 </body>
 </html>

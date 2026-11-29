@@ -14,16 +14,13 @@
   <div class="hypo-note"><b>Not for today.</b><span>In this lab we all work on <b>X</b>, so groups can compare results. Read this page to see how you would choose a platform in your own work, then go on to step 3.</span></div>
 
   <div class="hypo">
-    <section class="step"><header><span class="n">1</span><h2>The platforms that make most sense for your case</h2></header><div class="body">
-      <div id="candidates"><p class="small">Choose a case study on <a href="case.html">1 Case</a> to see its platforms.</p></div>
-    </div></section>
 
-    <section class="step"><header><span class="n">2</span><h2>Check which platforms people use in the country</h2></header><div class="body">
+    <section class="step"><header><span class="n">1</span><h2>Check which platforms people use in the country</h2></header><div class="body">
       <p>Each source measures something different, so look at more than one.</p>
       <div id="countryLinks"><p class="small">Choose a case study first.</p></div>
     </div></section>
 
-    <section class="step"><header><span class="n">3</span><h2>Find a free tool to collect it</h2></header><div class="body">
+    <section class="step"><header><span class="n">2</span><h2>Find a free tool to collect it</h2></header><div class="body">
       <div class="tw"><table>
         <thead><tr><th>Platform</th><th>Tool</th><th>What can be collected</th></tr></thead>
         <tbody id="tools"></tbody>
@@ -41,16 +38,15 @@
 const { $, esc } = LAB;
 const c = LAB.curCase();
 if (c) {
-  $("#candidates").innerHTML = `<p>For <b>${esc(c.title)}</b>:</p>
-    <ul>${c.platforms.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.why)}</li>`).join("")}</ul>
-    ${c.gap ? `<p class="small muted">Gap: ${esc(c.gap)}</p>` : ""}`;
   $("#countryLinks").innerHTML = c.cc.map(([code, name, slug]) => `<h3>${esc(name)}</h3><ul>
       <li><a href="https://www.semrush.com/trending-websites/${code}/all" target="_blank" rel="noopener">Semrush: most visited websites in ${esc(name)}</a></li>
       <li><a href="https://datareportal.com/reports/digital-2026-${slug}" target="_blank" rel="noopener">DataReportal: Digital 2026, ${esc(name)}</a> (how many people use each platform)</li>
       <li><a href="https://gs.statcounter.com/social-media-stats/all/${slug}" target="_blank" rel="noopener">StatCounter: social media share in ${esc(name)}</a> (over time)</li>
     </ul>`).join("");
 }
-$("#tools").innerHTML = PLATFORM_TOOLS.map(t => `<tr><td>${esc(t.platform)}</td><td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)}</a></td><td>${esc(t.data)}</td></tr>`).join("");
+/* merge rows that share a platform into one cell */
+const groups = []; PLATFORM_TOOLS.forEach(t => { const g = groups.find(x => x.platform === t.platform); g ? g.tools.push(t) : groups.push({ platform: t.platform, tools: [t] }); });
+$("#tools").innerHTML = groups.map(g => g.tools.map((t, i) => `<tr>${i === 0 ? `<td rowspan="${g.tools.length}" style="border-right:1px solid var(--rule)">${esc(g.platform)}</td>` : ""}<td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)}</a></td><td>${esc(t.data)}</td></tr>`).join("")).join("");
 </script>
 </body>
 </html>

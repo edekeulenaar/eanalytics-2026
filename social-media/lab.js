@@ -1,5 +1,8 @@
 /* Social media lab: shared helpers for every page.
-   Everything a participant enters or loads stays in their browser. */
+   Everything a participant enters or loads stays in their own browser:
+   - the full spreadsheet (all columns) in IndexedDB, which holds large files;
+   - a light copy of the posts, the codes and form entries in localStorage.
+   Each participant works in their own browser, so 20+ people never share state. */
 "use strict";
 const LAB = (() => {
   const $ = s => document.querySelector(s);
@@ -13,11 +16,23 @@ const LAB = (() => {
     del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
 
+  /* ---------- IndexedDB for the full dataset ---------- */
+  const DB = "ea26-sm", OS = "kv";
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(OS);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbSet(k, v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(OS, "readwrite"); t.objectStore(OS).put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
+  async function idbGet(k) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(OS, "readonly"); const q = t.objectStore(OS).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+
   /* ---------- page chrome ---------- */
   const PAGES = [
-    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform"], ["query.html", "3 Queries"],
-    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Sample & code"], ["classify.html", "7 Classify"],
-    ["visualise.html", "8 Visualise"], ["report.html", "9 Verify"], ["resources.html", "Resources"],
+    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform", "off"], ["query.html", "3 Queries"],
+    ["collect.html", "4 Collect"], ["read.html", "5 Read"], ["label.html", "6 Sample & classify"],
+    ["visualise.html", "7 Visualise"], ["report.html", "8 Verify"], ["resources.html", "Resources"],
   ];
   function chrome() {
     const inLab = /\/social-media\//.test(location.pathname);
@@ -26,7 +41,7 @@ const LAB = (() => {
     const top = document.createElement("div");
     top.innerHTML = `<div class="band"></div><div class="top"><div class="in">
       <a class="brand" href="../">eAnalytics 2026<small>Social media lab</small></a>
-      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t, off]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}${off ? ' class="off" title="Not used today: we all work on X"' : ""}>${t}</a>`).join("")}</nav>
     </div></div>`;
     document.body.prepend(...top.childNodes);
     const foot = document.createElement("footer");
@@ -38,14 +53,14 @@ const LAB = (() => {
     if (nx && i >= 0) {
       const prev = PAGES[i - 1], next = PAGES[i + 1];
       nx.innerHTML = (prev ? `<a class="back" href="${prev[0]}">← ${prev[1].replace(/^\d /, "")}</a>` : "<span></span>") +
-        (next ? `<a class="go" href="${next[0]}"><span>Next</span>${esc(nx.dataset.next || next[1].replace(/^\d /, ""))} →</a>` : "");
+        (next && next[0] !== "resources.html" ? `<a class="go" href="${next[0]}"><span>Next</span>${esc(nx.dataset.next || next[1].replace(/^\d /, ""))} →</a>` : "");
     }
   }
 
   let toastEl;
   function toast(m) {
     if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
-    toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
   }
   async function copy(text, what = "Copied") {
     try { await navigator.clipboard.writeText(text); }
@@ -54,22 +69,19 @@ const LAB = (() => {
   }
   function download(name, text, type = "text/plain") {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" })); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   const cell = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const toCSV = (rows, cols) => "﻿" + [cols.join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\n");
+  const toCSV = (rows, cols) => "﻿" + [cols.map(cell).join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
 
-  /* ---------- case + side ---------- */
+  /* ---------- case ---------- */
   const curCase = () => (typeof CASES !== "undefined" ? CASES.find(c => c.id === store.get("case")) : null) || null;
-  const curPair = () => { const c = curCase(), s = store.get("side"); return c && s ? c.pairs.find(p => p.side === s) : null; };
-  const otherPair = () => { const c = curCase(), s = store.get("side"); return c && s ? c.pairs.find(p => p.side !== s) : null; };
-  function needCase(el) {
-    if (curCase() && curPair()) return true;
-    el.innerHTML = `<div class="callout warm"><b>Choose a case first.</b> Go to <a href="case.html">1 Case</a>, pick a case study and the actor you follow, then come back.</div>`;
-    return false;
-  }
+  const fileName = kind => {
+    const c = curCase(); const nm = c ? c.short.replace(/:/g, " -").replace(/·/g, "-").replace(/[\/\\?%*|"<>]/g, "").replace(/\s+/g, " ").trim() : "my case";
+    return `eAnalytics - ${nm} - X - ${kind}.csv`;
+  };
 
-  /* ---------- posts ---------- */
+  /* ---------- reading posts ---------- */
   const num = v => { if (v === null || v === undefined || v === "") return 0; const n = +String(v).replace(/[, ]/g, ""); return isFinite(n) ? n : 0; };
   const get = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
   const first = (o, ps) => { for (const p of ps) { const v = get(o, p); if (v !== undefined && v !== null && v !== "") return v; } };
@@ -80,9 +92,16 @@ const LAB = (() => {
     if (m) return m[1] + "T" + (m[2] || "00:00") + (m[3] ? "" : ":00") + "Z";
     const d = new Date(v); return isNaN(d) ? String(v) : d.toISOString();
   };
+  /* https://x.com/user/status/123 → https://x.com/user/ */
+  function authorLink(postLink, author) {
+    const s = String(postLink || "");
+    let m = s.match(/^(https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^\/?#]+)\/status\//i); if (m) return m[1] + "/";
+    m = s.match(/^(https?:\/\/(?:www\.)?tiktok\.com\/@[^\/?#]+)/i); if (m) return m[1] + "/";
+    if (/instagram\.com/i.test(s) && author) return `https://www.instagram.com/${author}/`;
+    return author ? `https://x.com/${author}/` : "";
+  }
 
-  /* One Zeeschuimer NDJSON item → post. Covers X (2024 and 2025 layouts),
-     TikTok and Instagram; other layouts fall back to common field names. */
+  /* One Zeeschuimer NDJSON item → post (X 2024/2025 layouts, TikTok, Instagram). */
   function fromZee(item) {
     const d = item.data || item, plat = item.source_platform || "";
     const t = d.tweet || d;
@@ -90,73 +109,96 @@ const LAB = (() => {
       const L = t.legacy || {}, u = get(t, "core.user_results.result") || {};
       const author = first(u, ["core.screen_name", "legacy.screen_name"]) || "";
       const id = t.rest_id || L.id_str || item.item_id || item.id;
-      return { id: String(id || ""), author, text: first(t, ["note_tweet.note_tweet_results.result.text"]) || L.full_text || "", date: iso(L.created_at),
-        likes: num(L.favorite_count), reposts: num(L.retweet_count), replies: num(L.reply_count), quotes: num(L.quote_count),
-        url: author && id ? `https://x.com/${author}/status/${id}` : "" };
+      return { id: String(id || ""), author, author_name: first(u, ["core.name", "legacy.name"]) || "", followers: num(get(u, "legacy.followers_count")),
+        text: first(t, ["note_tweet.note_tweet_results.result.text"]) || L.full_text || "", date: iso(L.created_at), language: L.lang || "",
+        likes: num(L.favorite_count), reposts: num(L.retweet_count), replies: num(L.reply_count), quotes: num(L.quote_count), views: num(get(t, "views.count")),
+        url: author && id ? `https://x.com/${author}/status/${id}` : "", _raw: {} };
     }
     if (/tiktok/.test(plat) || (d.stats && d.desc !== undefined)) {
       const author = get(d, "author.uniqueId") || "";
-      return { id: String(d.id || item.item_id || ""), author, text: d.desc || "", date: iso(d.createTime), likes: num(get(d, "stats.diggCount")),
-        reposts: num(get(d, "stats.shareCount")), replies: num(get(d, "stats.commentCount")), quotes: 0, url: author ? `https://www.tiktok.com/@${author}/video/${d.id}` : "" };
+      return { id: String(d.id || item.item_id || ""), author, author_name: get(d, "author.nickname") || "", followers: num(get(d, "authorStats.followerCount")), text: d.desc || "", date: iso(d.createTime), language: "",
+        likes: num(get(d, "stats.diggCount")), reposts: num(get(d, "stats.shareCount")), replies: num(get(d, "stats.commentCount")), quotes: 0, views: num(get(d, "stats.playCount")),
+        url: author ? `https://www.tiktok.com/@${author}/video/${d.id}` : "", _raw: {} };
     }
-    if (/instagram/.test(plat) || (d.caption !== undefined && d.user)) {
-      return { id: String(d.id || d.pk || item.item_id || ""), author: get(d, "user.username") || "", text: get(d, "caption.text") || "", date: iso(d.taken_at),
-        likes: num(d.like_count), reposts: 0, replies: num(d.comment_count), quotes: 0, url: d.code ? `https://www.instagram.com/p/${d.code}/` : "" };
-    }
-    return { id: String(first(d, ["id", "id_str", "item_id"]) || ""), author: String(first(d, ["author", "username", "user.username"]) || ""),
-      text: String(first(d, ["text", "body", "full_text", "content", "caption", "desc"]) || ""), date: iso(first(d, ["timestamp", "created_at", "date"])),
+    return { id: String(first(d, ["id", "id_str", "item_id", "pk"]) || ""), author: String(first(d, ["author", "username", "user.username"]) || ""), author_name: "", followers: 0,
+      text: String(first(d, ["text", "body", "full_text", "content", "caption.text", "desc"]) || ""), date: iso(first(d, ["timestamp", "created_at", "date", "taken_at"])), language: "",
       likes: num(first(d, ["likes", "like_count", "favorite_count"])), reposts: num(first(d, ["retweet_count", "shares", "reposts"])),
-      replies: num(first(d, ["reply_count", "replies", "comments"])), quotes: num(d.quote_count), url: String(d.url || "") };
+      replies: num(first(d, ["reply_count", "replies", "comments", "comment_count"])), quotes: num(d.quote_count), views: num(first(d, ["views", "view_count", "play_count", "impression_count"])),
+      url: String(d.url || (d.code ? `https://www.instagram.com/p/${d.code}/` : "")), _raw: {} };
   }
 
   const COLS = {
     id: ["id", "tweet_id", "item_id", "post_id"], author: ["author", "username", "screen_name", "user", "author_username", "account"],
+    author_name: ["author_fullname", "author_name", "name"], followers: ["author_followers", "followers", "followers_count"],
     text: ["body", "text", "full_text", "content", "tweet", "caption", "desc", "message"], date: ["timestamp", "created_at", "date", "time"],
     likes: ["like_count", "likes", "favorite_count", "reactions"], reposts: ["retweet_count", "retweets", "reposts", "shares", "share_count"],
-    replies: ["reply_count", "replies", "comments", "comment_count"], quotes: ["quote_count", "quotes"], url: ["url", "link", "permalink"],
+    replies: ["reply_count", "replies", "comments", "comment_count"], quotes: ["quote_count", "quotes"], views: ["impression_count", "views", "view_count", "play_count"],
+    url: ["post link", "link", "url", "permalink"], language: ["language_guess", "language", "lang"],
   };
+  const DERIVED = ["author link", "engagement", "unix_timestamp", "collected_from_url", "Actor", "Position", "sampled"];
   function guess(cols, cands) {
     const low = cols.map(c => c.toLowerCase().trim());
     for (const c of cands) { const i = low.indexOf(c); if (i >= 0) return cols[i]; }
-    for (const c of cands) { const i = low.findIndex(l => l.includes(c)); if (i >= 0) return cols[i]; }
     return "";
   }
   function fromCSV(rows) {
     const cols = Object.keys(rows[0] || {}), m = {};
     for (const k in COLS) m[k] = guess(cols, COLS[k]);
     if (!m.text || !m.author) return null;
-    return rows.map((r, i) => ({ _raw: r, id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), text: String(r[m.text] || ""),
-      date: iso(m.date ? r[m.date] : ""), likes: num(r[m.likes]), reposts: num(r[m.reposts]), replies: num(r[m.replies]), quotes: num(r[m.quotes]), url: m.url ? String(r[m.url] || "") : "" }));
+    const used = new Set([...Object.values(m).filter(Boolean), ...DERIVED]);
+    return rows.map((r, i) => {
+      const extra = {}; cols.forEach(c => { if (!used.has(c)) extra[c] = r[c]; });
+      return { id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), author_name: m.author_name ? r[m.author_name] : "", followers: num(r[m.followers]),
+        text: String(r[m.text] || ""), date: iso(m.date ? r[m.date] : ""), language: m.language ? r[m.language] : "",
+        likes: num(r[m.likes]), reposts: num(r[m.reposts]), replies: num(r[m.replies]), quotes: num(r[m.quotes]), views: num(r[m.views]),
+        url: m.url ? String(r[m.url] || "") : "", _raw: extra, _codes: { Actor: r.Actor || "", Position: r.Position || "" }, _sampled: String(r.sampled || "").toLowerCase() === "yes" };
+    });
   }
-
   async function readFiles(files) {
     const items = [], rows = [];
     for (const f of files) {
-      const text = /\.xlsx?$/i.test(f.name) ? "" : (await f.text()).trim();
-      if (/\.(ndjson|jsonl|json)$/i.test(f.name) || (text && (text.startsWith("{") || text.startsWith("[")))) {
+      if (/\.xlsx?$/i.test(f.name) && typeof XLSX !== "undefined") {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+        rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" })); continue;
+      }
+      const text = (await f.text()).trim();
+      if (/\.(ndjson|jsonl|json)$/i.test(f.name) || text.startsWith("{") || text.startsWith("[")) {
         if (text.startsWith("[")) { try { items.push(...JSON.parse(text)); } catch {} }
         else text.split(/\r?\n/).forEach(l => { if (l.trim()) { try { items.push(JSON.parse(l)); } catch {} } });
-      } else if (/\.xlsx?$/i.test(f.name) && typeof XLSX !== "undefined") {
-        const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
-        rows.push(...XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }));
       } else rows.push(...Papa.parse(text, { header: true, skipEmptyLines: true }).data);
     }
-    let posts = items.length ? items.map(fromZee) : rows.length ? fromCSV(rows) : [];
-    if (posts === null) throw new Error("I could not find the columns with the text and the account name in this file.");
-    posts.forEach(p => { p.eng = (p.likes || 0) + (p.reposts || 0) + (p.replies || 0) + (p.quotes || 0); });
-    posts = posts.filter(p => p.text || p.author);
+    let P = items.length ? items.map(fromZee) : rows.length ? fromCSV(rows) : [];
+    if (P === null) throw new Error("I could not find the columns with the text and the account name in this file.");
+    P = P.filter(p => p.text || p.author);
     const seen = new Set();
-    posts = posts.filter(p => { const k = p.id || p.text; if (seen.has(k)) return false; seen.add(k); return true; });
-    if (!posts.length) throw new Error("I found no posts in this file.");
-    return posts;
+    P = P.filter(p => { const k = p.id || p.text; if (seen.has(k)) return false; seen.add(k); return true; });
+    if (!P.length) throw new Error("I found no posts in this file.");
+    P.forEach(p => { p.eng = p.likes + p.reposts + p.replies + p.quotes + p.views; p.authorUrl = authorLink(p.url, p.author); });
+    return P;
   }
-  function savePosts(posts, name) {
-    posts.forEach(p => { p.eng = p.likes + p.reposts + p.replies + p.quotes; });
-    const ok = store.set("posts", posts.map(({ _raw, ...p }) => p));
-    store.set("postsName", name || "");
-    store.del("sample"); store.del("batch");
+
+  /* ---------- the dataset ---------- */
+  const BASE_COLS = ["author", "author link", "post link", "author name", "followers", "date", "body", "likes", "reposts", "replies", "quotes", "views", "engagement", "language", "id"];
+  function toRow(p) {
+    return { "author": p.author, "author link": p.authorUrl || authorLink(p.url, p.author), "post link": p.url, "author name": p.author_name || "", "followers": p.followers || "",
+      "date": (p.date || "").slice(0, 10), "body": p.text, "likes": p.likes, "reposts": p.reposts, "replies": p.replies, "quotes": p.quotes, "views": p.views,
+      "engagement": p.eng, "language": p.language || "", "id": p.id, ...(p._raw || {}) };
+  }
+  /* Save a newly read file: full rows to IndexedDB, light posts to localStorage. */
+  async function saveDataset(P, name) {
+    const extraCols = [...new Set(P.flatMap(p => Object.keys(p._raw || {})))];
+    const codes = {}; P.forEach(p => { if (p._codes && (p._codes.Actor || p._codes.Position)) codes[p.id] = p._codes; });
+    await idbSet("dataset", { name, cols: [...BASE_COLS, ...extraCols], rows: P.map(toRow) });
+    const light = P.map(p => ({ id: p.id, author: p.author, text: String(p.text).slice(0, 600), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views, eng: p.eng, followers: p.followers || 0, url: p.url }));
+    let ok = store.set("posts", light);
+    if (!ok) ok = store.set("posts", light.map(p => ({ ...p, text: p.text.slice(0, 160) })));
+    store.set("postsName", name || ""); store.set("postsCount", P.length);
+    const sampled = P.filter(p => p._sampled).map(p => [p.id, "from your file"]);
+    if (sampled.length) store.set("sample", sampled); else store.del("sample");
+    store.set("codes", codes);
     return ok;
   }
+  const dataset = () => idbGet("dataset");
   const posts = () => store.get("posts", []);
   function accounts(P = posts()) {
     const m = new Map();
@@ -164,9 +206,6 @@ const LAB = (() => {
     return [...m.values()];
   }
   const line = p => `${p.id} | @${p.author} | ${String(p.text).replace(/\s+/g, " ").trim()}`;
-  const codebook = () => store.get("codebook", "").split("\n").map(s => s.trim()).filter(Boolean);
-  const words = () => { const p = curPair(); return p && p.queries.length ? p.queries : store.get("myWords", []).filter(Boolean); };
-  const labels = () => codebook().map(l => l.split(":")[0].trim()).filter(Boolean);
 
   function wireSaves() {
     $$("[data-save]").forEach(el => {
@@ -174,7 +213,13 @@ const LAB = (() => {
       el.addEventListener("input", () => store.set("f:" + el.dataset.save, el.value));
     });
   }
+  function dropZone(zone, input, onFiles) {
+    input.onchange = e => { onFiles([...e.target.files]); e.target.value = ""; };
+    ["dragenter", "dragover"].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add("over"); }));
+    ["dragleave", "drop"].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.remove("over"); }));
+    zone.addEventListener("drop", e => onFiles([...e.dataTransfer.files]));
+  }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { $, $$, esc, store, toast, copy, download, toCSV, curCase, curPair, otherPair, needCase, words, readFiles, savePosts, posts, accounts, line, codebook, labels, wireSaves };
+  return { $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();
