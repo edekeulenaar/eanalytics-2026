@@ -235,6 +235,17 @@ const CASES = [
   },
   {
     id: "bougainville", region: "Oceania", short: "Bougainville",
+    /* Emillie's starting query (29 Nov). Fixed a missing quote and OR after "One Papua New Guinea".
+       Indonesian terms added as a draft, to be checked. */
+    master: `("independence" OR "Kuri Resolution" OR Toroama OR "Me'ekamui" OR "free Bougainville" OR indipendens OR independens OR fridom OR "national unity" OR "secession" OR "break up" OR "one PNG" OR "One Papua New Guinea" OR "Melanesian Framework" OR Australia OR Albanese OR Canberra OR Panguna OR "Pacific security" OR kemerdekaan OR merdeka OR "Papua Nugini") AND (Bougainville OR Bogenvil) -filter:links`,
+    colorGroups: [
+      { label: "Terms referring to the independence process", terms: ["independence", "Kuri Resolution", "Toroama", "Me'ekamui"] },
+      { label: "Pro-independence terms", terms: ["free Bougainville", "indipendens", "independens", "fridom"] },
+      { label: "Anti-independence terms", terms: ["national unity", "secession", "break up", "one PNG", "One Papua New Guinea", "Melanesian Framework"] },
+      { label: "Terms relevant to Australian actors", terms: ["Australia", "Albanese", "Canberra", "Panguna", "Pacific security"] },
+      { label: "Indonesian terms (draft)", terms: ["kemerdekaan", "merdeka", "Papua Nugini"] },
+      { label: "Place-anchoring terms", terms: ["Bougainville", "Bogenvil"], anchor: true }
+    ],
     title: "Bougainville: the independence process",
     lonlat: [155.4, -6.2], countries: ["598"],
     cc: [["pg", "Papua New Guinea", "papua-new-guinea"], ["au", "Australia", "australia"]],

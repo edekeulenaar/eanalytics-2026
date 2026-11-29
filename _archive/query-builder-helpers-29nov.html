@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 Design and test your query · Social media lab</title>
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.colored { font-family: var(--form); font-size: 15px; line-height: 2.1; background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; direction: ltr; text-align: left; word-break: break-word; }
+.colored > span { unicode-bidi: isolate; }
+.colored .t { padding: 2px 5px; border-radius: 5px; margin: 0 1px; white-space: nowrap; }
+.colored .op { color: var(--ink-3); }
+.colored .flt { color: var(--deep); font-weight: 700; }
+.colored .new { background: #F3F3F1; color: var(--ink); border: 1px dashed #B7BDBF; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; font-size: 14.5px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+textarea#qtext { font-size: 15px; min-height: 130px; margin-top: 12px; }
+.qout { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+.qf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.qf > span { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.qf > span b { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-2); }
+.helper { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.helper:first-of-type { border-top: 0; margin-top: 6px; padding-top: 0; }
+.helper h3 { margin: 0 0 6px; color: var(--ink); font-size: 13px; }
+.recap { margin: 6px 0 12px; }
+.recap li { margin-bottom: 8px; }
+.recap .terms { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.recap .terms span { font-family: var(--form); font-size: 13.5px; padding: 1px 7px; border-radius: 5px; unicode-bidi: plaintext; }
+@media (max-width: 860px) { .qgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">3</span> · Design and test your query</h1>
+  <p class="lede">Your group builds <b>one</b> query for all the actors in your case, so that you collect one dataset to code everything from. Start from the sample query below, test it on X, and perfect it.</p>
+  <div id="question"></div>
+
+  <section class="step"><header><span class="n">1</span><h2>Log in to X</h2></header><div class="body">
+    <p>Open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> and log in with an account you may use for work. Keep that tab open and come back here.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Perfect this query</h2></header><div class="body">
+    <p>This sample query tries to capture every actor in your case and the words they use. Each colour is one actor. Grey dashed terms are ones you added.</p>
+    <div class="colored" id="colored" dir="ltr"></div>
+    <div class="legend" id="legend"></div>
+    <label class="f" for="qtext" style="margin-top:18px">Edit the query here</label>
+    <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
+    <div class="qout">
+      <a class="btn primary" id="go" target="_blank" rel="noopener">See results on X</a>
+      <button type="button" class="btn small" id="reset">Go back to the sample query</button>
+      <span class="msg" id="len"></span>
+    </div>
+    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Do you see posts from every actor? Is there noise? Change the query and test again. The helpers below show you what to add.</p>
+
+    <div class="helper"><h3>Who is speaking, or being spoken to</h3>
+      <p class="small">The main actors in your case:</p>
+      <ul class="recap" id="recapActors"></ul>
+      <div class="qgrid">
+        <label class="qf"><span>Posts from <b>from:</b></span><input type="text" id="hFrom"></label>
+        <label class="qf"><span>Replies to <b>to:</b></span><input type="text" id="hTo"></label>
+        <label class="qf"><span>Posts mentioning <b>@</b></span><input type="text" id="hAt"></label>
+      </div>
+      <p class="small muted" style="margin-top:6px">Account names without the @, separated by commas.</p>
+      <div class="acts"><button type="button" class="btn small" data-add="acc">Add these accounts to my query</button></div>
+    </div>
+
+    <div class="helper"><h3>What they say</h3>
+      <p class="small">What terms and vernaculars do actors use when speaking about this case?</p>
+      <ul class="recap" id="recapTerms"></ul>
+      <div class="qgrid">
+        <label class="qf" style="grid-column: span 2"><span>Words or phrases to add <b>OR</b></span><input type="text" id="hWords" dir="auto"></label>
+        <label class="qf"><span>Leave out posts with <b>−</b></span><input type="text" id="hNot" dir="auto"></label>
+      </div>
+      <p class="small muted" style="margin-top:6px">Separate words with commas. Phrases with spaces are put in quotation marks for you.</p>
+      <div class="acts"><button type="button" class="btn small" data-add="words">Add these words to my query</button></div>
+    </div>
+
+    <div class="helper"><h3>Where and when</h3>
+      <div class="qgrid">
+        <label class="qf"><span>Language <b>lang:</b></span><select id="hLang"></select></label>
+        <label class="qf"><span>From date <b>since:</b></span><input type="date" id="hSince"></label>
+        <label class="qf"><span>To date, not included <b>until:</b></span><input type="date" id="hUntil"></label>
+        <label class="qf"><span>Links <b>-filter:links</b></span><select id="hLinks"><option value="">Keep posts with links</option><option value="no">Leave out posts with links (removes most news)</option></select></label>
+      </div>
+      <p class="small muted" id="periods" style="margin-top:6px"></p>
+      <div class="acts"><button type="button" class="btn small" data-add="where">Apply to my query</button></div>
+    </div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Confirm your query</h2></header><div class="body">
+    <p>When the results look right, confirm your query. It appears in step 4, where you collect the posts.</p>
+    <div class="acts"><button type="button" class="btn primary" id="confirm">Confirm my query</button><span class="msg" id="msg"></span></div>
+  </div></section>
+
+  <nav class="next" data-next="Collect your data"></nav>
+</main>
+<script src="cases.js"></script>
+<script src="lab.js"></script>
+<script>
+"use strict";
+const { $, $$, esc, store } = LAB;
+const c = LAB.curCase();
+const COLORS = ["#D7ECEF", "#FBE0D7", "#E5DDF0", "#E2F0DC", "#F7EBC9", "#F3D9E6", "#DCE4F3"];
+const BORDER = ["#4D97A4", "#F5613B", "#5E4483", "#4E8A3C", "#C98500", "#B4518E", "#0C3E7E"];
+const LANGS = [["", "Any language"], ["ar", "Arabic"], ["fa", "Persian (Dari)"], ["ps", "Pashto"], ["hy", "Armenian"], ["az", "Azerbaijani"], ["ru", "Russian"], ["ky", "Kyrgyz"], ["tg", "Tajik"], ["es", "Spanish"], ["en", "English"], ["fr", "French"]];
+$("#hLang").innerHTML = LANGS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+
+if (!c) { $("#question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>, then come back.</div>`; }
+
+/* ---------- parsing ---------- */
+const FILTER = /^(-?filter:\w+|lang:\S+|since:\S+|until:\S+|min_faves:\S+|min_retweets:\S+)$/;
+function tokens(q) { return q.match(/"[^"]*"|\(|\)|[^\s()]+/g) || []; }
+const clean = t => t.replace(/^-/, "").replace(/^"(.*)"$/, "$1").replace(/^(from:|to:|@)/, "").toLowerCase();
+/* the core of a suggested query: everything except search filters */
+const core = q => q.replace(/\s+(-?filter:\w+|lang:\S+|since:\S+|until:\S+|min_faves:\S+)/g, "").trim();
+
+/* term → actor group, from the case's suggested queries */
+const VOC = new Map();
+(c ? c.groups : []).forEach((g, gi) => tokens(g.query).forEach(t => { if (t !== "(" && t !== ")" && t !== "OR" && !FILTER.test(t)) { const k = clean(t); if (!VOC.has(k)) VOC.set(k, gi); } }));
+
+/* sample query: every group's core, joined with OR, plus the filters most groups share */
+function sampleQuery() {
+  if (!c) return "";
+  const cores = c.groups.map(g => "(" + core(g.query) + ")");
+  const all = c.groups.map(g => tokens(g.query).filter(t => FILTER.test(t)));
+  const shared = [...new Set(all.flat())].filter(f => !/^filter:replies$/.test(f) && all.filter(a => a.includes(f)).length > c.groups.length / 2);
+  return [cores.join(" OR "), ...shared].join(" ");
+}
+
+/* ---------- colour-coded view ---------- */
+function colorize(q) {
+  return tokens(q).map(t => {
+    if (t === "(" || t === ")" || t === "OR") return `<span class="op">${esc(t)}</span>`;
+    if (FILTER.test(t)) return `<span class="flt">${esc(t)}</span>`;
+    const gi = VOC.get(clean(t));
+    return gi === undefined ? `<span class="t new" title="Added by you">${esc(t)}</span>`
+      : `<span class="t" style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${BORDER[gi % BORDER.length]}" title="${esc(c.groups[gi].name)}">${esc(t)}</span>`;
+  }).join(" ");
+}
+const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
+const KEY = "master:" + (c ? c.id : "none");
+const ta = $("#qtext");
+function refresh() {
+  const q = ta.value.trim();
+  $("#colored").innerHTML = q ? colorize(q) : '<span class="muted">Your query is empty.</span>';
+  if (q) $("#go").href = xURL(q); else $("#go").removeAttribute("href");
+  const n = q.length;
+  $("#len").className = "msg" + (n > 500 ? " err" : "");
+  $("#len").textContent = `${n} characters` + (n > 500 ? ". X may not run very long queries: remove the terms you need least." : "");
+  store.set(KEY, ta.value);
+}
+ta.value = store.get(KEY, null) ?? sampleQuery();
+ta.addEventListener("input", refresh);
+$("#reset").onclick = () => { if (confirm("Replace your query with the sample query?")) { ta.value = sampleQuery(); refresh(); } };
+
+/* ---------- recap of actors and vernaculars ---------- */
+if (c) {
+  $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}</div>`;
+  $("#legend").innerHTML = c.groups.map((g, i) => `<span><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${BORDER[i % BORDER.length]}"></i>${esc(g.name)}</span>`).join("");
+  const accOf = g => [...new Set(tokens(g.query).filter(t => /^(from:|to:|@)/.test(t)).map(t => t.replace(/^(from:|to:|@)/, "")))];
+  const termsOf = g => [...new Set(tokens(g.query).filter(t => t !== "(" && t !== ")" && t !== "OR" && !FILTER.test(t) && !/^(from:|to:|@)/.test(t)).map(t => t.replace(/^-/, "").replace(/^"(.*)"$/, "$1")))];
+  $("#recapActors").innerHTML = c.groups.map((g, i) => { const a = accOf(g);
+    return `<li><b style="box-shadow:inset 0 -2px 0 ${BORDER[i % BORDER.length]}">${esc(g.name)}</b>${a.length ? `: accounts ${a.map(x => "@" + esc(x)).join(", ")}` : ""}</li>`; }).join("");
+  $("#recapTerms").innerHTML = c.groups.map((g, i) => `<li><b>${esc(g.name)}</b><div class="terms">${termsOf(g).map(t => `<span dir="auto" style="background:${COLORS[i % COLORS.length]}">${esc(t)}</span>`).join("")}</div>${g.notes ? `<div class="small muted" style="margin-top:4px">${esc(g.notes)}</div>` : ""}</li>`).join("");
+  /* greyed-out examples tailored to the case */
+  const accs = c.groups.flatMap(accOf), terms = c.groups.flatMap(termsOf);
+  $("#hFrom").placeholder = accs[0] ? "e.g. " + accs.slice(0, 2).join(", ") : "e.g. an official account";
+  $("#hTo").placeholder = accs[1] ? "e.g. " + accs[1] : "e.g. an account people reply to";
+  $("#hAt").placeholder = accs[2] ? "e.g. " + accs[2] : "e.g. an account people mention";
+  $("#hWords").placeholder = "e.g. " + terms.slice(0, 3).join(", ");
+  $("#hNot").placeholder = "e.g. a word that brings in unrelated posts";
+  if (c.periods.length) $("#periods").textContent = "Periods for this case: " + c.periods.map(p => `${p.name}, ${p.label}`).join(" · ") + ".";
+}
+
+/* ---------- helpers that edit the query ---------- */
+const split = s => String(s || "").split(/[,،\n]+/).map(w => w.trim()).filter(Boolean);
+const quote = w => /\s/.test(w) && !/^".*"$/.test(w) ? `"${w}"` : w;
+function setFilter(q, key, val) { q = q.replace(new RegExp("\\s*" + key + "\\S*", "g"), ""); return val ? (q + " " + val).trim() : q.trim(); }
+$$("[data-add]").forEach(b => b.onclick = () => {
+  let q = ta.value.trim();
+  if (b.dataset.add === "acc") {
+    const a = [...split($("#hFrom").value).map(x => "from:" + x.replace(/^@/, "")), ...split($("#hTo").value).map(x => "to:" + x.replace(/^@/, "")), ...split($("#hAt").value).map(x => "@" + x.replace(/^@/, ""))];
+    if (!a.length) return LAB.toast("Type at least one account first.");
+    const f = q.match(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g) || [];
+    const body = q.replace(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g, "").trim();
+    q = [body ? `(${body}) OR (${a.join(" OR ")})` : a.join(" OR "), ...f.map(s => s.trim())].join(" ");
+    $("#hFrom").value = $("#hTo").value = $("#hAt").value = "";
+  } else if (b.dataset.add === "words") {
+    const w = split($("#hWords").value).map(quote), n = split($("#hNot").value).map(quote);
+    if (!w.length && !n.length) return LAB.toast("Type at least one word first.");
+    const f = q.match(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g) || [];
+    let body = q.replace(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g, "").trim();
+    if (w.length) body = body ? `${body} OR ${w.length > 1 ? "(" + w.join(" OR ") + ")" : w[0]}` : w.join(" OR ");
+    q = [body, ...n.map(x => "-" + x), ...f.map(s => s.trim())].join(" ");
+    $("#hWords").value = $("#hNot").value = "";
+  } else {
+    q = setFilter(q, "lang:", $("#hLang").value ? "lang:" + $("#hLang").value : "");
+    q = setFilter(q, "since:", $("#hSince").value ? "since:" + $("#hSince").value : "");
+    q = setFilter(q, "until:", $("#hUntil").value ? "until:" + $("#hUntil").value : "");
+    q = setFilter(q, "-filter:links", $("#hLinks").value === "no" ? "-filter:links" : "");
+  }
+  ta.value = q; refresh(); ta.scrollIntoView({ behavior: "smooth", block: "center" });
+  LAB.toast("Your query was updated. Test it again.");
+});
+
+/* ---------- confirm ---------- */
+$("#confirm").onclick = () => {
+  const q = ta.value.trim();
+  if (!q) { $("#msg").className = "msg err"; $("#msg").textContent = "Your query is empty."; return; }
+  const others = store.get("confirmed", []).filter(x => c && x.caseId && x.caseId !== c.id);
+  store.set("confirmed", [...others, { caseId: c ? c.id : "", actor: "All actors", query: q }]);
+  $("#msg").className = "msg ok"; $("#msg").textContent = "Confirmed. You will find it in step 4.";
+};
+refresh();
+</script>
+</body>
+</html>

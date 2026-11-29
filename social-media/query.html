@@ -6,35 +6,36 @@
 <title>3 Design and test your query · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 <style>
-.colored { font-family: var(--form); font-size: 15px; line-height: 2.1; background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; direction: ltr; text-align: left; word-break: break-word; }
+.colored { font-family: var(--form); font-size: 15px; line-height: 2.2; background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; direction: ltr; text-align: left; word-break: break-word; }
 .colored > span { unicode-bidi: isolate; }
-.colored .t { padding: 2px 5px; border-radius: 5px; margin: 0 1px; white-space: nowrap; }
-.colored .op { color: var(--ink-3); }
-.colored .flt { color: var(--deep); font-weight: 700; }
-.colored .new { background: #F3F3F1; color: var(--ink); border: 1px dashed #B7BDBF; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; font-size: 14.5px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
-textarea#qtext { font-size: 15px; min-height: 130px; margin-top: 12px; }
-.qout { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
-.qf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.qf > span { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
-.qf > span b { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--ink-2); }
-.helper { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.helper:first-of-type { border-top: 0; margin-top: 6px; padding-top: 0; }
-.helper h3 { margin: 0 0 6px; color: var(--ink); font-size: 13px; }
-.recap { margin: 6px 0 12px; }
-.recap li { margin-bottom: 8px; }
-.recap .terms { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.recap .terms span { font-family: var(--form); font-size: 13.5px; padding: 1px 7px; border-radius: 5px; unicode-bidi: plaintext; }
-@media (max-width: 860px) { .qgrid { grid-template-columns: 1fr; } }
+.tk { padding: 2px 6px; border-radius: 5px; margin: 0 1px; white-space: nowrap; }
+.tk.op { color: var(--ink-3); padding: 0 2px; }
+.tk.op.and { color: var(--ink); font-weight: 700; }
+.tk.user { border: 1.5px solid var(--ink-2); background: #fff; }
+.tk.user .pre { color: var(--orange); font-weight: 700; }
+.tk.filter { background: var(--slate); color: #fff; }
+.tk.time { background: #FFF0C2; color: #6B4E00; border: 1px solid #E8CF84; }
+.tk.excl { text-decoration: line-through; color: var(--bad); background: #FBEAEA; }
+.tk.new { background: #F3F3F1; border: 1px dashed #A7AEB0; }
+.tk.bad { outline: 2px solid var(--bad); outline-offset: 1px; }
+.miss { color: var(--bad); font-weight: 700; padding: 0 3px; }
+.legend { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 22px; }
+.legend label { display: flex; align-items: center; gap: 10px; font-size: 15.5px; cursor: pointer; }
+.legend input { width: 18px; height: 18px; accent-color: var(--deep); flex: none; }
+.legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; flex: none; }
+.legend label.off { color: var(--ink-3); text-decoration: line-through; }
+.types { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 14.5px; align-items: center; }
+.types .tk { font-family: var(--form); font-size: 13.5px; }
+textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
+.checks { margin-top: 12px; }
+.checks li { color: var(--bad); }
+.checks .ok { color: var(--good); list-style: none; margin-left: -1.3em; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1><span class="n">3</span> · Design and test your query</h1>
-  <p class="lede">Your group builds <b>one</b> query for all the actors in your case, so that you collect one dataset to code everything from. Start from the sample query below, test it on X, and perfect it.</p>
+  <p class="lede">Your group builds <b>one</b> query for all the actors in your case, so that you collect one dataset to code everything from. Start from the query below, test it on X, and perfect it.</p>
   <div id="question"></div>
 
   <section class="step"><header><span class="n">1</span><h2>Log in to X</h2></header><div class="body">
@@ -42,51 +43,32 @@ textarea#qtext { font-size: 15px; min-height: 130px; margin-top: 12px; }
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Perfect this query</h2></header><div class="body">
-    <p>This sample query tries to capture every actor in your case and the words they use. Each colour is one actor. Grey dashed terms are ones you added.</p>
-    <div class="colored" id="colored" dir="ltr"></div>
+    <p>Each colour is a group of terms used by, or about, one set of voices. Untick a group to rule those voices out of your query; tick it again to bring them back.</p>
+    <div class="colored" id="colored"></div>
     <div class="legend" id="legend"></div>
-    <label class="f" for="qtext" style="margin-top:18px">Edit the query here</label>
+    <div class="types">
+      <b style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)">Key</b>
+      <span class="tk new">search term you added</span>
+      <span class="tk user"><span class="pre">@</span>username</span>
+      <span class="tk user"><span class="pre">from:</span>posts by an account</span>
+      <span class="tk user"><span class="pre">to:</span>replies to an account</span>
+      <span class="tk excl">left-out term</span>
+      <span class="tk filter">filter</span>
+      <span class="tk time">timeframe</span>
+      <span class="tk op">OR</span><span class="small muted">either term</span>
+      <span class="tk op and">AND</span><span class="small muted">both parts</span>
+    </div>
+    <p class="small muted" id="linksNote" style="margin-top:10px"></p>
+
+    <label class="f" for="qtext" style="margin-top:20px">Edit the query here</label>
     <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
-    <div class="qout">
+    <ul class="checks" id="checks"></ul>
+    <div class="acts">
       <a class="btn primary" id="go" target="_blank" rel="noopener">See results on X</a>
-      <button type="button" class="btn small" id="reset">Go back to the sample query</button>
+      <button type="button" class="btn small" id="reset">Go back to the starting query</button>
       <span class="msg" id="len"></span>
     </div>
-    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Do you see posts from every actor? Is there noise? Change the query and test again. The helpers below show you what to add.</p>
-
-    <div class="helper"><h3>Who is speaking, or being spoken to</h3>
-      <p class="small">The main actors in your case:</p>
-      <ul class="recap" id="recapActors"></ul>
-      <div class="qgrid">
-        <label class="qf"><span>Posts from <b>from:</b></span><input type="text" id="hFrom"></label>
-        <label class="qf"><span>Replies to <b>to:</b></span><input type="text" id="hTo"></label>
-        <label class="qf"><span>Posts mentioning <b>@</b></span><input type="text" id="hAt"></label>
-      </div>
-      <p class="small muted" style="margin-top:6px">Account names without the @, separated by commas.</p>
-      <div class="acts"><button type="button" class="btn small" data-add="acc">Add these accounts to my query</button></div>
-    </div>
-
-    <div class="helper"><h3>What they say</h3>
-      <p class="small">What terms and vernaculars do actors use when speaking about this case?</p>
-      <ul class="recap" id="recapTerms"></ul>
-      <div class="qgrid">
-        <label class="qf" style="grid-column: span 2"><span>Words or phrases to add <b>OR</b></span><input type="text" id="hWords" dir="auto"></label>
-        <label class="qf"><span>Leave out posts with <b>−</b></span><input type="text" id="hNot" dir="auto"></label>
-      </div>
-      <p class="small muted" style="margin-top:6px">Separate words with commas. Phrases with spaces are put in quotation marks for you.</p>
-      <div class="acts"><button type="button" class="btn small" data-add="words">Add these words to my query</button></div>
-    </div>
-
-    <div class="helper"><h3>Where and when</h3>
-      <div class="qgrid">
-        <label class="qf"><span>Language <b>lang:</b></span><select id="hLang"></select></label>
-        <label class="qf"><span>From date <b>since:</b></span><input type="date" id="hSince"></label>
-        <label class="qf"><span>To date, not included <b>until:</b></span><input type="date" id="hUntil"></label>
-        <label class="qf"><span>Links <b>-filter:links</b></span><select id="hLinks"><option value="">Keep posts with links</option><option value="no">Leave out posts with links (removes most news)</option></select></label>
-      </div>
-      <p class="small muted" id="periods" style="margin-top:6px"></p>
-      <div class="acts"><button type="button" class="btn small" data-add="where">Apply to my query</button></div>
-    </div>
+    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Do you see posts from every group of voices? Is there noise? Change the query and test again.</p>
   </div></section>
 
   <section class="step"><header><span class="n">3</span><h2>Confirm your query</h2></header><div class="body">
@@ -102,118 +84,134 @@ textarea#qtext { font-size: 15px; min-height: 130px; margin-top: 12px; }
 "use strict";
 const { $, $$, esc, store } = LAB;
 const c = LAB.curCase();
-const COLORS = ["#D7ECEF", "#FBE0D7", "#E5DDF0", "#E2F0DC", "#F7EBC9", "#F3D9E6", "#DCE4F3"];
-const BORDER = ["#4D97A4", "#F5613B", "#5E4483", "#4E8A3C", "#C98500", "#B4518E", "#0C3E7E"];
-const LANGS = [["", "Any language"], ["ar", "Arabic"], ["fa", "Persian (Dari)"], ["ps", "Pashto"], ["hy", "Armenian"], ["az", "Azerbaijani"], ["ru", "Russian"], ["ky", "Kyrgyz"], ["tg", "Tajik"], ["es", "Spanish"], ["en", "English"], ["fr", "French"]];
-$("#hLang").innerHTML = LANGS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+const COLORS = ["#D7ECEF", "#E2F0DC", "#FBE0D7", "#E5DDF0", "#F7EBC9", "#F3D9E6", "#DCE4F3", "#E9E4DA"];
+const EDGE = ["#4D97A4", "#4E8A3C", "#F5613B", "#5E4483", "#C98500", "#B4518E", "#0C3E7E", "#8A7B5E"];
+if (!c) $("#question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>, then come back.</div>`;
+else $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}</div>`;
 
-if (!c) { $("#question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>, then come back.</div>`; }
-
-/* ---------- parsing ---------- */
-const FILTER = /^(-?filter:\w+|lang:\S+|since:\S+|until:\S+|min_faves:\S+|min_retweets:\S+)$/;
-function tokens(q) { return q.match(/"[^"]*"|\(|\)|[^\s()]+/g) || []; }
-const clean = t => t.replace(/^-/, "").replace(/^"(.*)"$/, "$1").replace(/^(from:|to:|@)/, "").toLowerCase();
-/* the core of a suggested query: everything except search filters */
+/* ---------- tokens ---------- */
+const FILTER = /^(-?filter:\w+|lang:\S+|min_faves:\S+|min_retweets:\S+)$/;
+const TIME = /^(since:|until:)\S+$/;
+const USER = /^-?(from:|to:|@)\S+$/;
+const tokens = q => q.match(/-?"[^"]*"?|\(|\)|[^\s()]+/g) || [];
+const bare = t => t.replace(/^-/, "").replace(/^"|"$/g, "").replace(/^(from:|to:|@)/, "").toLowerCase();
 const core = q => q.replace(/\s+(-?filter:\w+|lang:\S+|since:\S+|until:\S+|min_faves:\S+)/g, "").trim();
 
-/* term → actor group, from the case's suggested queries */
-const VOC = new Map();
-(c ? c.groups : []).forEach((g, gi) => tokens(g.query).forEach(t => { if (t !== "(" && t !== ")" && t !== "OR" && !FILTER.test(t)) { const k = clean(t); if (!VOC.has(k)) VOC.set(k, gi); } }));
-
-/* sample query: every group's core, joined with OR, plus the filters most groups share */
-function sampleQuery() {
+/* ---------- colour groups: from the case, or one per suggested query ---------- */
+function groupsFor(cs) {
+  if (!cs) return [];
+  if (cs.colorGroups) return cs.colorGroups;
+  return cs.groups.map(g => ({ label: g.name, terms: [...new Set(tokens(g.query).filter(t => !["(", ")", "OR", "AND"].includes(t) && !FILTER.test(t) && !TIME.test(t) && !t.startsWith("-")).map(t => t.replace(/^"|"$/g, "")))] }));
+}
+const GROUPS = groupsFor(c);
+const VOC = new Map(); GROUPS.forEach((g, i) => g.terms.forEach(t => { const k = bare(t); if (!VOC.has(k)) VOC.set(k, i); }));
+function startingQuery() {
   if (!c) return "";
+  if (c.master) return c.master;
   const cores = c.groups.map(g => "(" + core(g.query) + ")");
-  const all = c.groups.map(g => tokens(g.query).filter(t => FILTER.test(t)));
-  const shared = [...new Set(all.flat())].filter(f => !/^filter:replies$/.test(f) && all.filter(a => a.includes(f)).length > c.groups.length / 2);
+  const all = c.groups.map(g => tokens(g.query).filter(t => FILTER.test(t) || TIME.test(t)));
+  const shared = [...new Set(all.flat())].filter(f => f !== "filter:replies" && all.filter(a => a.includes(f)).length > c.groups.length / 2);
   return [cores.join(" OR "), ...shared].join(" ");
 }
 
-/* ---------- colour-coded view ---------- */
-function colorize(q) {
-  return tokens(q).map(t => {
-    if (t === "(" || t === ")" || t === "OR") return `<span class="op">${esc(t)}</span>`;
-    if (FILTER.test(t)) return `<span class="flt">${esc(t)}</span>`;
-    const gi = VOC.get(clean(t));
-    return gi === undefined ? `<span class="t new" title="Added by you">${esc(t)}</span>`
-      : `<span class="t" style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${BORDER[gi % BORDER.length]}" title="${esc(c.groups[gi].name)}">${esc(t)}</span>`;
+/* ---------- syntax checks ---------- */
+function check(q) {
+  const T = tokens(q), problems = [], bad = new Set(), missAfter = new Set();
+  const quotes = (q.match(/"/g) || []).length;
+  if (quotes % 2) problems.push("A quotation mark is missing: every phrase needs an opening and a closing \".");
+  let depth = 0; T.forEach(t => { if (t === "(") depth++; if (t === ")") depth--; if (depth < 0) { problems.push("A closing bracket ) has no matching opening bracket ( ."); depth = 0; } });
+  if (depth > 0) problems.push(`${depth} opening bracket${depth > 1 ? "s" : ""} ( ${depth > 1 ? "are" : "is"} never closed.`);
+  const isTerm = t => !["OR", "AND", "(", ")"].includes(t) && !FILTER.test(t) && !TIME.test(t) && !t.startsWith("-");
+  const stack = [[]];
+  const flag = g => { if (!g.some(([t]) => t === "OR")) return; for (let k = 1; k < g.length; k++) if (isTerm(g[k - 1][0]) && isTerm(g[k][0])) missAfter.add(g[k - 1][1]); };
+  T.forEach((t, i) => { if (t === "(") stack.push([]); else if (t === ")") { const g = stack.length > 1 ? stack.pop() : []; flag(g); } else stack[stack.length - 1].push([t, i]); });
+  stack.forEach(flag);
+  if (missAfter.size) problems.push(`${missAfter.size} place${missAfter.size > 1 ? "s" : ""} where an OR seems to be missing between two terms (marked ?OR in red).`);
+  T.forEach((t, i) => { if ((t === "OR" || t === "AND") && (i === 0 || i === T.length - 1 || ["OR", "AND", "("].includes(T[i - 1]) || T[i + 1] === ")" || FILTER.test(T[i + 1] || "") || TIME.test(T[i + 1] || ""))) bad.add(i); });
+  if (bad.size) problems.push("An OR or AND has nothing on one side of it (outlined in red).");
+  return { problems, bad, missAfter };
+}
+
+/* ---------- render ---------- */
+function colorize(q, chk) {
+  return tokens(q).map((t, i) => {
+    let h;
+    if (t === "(" || t === ")") h = `<span class="tk op">${esc(t)}</span>`;
+    else if (t === "OR") h = `<span class="tk op">OR</span>`;
+    else if (t === "AND") h = `<span class="tk op and">AND</span>`;
+    else if (FILTER.test(t)) h = `<span class="tk filter" title="Filter">${esc(t)}</span>`;
+    else if (TIME.test(t)) h = `<span class="tk time" title="Timeframe">${esc(t)}</span>`;
+    else if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); h = `<span class="tk user${m[1] ? " excl" : ""}" title="${m[2] === "from:" ? "Posts by this account" : m[2] === "to:" ? "Replies to this account" : "Posts mentioning this account"}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
+    else if (t.startsWith("-")) h = `<span class="tk excl" title="Left out">${esc(t)}</span>`;
+    else { const gi = VOC.get(bare(t)); h = gi === undefined ? `<span class="tk new" title="Search term you added">${esc(t)}</span>` : `<span class="tk" style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[gi % EDGE.length]}" title="${esc(GROUPS[gi].label)}">${esc(t)}</span>`; }
+    if (chk.bad.has(i)) h = h.replace('class="tk', 'class="tk bad');
+    if (chk.missAfter.has(i)) h += ` <span class="miss" title="OR missing here?">?OR</span>`;
+    return h;
   }).join(" ");
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const KEY = "master:" + (c ? c.id : "none");
+const KEY = "master2:" + (c ? c.id : "none");
 const ta = $("#qtext");
+function present(gi, q) { const have = new Set(tokens(q).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
 function refresh() {
-  const q = ta.value.trim();
-  $("#colored").innerHTML = q ? colorize(q) : '<span class="muted">Your query is empty.</span>';
+  const q = ta.value.trim(), chk = check(q);
+  $("#colored").innerHTML = q ? colorize(q, chk) : '<span class="muted">Your query is empty.</span>';
+  $("#checks").innerHTML = chk.problems.length ? chk.problems.map(p => `<li>${esc(p)}</li>`).join("") : (q ? `<li class="ok">✓ The brackets, quotation marks, ORs and ANDs look complete.</li>` : "");
   if (q) $("#go").href = xURL(q); else $("#go").removeAttribute("href");
-  const n = q.length;
-  $("#len").className = "msg" + (n > 500 ? " err" : "");
-  $("#len").textContent = `${n} characters` + (n > 500 ? ". X may not run very long queries: remove the terms you need least." : "");
+  const n = q.length; $("#len").className = "msg" + (n > 500 ? " err" : ""); $("#len").textContent = `${n} characters` + (n > 500 ? ". X may not run very long queries: remove the terms you need least." : "");
+  $$("#legend input").forEach(cb => { const on = present(+cb.dataset.g, q); cb.checked = on; cb.closest("label").classList.toggle("off", !on); });
+  $("#linksNote").innerHTML = /-filter:links/.test(q) ? "<b>Why is <code>-filter:links</code> there?</b> It leaves out posts that contain a link. Most of those are news articles being shared, so removing them keeps what people write in their own words. It may also drop some posts with images or videos: test the query with and without it." : "";
   store.set(KEY, ta.value);
 }
-ta.value = store.get(KEY, null) ?? sampleQuery();
-ta.addEventListener("input", refresh);
-$("#reset").onclick = () => { if (confirm("Replace your query with the sample query?")) { ta.value = sampleQuery(); refresh(); } };
 
-/* ---------- recap of actors and vernaculars ---------- */
-if (c) {
-  $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}</div>`;
-  $("#legend").innerHTML = c.groups.map((g, i) => `<span><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${BORDER[i % BORDER.length]}"></i>${esc(g.name)}</span>`).join("");
-  const accOf = g => [...new Set(tokens(g.query).filter(t => /^(from:|to:|@)/.test(t)).map(t => t.replace(/^(from:|to:|@)/, "")))];
-  const termsOf = g => [...new Set(tokens(g.query).filter(t => t !== "(" && t !== ")" && t !== "OR" && !FILTER.test(t) && !/^(from:|to:|@)/.test(t)).map(t => t.replace(/^-/, "").replace(/^"(.*)"$/, "$1")))];
-  $("#recapActors").innerHTML = c.groups.map((g, i) => { const a = accOf(g);
-    return `<li><b style="box-shadow:inset 0 -2px 0 ${BORDER[i % BORDER.length]}">${esc(g.name)}</b>${a.length ? `: accounts ${a.map(x => "@" + esc(x)).join(", ")}` : ""}</li>`; }).join("");
-  $("#recapTerms").innerHTML = c.groups.map((g, i) => `<li><b>${esc(g.name)}</b><div class="terms">${termsOf(g).map(t => `<span dir="auto" style="background:${COLORS[i % COLORS.length]}">${esc(t)}</span>`).join("")}</div>${g.notes ? `<div class="small muted" style="margin-top:4px">${esc(g.notes)}</div>` : ""}</li>`).join("");
-  /* greyed-out examples tailored to the case */
-  const accs = c.groups.flatMap(accOf), terms = c.groups.flatMap(termsOf);
-  $("#hFrom").placeholder = accs[0] ? "e.g. " + accs.slice(0, 2).join(", ") : "e.g. an official account";
-  $("#hTo").placeholder = accs[1] ? "e.g. " + accs[1] : "e.g. an account people reply to";
-  $("#hAt").placeholder = accs[2] ? "e.g. " + accs[2] : "e.g. an account people mention";
-  $("#hWords").placeholder = "e.g. " + terms.slice(0, 3).join(", ");
-  $("#hNot").placeholder = "e.g. a word that brings in unrelated posts";
-  if (c.periods.length) $("#periods").textContent = "Periods for this case: " + c.periods.map(p => `${p.name}, ${p.label}`).join(" · ") + ".";
+/* ---------- rule out or bring back a group of voices ---------- */
+function removeGroup(q, gi) {
+  const drop = new Set(GROUPS[gi].terms.map(bare));
+  let T = tokens(q).filter(t => (["(", ")", "OR", "AND"].includes(t) || FILTER.test(t) || TIME.test(t)) ? true : !drop.has(bare(t)));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const out = [];
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i], prev = out[out.length - 1], next = T[i + 1];
+      const nextIsFilter = next !== undefined && (FILTER.test(next) || TIME.test(next));
+      if ((t === "OR" || t === "AND") && (prev === undefined || prev === "(" || prev === "OR" || prev === "AND" || next === ")" || next === undefined || nextIsFilter)) { changed = true; continue; }
+      if (t === "(" && next === ")") { i++; changed = true; continue; }
+      out.push(t);
+    }
+    T = out;
+  }
+  return T.join(" ").replace(/\( /g, "(").replace(/ \)/g, ")");
+}
+function addGroup(q, gi) {
+  const terms = GROUPS[gi].terms.map(t => /\s/.test(t) ? `"${t}"` : t);
+  const m = q.match(/(\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+))+$/), tail = m ? m[0] : "", body = m ? q.slice(0, -tail.length) : q;
+  if (GROUPS[gi].anchor) return `${body} AND (${terms.join(" OR ")})${tail}`.trim();
+  const i = body.indexOf(")");
+  if (body.startsWith("(") && i > 0) return body.slice(0, i) + " OR " + terms.join(" OR ") + body.slice(i) + tail;
+  return `(${terms.join(" OR ")})${body ? " " + body : ""}${tail}`.trim();
+}
+function renderLegend() {
+  $("#legend").innerHTML = GROUPS.map((g, i) => `<label><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[i % EDGE.length]}"></i><span>${esc(g.label)}</span></label>`).join("");
+  $$("#legend input").forEach(cb => cb.addEventListener("change", () => {
+    const gi = +cb.dataset.g;
+    ta.value = cb.checked ? addGroup(ta.value.trim(), gi) : removeGroup(ta.value.trim(), gi);
+    refresh();
+  }));
 }
 
-/* ---------- helpers that edit the query ---------- */
-const split = s => String(s || "").split(/[,،\n]+/).map(w => w.trim()).filter(Boolean);
-const quote = w => /\s/.test(w) && !/^".*"$/.test(w) ? `"${w}"` : w;
-function setFilter(q, key, val) { q = q.replace(new RegExp("\\s*" + key + "\\S*", "g"), ""); return val ? (q + " " + val).trim() : q.trim(); }
-$$("[data-add]").forEach(b => b.onclick = () => {
-  let q = ta.value.trim();
-  if (b.dataset.add === "acc") {
-    const a = [...split($("#hFrom").value).map(x => "from:" + x.replace(/^@/, "")), ...split($("#hTo").value).map(x => "to:" + x.replace(/^@/, "")), ...split($("#hAt").value).map(x => "@" + x.replace(/^@/, ""))];
-    if (!a.length) return LAB.toast("Type at least one account first.");
-    const f = q.match(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g) || [];
-    const body = q.replace(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g, "").trim();
-    q = [body ? `(${body}) OR (${a.join(" OR ")})` : a.join(" OR "), ...f.map(s => s.trim())].join(" ");
-    $("#hFrom").value = $("#hTo").value = $("#hAt").value = "";
-  } else if (b.dataset.add === "words") {
-    const w = split($("#hWords").value).map(quote), n = split($("#hNot").value).map(quote);
-    if (!w.length && !n.length) return LAB.toast("Type at least one word first.");
-    const f = q.match(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g) || [];
-    let body = q.replace(/\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+)/g, "").trim();
-    if (w.length) body = body ? `${body} OR ${w.length > 1 ? "(" + w.join(" OR ") + ")" : w[0]}` : w.join(" OR ");
-    q = [body, ...n.map(x => "-" + x), ...f.map(s => s.trim())].join(" ");
-    $("#hWords").value = $("#hNot").value = "";
-  } else {
-    q = setFilter(q, "lang:", $("#hLang").value ? "lang:" + $("#hLang").value : "");
-    q = setFilter(q, "since:", $("#hSince").value ? "since:" + $("#hSince").value : "");
-    q = setFilter(q, "until:", $("#hUntil").value ? "until:" + $("#hUntil").value : "");
-    q = setFilter(q, "-filter:links", $("#hLinks").value === "no" ? "-filter:links" : "");
-  }
-  ta.value = q; refresh(); ta.scrollIntoView({ behavior: "smooth", block: "center" });
-  LAB.toast("Your query was updated. Test it again.");
-});
-
-/* ---------- confirm ---------- */
+ta.value = store.get(KEY, null) ?? startingQuery();
+ta.addEventListener("input", refresh);
+$("#reset").onclick = () => { if (confirm("Replace your query with the starting query?")) { ta.value = startingQuery(); refresh(); } };
 $("#confirm").onclick = () => {
   const q = ta.value.trim();
   if (!q) { $("#msg").className = "msg err"; $("#msg").textContent = "Your query is empty."; return; }
   const others = store.get("confirmed", []).filter(x => c && x.caseId && x.caseId !== c.id);
   store.set("confirmed", [...others, { caseId: c ? c.id : "", actor: "All actors", query: q }]);
-  $("#msg").className = "msg ok"; $("#msg").textContent = "Confirmed. You will find it in step 4.";
+  store.set("master:" + (c ? c.id : "none"), q);
+  $("#msg").className = "msg ok"; $("#msg").textContent = check(q).problems.length ? "Confirmed, but check the warnings above first." : "Confirmed. You will find it in step 4.";
 };
-refresh();
+renderLegend(); refresh();
 </script>
 </body>
 </html>
