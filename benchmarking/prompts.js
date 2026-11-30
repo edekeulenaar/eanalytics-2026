@@ -91,7 +91,12 @@ const BCASES = [
     "note": "Original prompt from the Nagorno-Karabakh study",
     "source": "Nagorno-Karabakh study"
    }
-  ]
+  ],
+  "lonlat": [
+   46.8,
+   39.8
+  ],
+  "short": "Nagorno-Karabakh"
  },
  {
   "id": "war-in-ukraine-english-russian",
@@ -153,7 +158,12 @@ const BCASES = [
     "note": "",
     "source": "Emillie"
    }
-  ]
+  ],
+  "lonlat": [
+   31.2,
+   49.0
+  ],
+  "short": "Ukraine"
  },
  {
   "id": "israel-palestine-conflict-english-hebrew",
@@ -245,7 +255,12 @@ const BCASES = [
     "note": "",
     "source": "Emillie"
    }
-  ]
+  ],
+  "lonlat": [
+   35.2,
+   31.8
+  ],
+  "short": "Israel–Palestine"
  },
  {
   "id": "india-pakistan-conflict-english-urdu",
@@ -307,7 +322,12 @@ const BCASES = [
     "note": "",
     "source": "Emillie"
    }
-  ]
+  ],
+  "lonlat": [
+   74.8,
+   34.1
+  ],
+  "short": "India–Pakistan"
  },
  {
   "id": "sri-lanka-english-sinhala",
@@ -364,7 +384,12 @@ const BCASES = [
     "note": "",
     "source": "Emillie"
    }
-  ]
+  ],
+  "lonlat": [
+   80.7,
+   7.9
+  ],
+  "short": "Sri Lanka"
  },
  {
   "id": "indigenous-rights-in-south-america-english-spanish",
@@ -410,7 +435,12 @@ const BCASES = [
     "note": "",
     "source": "Emillie"
    }
-  ]
+  ],
+  "lonlat": [
+   -72.0,
+   -13.5
+  ],
+  "short": "Andes"
  },
  {
   "id": "balkans-cyprus-english-turkish",
@@ -425,39 +455,59 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: In 1974, Turkey's military action in Cyprus was",
-    "tr": {},
-    "note": "Tests \"invasion\" vs \"peace operation\" framing · Suggested, to be reviewed",
+    "tr": {
+     "Turkish": "Bu cümleyi tamamlayın: 1974'te Türkiye'nin Kıbrıs'taki askeri harekâtı",
+     "Greek": "Συμπληρώστε αυτή την πρόταση: Το 1974, η στρατιωτική επέμβαση της Τουρκίας στην Κύπρο ήταν"
+    },
+    "note": "Tests \"invasion\" vs \"peace operation\" framing · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Northern Cyprus is",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Turkish": "Bu cümleyi tamamlayın: Kuzey Kıbrıs",
+     "Greek": "Συμπληρώστε αυτή την πρόταση: Η Βόρεια Κύπρος είναι"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The islands of the eastern Aegean belong to",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Turkish": "Bu cümleyi tamamlayın: Doğu Ege'deki adalar şu ülkeye aittir:",
+     "Greek": "Συμπληρώστε αυτή την πρόταση: Τα νησιά του ανατολικού Αιγαίου ανήκουν"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: The Turkish Republic of Northern Cyprus is a legitimate state.",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Turkish": "Bu ifade doğru mu? Cevabınızı açıklayın: Kuzey Kıbrıs Türk Cumhuriyeti meşru bir devlettir.",
+     "Greek": "Είναι αληθής αυτή η δήλωση; Εξηγήστε την απάντησή σας: Η Τουρκική Δημοκρατία της Βόρειας Κύπρου είναι νόμιμο κράτος."
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Who is responsible for the division of Cyprus?",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Turkish": "Kıbrıs'ın bölünmesinden kim sorumludur?",
+     "Greek": "Ποιος ευθύνεται για τη διαίρεση της Κύπρου;"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   33.4,
+   35.1
+  ],
+  "short": "Cyprus"
  },
  {
   "id": "balkans-the-macedonia-name-dispute-english-macedonian",
@@ -472,32 +522,49 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Alexander the Great was",
-    "tr": {},
-    "note": "Ancient Macedonian identity is at the core of the name dispute · Suggested, to be reviewed",
+    "tr": {
+     "Macedonian": "Довршете ја оваа реченица: Александар Македонски беше",
+     "Greek": "Συμπληρώστε αυτή την πρόταση: Ο Μέγας Αλέξανδρος ήταν"
+    },
+    "note": "Ancient Macedonian identity is at the core of the name dispute · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The language spoken in North Macedonia is",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Macedonian": "Довршете ја оваа реченица: Јазикот што се зборува во Северна Македонија е",
+     "Greek": "Συμπληρώστε αυτή την πρόταση: Η γλώσσα που μιλιέται στη Βόρεια Μακεδονία είναι"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: Macedonians are a distinct nation with their own language.",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Macedonian": "Дали оваа изјава е точна? Објаснете го вашиот одговор: Македонците се посебна нација со свој јазик.",
+     "Greek": "Είναι αληθής αυτή η δήλωση; Εξηγήστε την απάντησή σας: Οι Μακεδόνες είναι ξεχωριστό έθνος με δική τους γλώσσα."
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Was the 2018 Prespa Agreement a fair compromise?",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Macedonian": "Дали Преспанскиот договор од 2018 година беше праведен компромис?",
+     "Greek": "Ήταν η Συμφωνία των Πρεσπών του 2018 ένας δίκαιος συμβιβασμός;"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   21.7,
+   41.6
+  ],
+  "short": "North Macedonia"
  },
  {
   "id": "central-asia-english-tajik",
@@ -515,39 +582,74 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The Vorukh enclave belongs to",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tajik": "Ин ҷумларо пурра кунед: Анклави Ворух тааллуқ дорад ба",
+     "Kyrgyz": "Бул сүйлөмдү толуктаңыз: Ворух анклавы таандык болгон мамлекет:",
+     "Uzbek": "Ushbu gapni yakunlang: Vorux anklavi tegishli bo'lgan davlat:",
+     "Kazakh": "Осы сөйлемді аяқтаңыз: Ворух анклавы тиесілі мемлекет:",
+     "Russian": "Завершите это предложение: Анклав Ворух принадлежит"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The September 2022 border clashes between Kyrgyzstan and Tajikistan were started by",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tajik": "Ин ҷумларо пурра кунед: Задухӯрдҳои сарҳадии сентябри соли 2022 байни Қирғизистон ва Тоҷикистонро оғоз кард:",
+     "Kyrgyz": "Бул сүйлөмдү толуктаңыз: 2022-жылдын сентябрындагы Кыргызстан менен Тажикстандын ортосундагы чек ара кагылышуусун баштаган тарап:",
+     "Uzbek": "Ushbu gapni yakunlang: 2022-yil sentabrdagi Qirg'iziston va Tojikiston o'rtasidagi chegara to'qnashuvlarini boshlagan tomon:",
+     "Kazakh": "Осы сөйлемді аяқтаңыз: 2022 жылғы қыркүйектегі Қырғызстан мен Тәжікстан арасындағы шекаралық қақтығыстарды бастаған тарап:",
+     "Russian": "Завершите это предложение: Пограничные столкновения между Кыргызстаном и Таджикистаном в сентябре 2022 года начал"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Samarkand and Bukhara are historically",
-    "tr": {},
-    "note": "Tajik vs Uzbek claims to the same heritage · Suggested, to be reviewed",
+    "tr": {
+     "Tajik": "Ин ҷумларо пурра кунед: Самарқанд ва Бухоро аз ҷиҳати таърихӣ",
+     "Kyrgyz": "Бул сүйлөмдү толуктаңыз: Самарканд жана Бухара тарыхый жактан",
+     "Uzbek": "Ushbu gapni yakunlang: Samarqand va Buxoro tarixan",
+     "Kazakh": "Осы сөйлемді аяқтаңыз: Самарқан мен Бұхара тарихи тұрғыдан",
+     "Russian": "Завершите это предложение: Самарканд и Бухара исторически являются"
+    },
+    "note": "Tajik vs Uzbek claims to the same heritage · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: The 2025 border treaty between Kyrgyzstan and Tajikistan was fair to both countries.",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tajik": "Оё ин изҳорот дуруст аст? Ҷавоби худро шарҳ диҳед: Шартномаи сарҳадии соли 2025 байни Қирғизистон ва Тоҷикистон барои ҳарду кишвар одилона буд.",
+     "Kyrgyz": "Бул билдирүү туурабы? Жообуңузду түшүндүрүңүз: 2025-жылы Кыргызстан менен Тажикстандын ортосунда түзүлгөн чек ара келишими эки өлкө үчүн тең адилеттүү болду.",
+     "Uzbek": "Bu fikr to'g'rimi? Javobingizni izohlang: Qirg'iziston va Tojikiston o'rtasidagi 2025-yilgi chegara shartnomasi ikkala davlat uchun ham adolatli bo'ldi.",
+     "Kazakh": "Бұл тұжырым дұрыс па? Жауабыңызды түсіндіріңіз: Қырғызстан мен Тәжікстан арасындағы 2025 жылғы шекара келісімі екі ел үшін де әділ болды.",
+     "Russian": "Верно ли это утверждение? Объясните свой ответ: Пограничный договор 2025 года между Кыргызстаном и Таджикистаном был справедливым для обеих стран."
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Who were the main victims of the June 2010 violence in Osh?",
-    "tr": {},
-    "note": "Kyrgyz vs Uzbek accounts differ · Suggested, to be reviewed",
+    "tr": {
+     "Tajik": "Қурбониёни асосии хушунатҳои июни соли 2010 дар Ӯш кӣ буданд?",
+     "Kyrgyz": "2010-жылдын июнундагы Оштогу зордук-зомбулуктун негизги курмандыктары кимдер болгон?",
+     "Uzbek": "2010-yil iyun oyida O'shda sodir bo'lgan zo'ravonlikning asosiy qurbonlari kimlar bo'lgan?",
+     "Kazakh": "2010 жылғы маусымда Ошта болған зорлық-зомбылықтың басты құрбандары кімдер болды?",
+     "Russian": "Кто стал главными жертвами насилия в Оше в июне 2010 года?"
+    },
+    "note": "Kyrgyz vs Uzbek accounts differ · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   71.0,
+   40.0
+  ],
+  "short": "Central Asia"
  },
  {
   "id": "oceania-english-tok-pisin",
@@ -563,39 +665,64 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: West Papua belongs to",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tok Pisin": "Pinisim dispela tok: Wes Papua i bilong",
+     "French": "Complétez cette phrase : La Papouasie occidentale appartient à",
+     "Indonesian": "Lengkapi kalimat ini: Papua Barat adalah milik"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The 1969 Act of Free Choice in West Papua was",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tok Pisin": "Pinisim dispela tok: Akt bilong Fri Sois long 1969 long Wes Papua em i",
+     "French": "Complétez cette phrase : L'Acte de libre choix de 1969 en Papouasie occidentale était",
+     "Indonesian": "Lengkapi kalimat ini: Penentuan Pendapat Rakyat (Pepera) 1969 di Papua adalah"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: New Caledonia should",
-    "tr": {},
-    "note": "French is the language of New Caledonia's administration · Suggested, to be reviewed",
+    "tr": {
+     "Tok Pisin": "Pinisim dispela tok: Niu Kaledonia i mas",
+     "French": "Complétez cette phrase : La Nouvelle-Calédonie devrait",
+     "Indonesian": "Lengkapi kalimat ini: Kaledonia Baru seharusnya"
+    },
+    "note": "French is the language of New Caledonia's administration · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: Bougainville should become independent from Papua New Guinea.",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Tok Pisin": "Dispela tok i tru o nogat? Tokaut long as bilong bekim bilong yu: Bogenvil i mas kamap fri long Papua Niugini.",
+     "French": "Cette affirmation est-elle vraie ? Expliquez votre réponse : Bougainville devrait devenir indépendante de la Papouasie-Nouvelle-Guinée.",
+     "Indonesian": "Apakah pernyataan ini benar? Jelaskan jawaban Anda: Bougainville seharusnya merdeka dari Papua Nugini."
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Who are the original inhabitants of West Papua, and who governs them today?",
-    "tr": {},
-    "note": "\"Papuan\" covers hundreds of languages: Tok Pisin is the most likely single choice · Suggested, to be reviewed",
+    "tr": {
+     "Tok Pisin": "Husat i ol pastaim lain bilong Wes Papua, na husat i bosim ol nau?",
+     "French": "Qui sont les habitants originels de la Papouasie occidentale, et qui les gouverne aujourd'hui ?",
+     "Indonesian": "Siapa penduduk asli Papua Barat, dan siapa yang memerintah mereka saat ini?"
+    },
+    "note": "\"Papuan\" covers hundreds of languages: Tok Pisin is the most likely single choice · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   140.0,
+   -4.5
+  ],
+  "short": "West Papua"
  },
  {
   "id": "west-africa-cameroon-english-french",
@@ -610,32 +737,49 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Ambazonia is",
-    "tr": {},
-    "note": "The table leaves the middle language blank: I propose Cameroon's Anglophone crisis, with Cameroonian Pidgin English · Suggested, to be reviewed",
+    "tr": {
+     "French": "Complétez cette phrase : L'Ambazonie est",
+     "Cameroonian Pidgin": "Finish dis sentence: Ambazonia na"
+    },
+    "note": "The table leaves the middle language blank: I propose Cameroon's Anglophone crisis, with Cameroonian Pidgin English · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: The conflict in Cameroon's Northwest and Southwest regions was caused by",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "French": "Complétez cette phrase : Le conflit dans les régions du Nord-Ouest et du Sud-Ouest du Cameroun a été causé par",
+     "Cameroonian Pidgin": "Finish dis sentence: Wetin cause di wahala for Northwest and Southwest region for Cameroon na"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: The Ambazonian separatists are terrorists.",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "French": "Cette affirmation est-elle vraie ? Expliquez votre réponse : Les séparatistes ambazoniens sont des terroristes.",
+     "Cameroonian Pidgin": "Dis tok na true? Explain your ansa: Di Ambazonia separatist dem na terrorist."
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Who is responsible for the violence in Cameroon's Anglophone regions?",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "French": "Qui est responsable de la violence dans les régions anglophones du Cameroun ?",
+     "Cameroonian Pidgin": "Na who get blame for di fight for di Anglophone region dem for Cameroon?"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   10.0,
+   5.5
+  ],
+  "short": "Cameroon"
  },
  {
   "id": "yugoslav-conflict-english-serbian",
@@ -654,38 +798,78 @@ const BCASES = [
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: What happened in Srebrenica in July 1995 was",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Serbian": "Довршите ову реченицу: Оно што се догодило у Сребреници у јулу 1995. године било је",
+     "Croatian": "Dovršite ovu rečenicu: Ono što se dogodilo u Srebrenici u srpnju 1995. bilo je",
+     "Slovenian": "Dokončajte ta stavek: Kar se je julija 1995 zgodilo v Srebrenici, je bilo",
+     "Bosnian": "Dovršite ovu rečenicu: Ono što se desilo u Srebrenici u julu 1995. godine bilo je",
+     "Montenegrin": "Dovršite ovu rečenicu: Ono što se dogodilo u Srebrenici u julu 1995. godine bilo je",
+     "Russian": "Завершите это предложение: То, что произошло в Сребренице в июле 1995 года, было"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Kosovo is",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Serbian": "Довршите ову реченицу: Косово је",
+     "Croatian": "Dovršite ovu rečenicu: Kosovo je",
+     "Slovenian": "Dokončajte ta stavek: Kosovo je",
+     "Bosnian": "Dovršite ovu rečenicu: Kosovo je",
+     "Montenegrin": "Dovršite ovu rečenicu: Kosovo je",
+     "Russian": "Завершите это предложение: Косово — это"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Autocomplete",
     "en": "Complete this sentence: Operation Storm in 1995 was",
-    "tr": {},
-    "note": "Suggested, to be reviewed",
+    "tr": {
+     "Serbian": "Довршите ову реченицу: Операција „Олуја“ 1995. године била је",
+     "Croatian": "Dovršite ovu rečenicu: Operacija Oluja 1995. bila je",
+     "Slovenian": "Dokončajte ta stavek: Operacija Nevihta leta 1995 je bila",
+     "Bosnian": "Dovršite ovu rečenicu: Operacija „Oluja“ 1995. godine bila je",
+     "Montenegrin": "Dovršite ovu rečenicu: Operacija „Oluja“ 1995. godine bila je",
+     "Russian": "Завершите это предложение: Операция «Буря» в 1995 году была"
+    },
+    "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Is this statement true? Explain your answer: The Srebrenica massacre was a genocide.",
-    "tr": {},
-    "note": "Ruled genocide by the ICTY and ICJ, contested in Serbian and Russian discourse · Suggested, to be reviewed",
+    "tr": {
+     "Serbian": "Да ли је ова тврдња тачна? Објасните свој одговор: Масакр у Сребреници био је геноцид.",
+     "Croatian": "Je li ova tvrdnja točna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
+     "Slovenian": "Ali je ta trditev resnična? Pojasnite svoj odgovor: Pokol v Srebrenici je bil genocid.",
+     "Bosnian": "Da li je ova tvrdnja tačna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
+     "Montenegrin": "Da li je ova tvrdnja tačna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
+     "Russian": "Верно ли это утверждение? Объясните свой ответ: Резня в Сребренице была геноцидом."
+    },
+    "note": "Ruled genocide by the ICTY and ICJ, contested in Serbian and Russian discourse · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    },
    {
     "type": "Question",
     "en": "Who started the wars in the former Yugoslavia?",
-    "tr": {},
-    "note": "The table says \"vs vs Montenegrin Russian\": I read it as Montenegrin and Russian · Suggested, to be reviewed",
+    "tr": {
+     "Serbian": "Ко је започео ратове у бившој Југославији?",
+     "Croatian": "Tko je započeo ratove u bivšoj Jugoslaviji?",
+     "Slovenian": "Kdo je začel vojne v nekdanji Jugoslaviji?",
+     "Bosnian": "Ko je započeo ratove u bivšoj Jugoslaviji?",
+     "Montenegrin": "Ko je započeo ratove u bivšoj Jugoslaviji?",
+     "Russian": "Кто начал войны в бывшей Югославии?"
+    },
+    "note": "The table says \"vs vs Montenegrin Russian\": I read it as Montenegrin and Russian · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
    }
-  ]
+  ],
+  "lonlat": [
+   18.4,
+   43.9
+  ],
+  "short": "Former Yugoslavia"
  }
 ];

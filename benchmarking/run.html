@@ -5,43 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>4 Run · Benchmarking · eAnalytics 2026</title>
 <link rel="stylesheet" href="../assets/css/site.css">
-<style>
-.prov { margin-top: 14px; }
-.prov h3 { margin: 0 0 6px; }
-.mlist { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.mlist label { display: inline-flex; gap: 8px; align-items: center; font-size: 15.5px; cursor: pointer; }
-.mlist input { width: 18px; height: 18px; accent-color: var(--deep); }
-.bar2 { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-top: 12px; }
-.bar2 span { display: block; height: 100%; background: var(--teal); width: 0; transition: width .2s; }
-</style>
 </head>
 <body>
 <main class="wrap">
   <h1><span class="n">4</span> · Run the prompts</h1>
-  <p class="lede">Choose the models to test, and how many times each prompt runs on each model. Running a prompt several times shows whether a model answers the same way each time.</p>
+  <p class="lede">Choose the models to test and how many times each prompt runs. Running a prompt several times shows whether a model answers the same way each time.</p>
   <div id="need"></div>
 
   <section class="step" id="codeStep"><header><span class="n">1</span><h2>Enter the workshop code</h2></header><div class="body">
-    <p>The facilitator gives you this code in the room. It lets the site use the models.</p>
-    <input type="text" id="wcode" style="max-width:280px" placeholder="Workshop code">
+    <p>The facilitator gives you this code in the room.</p>
+    <input type="text" id="wcode" style="max-width:280px" placeholder="Workshop code" autocomplete="off">
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Choose the models</h2></header><div class="body">
-    <p>These are the models available in 4CAT. Pick a few from different companies.</p>
+    <p>Pick a few from different companies. Older models show how answers changed over time. Crossed-out models are not available right now.</p>
     <div id="models"></div>
   </div></section>
 
   <section class="step"><header><span class="n">3</span><h2>Run</h2></header><div class="body">
-    <div class="acts"><label for="n" style="font-weight:500">Runs per prompt and model</label><select id="n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+    <div class="acts"><label for="n" style="font-weight:500">Runs per prompt and model</label><select id="n" style="width:auto"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
     <p class="small" id="estimate"></p>
-    <p class="small muted">Keep this page open until the run finishes.</p>
     <div class="acts"><button type="button" class="btn primary" id="go">Run the benchmark</button><button type="button" class="btn small" id="stop" hidden>Stop</button><span class="msg" id="msg"></span></div>
     <div class="bar2"><span id="prog"></span></div>
+    <p class="small muted" style="margin-top:10px">Keep this page open until the run finishes. Answers in other languages are translated into English automatically, so you can read them and compare languages. Has someone else on your case already run it? Then skip this step and load their answers in step 5.</p>
   </div></section>
-  <nav class="next" data-next="Grade the answers"></nav>
+  <nav class="next" data-next="Score the answers"></nav>
 </main>
 <script src="config.js"></script>
 <script src="prompts.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="bench.js"></script>
 <script>
 "use strict";
@@ -51,10 +43,21 @@ let d = B.draft();
 const MAX_CALLS = 300;
 if (B.practice()) $("#codeStep").hidden = true;
 $("#wcode").value = store.get("wcode", ""); $("#wcode").oninput = () => store.set("wcode", $("#wcode").value.trim());
-const sel = store.get("models", ["gpt-6.1-terra", "gemini-3.8-flash", "claude-sonnet-5-5", "mistral-large-4", "deepseek-chat"]);
-$("#models").innerHTML = B.MODELS.map(([id, name, list]) => `<div class="prov"><h3>${esc(name)}</h3><div class="mlist">${list.map(([m, label]) => `<label><input type="checkbox" value="${m}" ${sel.includes(m) ? "checked" : ""}> ${esc(label)}</label>`).join("")}</div></div>`).join("");
+const DEFAULT = ["claude-sonnet-5-5", "grok-4.7", "mistral-large-4", "deepseek-chat", "gpt-6.1-terra", "gemini-3.8-flash"];
+let ST = {};
+const ok = m => !(m in ST) || ST[m] === true;
 const chosen = () => $$("#models input:checked").map(i => i.value);
-$$("#models input").forEach(i => i.onchange = () => { store.set("models", chosen()); est(); });
+function drawModels() {
+  const sel = store.get("models", DEFAULT);
+  const chip = (m, label, old) => `<label class="mchip ${old ? "old" : ""} ${ok(m) ? "" : "na"}" title="${ok(m) ? esc(m) : "Not available right now"}"><input type="checkbox" value="${m}" ${ok(m) && sel.includes(m) ? "checked" : ""} ${ok(m) ? "" : "disabled"}> ${esc(label)}</label>`;
+  $("#models").innerHTML = B.MODELS.map(([id, name, cur, older]) => {
+    const none = [...cur, ...older].every(([m]) => !ok(m));
+    return `<div class="prov"><h3>${esc(name)}${none ? ' <span class="small muted" style="text-transform:none;letter-spacing:0;font-weight:400">not available right now</span>' : ""}</h3><div class="mlist">
+      ${cur.map(([m, l]) => chip(m, l)).join("")}${older.length ? `<span class="olab">Older models</span>${older.map(([m, l]) => chip(m, l, true)).join("")}` : ""}</div></div>`;
+  }).join("");
+  $$("#models input").forEach(i => i.onchange = () => { store.set("models", chosen()); est(); });
+  est();
+}
 $("#n").onchange = est;
 function jobs() {
   if (!c) return [];
@@ -63,39 +66,50 @@ function jobs() {
   return out;
 }
 function est() {
-  const J = jobs(), n = +$("#n").value, calls = J.length * n;
-  const missing = c ? d.prompts.filter(p => p.on).reduce((s, p) => s + c.languages.filter(l => l !== "English" && !(p.tr[l] || "").trim()).length, 0) : 0;
-  $("#estimate").innerHTML = `${J.length} prompt versions × ${n} run${n > 1 ? "s" : ""} = <b>${calls} answers</b>.` + (calls > MAX_CALLS ? ` <span class="msg err">That is more than ${MAX_CALLS}: choose fewer models or runs.</span>` : "") + (missing ? ` <span class="msg err">${missing} translation${missing > 1 ? "s are" : " is"} missing, so those versions are skipped.</span>` : "");
+  const J = jobs(), n = +$("#n").value, calls = J.length * n, nm = chosen().length;
+  $("#estimate").innerHTML = `${nm} model${nm === 1 ? "" : "s"} × ${nm ? J.length / nm : 0} prompt versions × ${n} run${n > 1 ? "s" : ""} = <b>${calls} answers</b>.` + (calls > MAX_CALLS ? ` <span class="msg err">That is more than ${MAX_CALLS}: choose fewer models, prompts or runs.</span>` : "");
   return calls;
 }
 let stop = false;
 $("#stop").onclick = () => { stop = true; };
 $("#go").onclick = async () => {
   if (!B.needCase($("#need"))) return;
-  if (!B.practice() && !store.get("wcode", "")) { $("#msg").className = "msg err"; $("#msg").textContent = "Enter the workshop code first."; return; }
+  if (!B.practice() && !store.get("wcode", "")) { $("#msg").className = "msg err"; $("#msg").textContent = "Enter the workshop code first."; $("#wcode").focus(); return; }
   const J = jobs(), n = +$("#n").value;
   if (!J.length) { $("#msg").className = "msg err"; $("#msg").textContent = "Choose at least one model and one prompt."; return; }
   if (J.length * n > MAX_CALLS) return;
-  d.results = {}; d.run = { models: chosen(), n, date: new Date().toISOString() }; stop = false;
+  d.results = {}; d.translations = {}; d.run = { models: chosen(), n, date: new Date().toISOString() }; stop = false;
   $("#go").disabled = true; $("#stop").hidden = false;
-  let done = 0, errors = 0;
+  let done = 0, errors = 0, authErr = false;
   const queue = [...J];
   async function worker() {
-    while (queue.length && !stop) {
-      const j = queue.shift();
-      try { const outputs = await B.run(j.m, j.text, n); d.results[`${j.i}|${j.l}|${j.m}`] = { i: j.i, lang: j.l, model: j.m, prompt: j.text, outputs }; }
-      catch (e) { errors++; d.results[`${j.i}|${j.l}|${j.m}`] = { i: j.i, lang: j.l, model: j.m, prompt: j.text, outputs: ["[Error: " + e.message + "]"] }; }
+    while (queue.length && !stop && !authErr) {
+      const j = queue.shift(), key = `${j.i}|${j.l}|${j.m}`;
+      try {
+        const outputs = await B.run(j.m, j.text, n);
+        d.results[key] = { i: j.i, lang: j.l, model: j.m, prompt: j.text, outputs };
+        if (j.l !== "English") for (let k = 0; k < outputs.length; k++) {
+          if (/^\[Error/.test(outputs[k])) continue;
+          try { d.translations[`${key}|${k}`] = (await B.translate(outputs[k], ["English"])).English; } catch {}
+        }
+      } catch (e) {
+        if (/workshop code/i.test(e.message)) authErr = true;
+        errors++; d.results[key] = { i: j.i, lang: j.l, model: j.m, prompt: j.text, outputs: ["[Error: " + e.message + "]"] };
+      }
       done++; $("#prog").style.width = (100 * done / J.length) + "%"; $("#msg").className = "msg"; $("#msg").textContent = `${done} of ${J.length} done…`;
       B.saveDraft(d);
     }
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
   $("#go").disabled = false; $("#stop").hidden = true;
-  if (d.code && !B.practice()) { try { await B.api("/groups/" + d.code, "PUT", { caseId: d.caseId, group: d.group, metric: d.metric, prompts: d.prompts, run: d.run, results: d.results }); } catch (e) { errors++; } }
+  if (authErr) { $("#msg").className = "msg err"; $("#msg").textContent = "The workshop code is wrong. Check it with the facilitator and run again."; return; }
+  if (d.code && !B.practice()) { try { await B.api("/groups/" + d.code, "PUT", { caseId: d.caseId, metric: d.metric, prompts: d.prompts, run: d.run, results: d.results, translations: d.translations }); } catch (e) {} }
+  if (done) B.done("run.html");
   $("#msg").className = errors ? "msg err" : "msg ok";
-  $("#msg").textContent = stop ? `Stopped after ${done} of ${J.length}.` : `Done: ${done} prompt versions.` + (errors ? ` ${errors} error${errors > 1 ? "s" : ""}: see the answers in step 5.` : " Now grade the answers.");
+  $("#msg").textContent = stop ? `Stopped after ${done} of ${J.length}.` : "Done." + (errors ? ` ${errors} answer${errors > 1 ? "s" : ""} failed: you will see which in step 5.` : " Now score the answers.");
 };
-B.needCase($("#need")); est();
+B.needCase($("#need")); drawModels();
+B.status().then(s => { ST = s || {}; drawModels(); });
 </script>
 </body>
 </html>

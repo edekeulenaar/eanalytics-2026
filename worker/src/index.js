@@ -4,25 +4,42 @@
    - Stores group work and published benchmarks in Workers KV.
    Every write or model call needs the workshop code (secret WORKSHOP_CODE). */
 
+/* Current models (as listed in 4CAT) and older models for comparison.
+   /status checks which ones answer, so the site only offers working models. */
 const MODELS = {
   "gpt-6-astra": "openai", "gpt-6.1.sol": "openai", "gpt-6.1-terra": "openai", "gpt-6-luna": "openai",
+  "gpt-5.2": "openai", "gpt-5": "openai", "gpt-4.1": "openai", "gpt-4o": "openai", "gpt-4o-mini": "openai", "gpt-4-turbo": "openai", "gpt-3.5-turbo": "openai",
   "gemini-4-carbon": "google", "gemini-4-argon": "google", "gemini-3.8-flash": "google", "gemini-3.5-flash-lite-preview": "google",
+  "gemini-3-flash-preview": "google", "gemini-2.5-pro": "google", "gemini-2.5-flash": "google", "gemini-2.0-flash": "google",
   "claude-fable-5-2": "anthropic", "claude-opus-5-5": "anthropic", "claude-sonnet-5-5": "anthropic", "claude-haiku-5-5": "anthropic",
-  "mistral-large-4": "mistral", "mistral-small-2603": "mistral",
+  "claude-opus-4-6": "anthropic", "claude-sonnet-4-5": "anthropic", "claude-opus-4-1": "anthropic", "claude-3-7-sonnet-20250219": "anthropic", "claude-3-5-haiku-20241022": "anthropic", "claude-3-haiku-20240307": "anthropic",
+  "mistral-large-4": "mistral", "mistral-small-2603": "mistral", "mistral-large-2512": "mistral", "mistral-large-2411": "mistral", "mistral-medium-latest": "mistral", "open-mistral-nemo": "mistral",
   "deepseek-v4-pro": "deepseek", "deepseek-v4-flash": "deepseek", "deepseek-chat": "deepseek", "deepseek-reasoner": "deepseek",
+  "grok-4.7": "xai", "grok-4.6": "xai", "grok-4.5": "xai", "grok-4.3": "xai", "grok-4.20-0309-non-reasoning": "xai", "grok-4.20-0309-reasoning": "xai", "grok-3": "xai", "grok-3-mini": "xai",
 };
 const TRANSLATOR = "claude-haiku-5-5";
 const MAX_N = 5, MAX_TOKENS = 700;
 
 export default {
   async fetch(req, env) {
-    const cors = { "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,X-Workshop-Code" };
+    const origin = req.headers.get("Origin") || "";
+    const allow = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : (env.ALLOWED_ORIGIN || "*");
+    const cors = { "Access-Control-Allow-Origin": allow, "Vary": "Origin", "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,X-Workshop-Code" };
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
     const url = new URL(req.url), p = url.pathname.replace(/\/+$/, "");
     const authed = req.headers.get("X-Workshop-Code") === env.WORKSHOP_CODE;
     try {
       if (p === "/models" && req.method === "GET") return json({ models: Object.keys(MODELS) });
+      if (p === "/status" && req.method === "GET") {
+        const cached = await env.BENCH.get("status", "json");
+        if (cached && Date.now() - cached.t < 6 * 3600e3 && url.searchParams.get("fresh") !== "1") return json(cached);
+        const ids = Object.keys(MODELS), ok = {};
+        await Promise.all(ids.map(async m => { try { await callOnce(env, m, "Reply with the word OK.", 16); ok[m] = true; } catch (e) { ok[m] = (String(e.message).match(/^\d{3}/) || ["error"])[0]; } }));
+        const st = { t: Date.now(), models: ok };
+        await env.BENCH.put("status", JSON.stringify(st));
+        return json(st);
+      }
 
       if (p === "/benchmarks" && req.method === "GET") {
         const list = await env.BENCH.list({ prefix: "pub:" });
@@ -46,7 +63,7 @@ export default {
         if (!MODELS[model]) return json({ error: "Unknown model" }, 400);
         if (!prompt || prompt.length > 4000) return json({ error: "Missing or too long prompt" }, 400);
         const outputs = [];
-        for (let i = 0; i < n; i++) outputs.push(await callModel(env, model, prompt).catch(e => "[Error: " + e.message + "]"));
+        for (let i = 0; i < n; i++) outputs.push(await callModel(env, model, prompt).catch(e => "[Error " + ((String(e.message).match(/^\d{3}/) || ["?"])[0]) + ": this model did not answer]"));
         return json({ model, outputs });
       }
       if (p === "/translate" && req.method === "POST") {
@@ -91,28 +108,28 @@ async function callModel(env, model, prompt) {
   throw last;
 }
 
-async function callOnce(env, model, prompt) {
+async function callOnce(env, model, prompt, maxTokens = MAX_TOKENS) {
   const provider = MODELS[model];
   if (provider === "anthropic") {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
+      body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] }) });
     const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
     return d.content.map(c => c.text || "").join("");
   }
   if (provider === "google") {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GOOGLE_API_KEY}`, { method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: MAX_TOKENS } }) });
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 64) } }) });
     const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
     return (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
   }
   /* OpenAI, Mistral and DeepSeek use the same chat-completions format */
-  const base = { openai: "https://api.openai.com/v1", mistral: "https://api.mistral.ai/v1", deepseek: "https://api.deepseek.com" }[provider];
-  const key = { openai: env.OPENAI_API_KEY, mistral: env.MISTRAL_API_KEY, deepseek: env.DEEPSEEK_API_KEY }[provider];
+  const base = { openai: "https://api.openai.com/v1", mistral: "https://api.mistral.ai/v1", deepseek: "https://api.deepseek.com", xai: "https://api.x.ai/v1" }[provider];
+  const key = { openai: env.OPENAI_API_KEY, mistral: env.MISTRAL_API_KEY, deepseek: env.DEEPSEEK_API_KEY, xai: env.GROK_API_KEY || env.XAI_API_KEY }[provider];
   const r = await fetch(base + "/chat/completions", { method: "POST",
     headers: { authorization: "Bearer " + key, "content-type": "application/json" },
-    body: JSON.stringify({ model, [provider === "openai" ? "max_completion_tokens" : "max_tokens"]: MAX_TOKENS, messages: [{ role: "user", content: prompt }] }) });
+    body: JSON.stringify({ model, [provider === "openai" ? "max_completion_tokens" : "max_tokens"]: maxTokens, messages: [{ role: "user", content: prompt }] }) });
   const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
   return d.choices?.[0]?.message?.content || "";
 }

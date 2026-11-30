@@ -1,2 +1,1 @@
-/* Address of the benchmark server (see worker/README.md). Empty = practice mode with simulated answers. */
-const BENCH_API = "";
+const BENCH_API = "https://eanalytics-2026-bench.edekeulenaar.workers.dev";

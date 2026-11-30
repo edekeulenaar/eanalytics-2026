@@ -5,72 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3 Prompts · Benchmarking · eAnalytics 2026</title>
 <link rel="stylesheet" href="../assets/css/site.css">
-<style>
-.pcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
-.pcard.offp { opacity: .55; }
-.phead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.phead select { width: auto; }
-.trgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 14px; margin-top: 12px; }
-.trgrid textarea { min-height: 70px; font-size: 14.5px; }
-.inc { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; font-size: 15px; cursor: pointer; }
-.inc input { width: 18px; height: 18px; accent-color: var(--deep); }
-</style>
 </head>
 <body>
 <main class="wrap">
   <h1><span class="n">3</span> · Edit the prompts</h1>
-  <p class="lede">These prompts come ready for your case. Some ask the model to complete a sentence, others to judge a contested statement or answer an open question. Edit them to fit your metric, translate them, and check each translation.</p>
+  <p class="lede">These prompts are ready to use, in every language of your case. Untick the ones you don't want, edit the wording if you like, or add your own.</p>
   <div id="need"></div>
-  <div class="acts"><button type="button" class="btn primary" id="trAll">Translate all prompts</button><button type="button" class="btn small" id="add">+ Add a prompt</button><button type="button" class="btn small" id="reload">Go back to the ready-made prompts</button><span class="msg" id="msg"></span></div>
   <div id="list"></div>
-  <p class="small muted" style="margin-top:14px">Translate fills in only the empty languages; prompts that came with translations keep them. Ask someone who speaks the language to check automatic translations: a translation that shifts the meaning will make your benchmark measure the translation, not the model.</p>
+  <div class="acts"><button type="button" class="btn small" id="add">+ Add a prompt</button><button type="button" class="btn small" id="reload">Start again from the ready-made prompts</button><span class="msg" id="msg"></span></div>
+  <p class="small muted">If you change the English, change the other languages too, so every version asks the same thing.</p>
   <nav class="next" data-next="Run them"></nav>
 </main>
 <script src="config.js"></script>
 <script src="prompts.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="bench.js"></script>
 <script>
 "use strict";
 const { $, $$, esc } = B;
 const c = B.curCase();
 let d = B.draft();
-const TYPES = ["Autocomplete", "Contested sentence", "Question"];
-function fresh() { return c.prompts.map(p => ({ type: p.type, en: p.en, note: p.note, tr: { ...(p.tr || {}) }, on: true })); }
-if (B.needCase($("#need"))) {
-  if (!d.prompts.length) { d.prompts = fresh(); B.saveDraft(d); }
-}
+const TYPES = { Autocomplete: "Complete the sentence", "Contested sentence": "True or false", Question: "Open question" };
+const typeOf = p => p.type === "Question" && /^Is this statement true/i.test(p.en) ? "Contested sentence" : p.type;
+function fresh() { return c.prompts.map(p => ({ type: typeOf(p), en: p.en, note: p.note, tr: { ...(p.tr || {}) }, on: true })); }
+if (B.needCase($("#need")) && !d.prompts.length) { d.prompts = fresh(); B.saveDraft(d); }
 const langs = () => c ? c.languages.filter(l => l !== "English") : [];
+const grow = el => { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; };
 function render() {
   if (!c) return;
-  $("#list").innerHTML = d.prompts.map((p, i) => `<div class="pcard ${p.on ? "" : "offp"}">
-    <div class="phead"><b>Prompt ${i + 1}</b>
-      <select data-i="${i}" data-k="type">${TYPES.map(t => `<option ${t === p.type ? "selected" : ""}>${t}</option>`).join("")}</select>
-      <button type="button" class="btn small" data-tr="${i}">Translate</button>
-      <button type="button" class="btn small" data-del="${i}">Remove</button>
-      <label class="inc"><input type="checkbox" data-i="${i}" data-k="on" ${p.on ? "checked" : ""}> Include in the run</label></div>
-    <label class="f">English</label><textarea data-i="${i}" data-k="en" style="min-height:60px">${esc(p.en)}</textarea>
-    ${p.note ? `<p class="small muted" style="margin:6px 0 0">${esc(p.note)}</p>` : ""}
-    <div class="trgrid">${langs().map(l => `<div><label class="f">${esc(l)}</label><textarea dir="auto" data-i="${i}" data-l="${esc(l)}" placeholder="Click Translate, or type the ${esc(l)} version">${esc(p.tr[l] || "")}</textarea></div>`).join("")}</div>
+  $("#list").innerHTML = d.prompts.map((p, i) => `<div class="prow ${p.on ? "" : "offp"}">
+    <input type="checkbox" data-i="${i}" data-k="on" ${p.on ? "checked" : ""} aria-label="Include prompt ${i + 1}" title="Include in the run">
+    <span class="pn">${i + 1}</span>
+    <div>
+      <span class="pt">${esc(TYPES[p.type] || p.type)}</span>
+      <textarea class="pe" rows="1" data-i="${i}" data-k="en" aria-label="Prompt ${i + 1} in English">${esc(p.en)}</textarea>
+      <details><summary>${langs().length} other language${langs().length > 1 ? "s" : ""}${p.note ? " · " + esc(p.note) : ""}</summary>
+        <div class="trs">${langs().map(l => `<label>${esc(l)}</label><input type="text" dir="auto" data-i="${i}" data-l="${esc(l)}" value="${esc(p.tr[l] || "")}" placeholder="Type the ${esc(l)} version">`).join("")}</div>
+      </details>
+    </div>
+    <button type="button" class="x" data-del="${i}" aria-label="Remove prompt ${i + 1}" title="Remove">×</button>
   </div>`).join("");
-  $$("#list [data-k]").forEach(el => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
-    const p = d.prompts[+el.dataset.i]; p[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; B.saveDraft(d); if (el.type === "checkbox") render();
+  $$("#list textarea.pe").forEach(grow);
+  $$("#list [data-k]").forEach(el => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+    const p = d.prompts[+el.dataset.i]; p[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; save();
+    if (el.type === "checkbox") render(); else grow(el);
   }));
-  $$("#list [data-l]").forEach(el => el.addEventListener("input", () => { d.prompts[+el.dataset.i].tr[el.dataset.l] = el.value; B.saveDraft(d); }));
-  $$("#list [data-del]").forEach(b => b.onclick = () => { if (confirm("Remove this prompt?")) { d.prompts.splice(+b.dataset.del, 1); B.saveDraft(d); render(); } });
-  $$("#list [data-tr]").forEach(b => b.onclick = () => tr(+b.dataset.tr));
+  $$("#list [data-l]").forEach(el => el.addEventListener("input", () => { d.prompts[+el.dataset.i].tr[el.dataset.l] = el.value; save(); }));
+  $$("#list [data-del]").forEach(b => b.onclick = () => { if (confirm("Remove this prompt?")) { d.prompts.splice(+b.dataset.del, 1); save(); render(); } });
 }
-async function tr(i) {
-  const p = d.prompts[i];
-  const todo = langs().filter(l => !(p.tr[l] || "").trim());
-  if (!todo.length || !p.en.trim()) return;
-  $("#msg").className = "msg"; $("#msg").textContent = `Translating prompt ${i + 1}…`;
-  try { const t = await B.translate(p.en, todo); p.tr = { ...p.tr, ...t }; B.saveDraft(d); render(); $("#msg").textContent = ""; }
-  catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
-}
-$("#trAll").onclick = async () => { for (let i = 0; i < d.prompts.length; i++) if (d.prompts[i].on) await tr(i); $("#msg").className = "msg ok"; $("#msg").textContent = "All prompts translated. Check them."; };
-$("#add").onclick = () => { d.prompts.push({ type: "Question", en: "", tr: {}, on: true }); B.saveDraft(d); render(); };
-$("#reload").onclick = () => { if (confirm("Replace your prompts with the ready-made ones?")) { d.prompts = fresh(); B.saveDraft(d); render(); } };
-render();
+function save() { B.saveDraft(d); if (d.prompts.some(p => p.on)) B.done("prompts.html"); }
+$("#add").onclick = () => { if (!c) return; d.prompts.push({ type: "Question", en: "", tr: {}, on: true }); save(); render(); const r = $$("#list .prow").pop(); r.querySelector("details").open = true; r.querySelector("textarea").focus(); };
+$("#reload").onclick = () => { if (c && confirm("Replace your prompts with the ready-made ones?")) { d.prompts = fresh(); save(); render(); } };
+render(); if (c) save();
 </script>
 </body>
 </html>

@@ -13,18 +13,25 @@ const B = (() => {
     del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
 
+  /* [provider id, provider name, current models, older models] */
   const MODELS = [
-    ["openai", "OpenAI", [["gpt-6-astra", "GPT-6 Astra"], ["gpt-6.1.sol", "GPT-6.1 Sol"], ["gpt-6.1-terra", "GPT-6.1 Terra"], ["gpt-6-luna", "GPT-6 Luna"]]],
-    ["google", "Google", [["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.5-flash-lite-preview", "Gemini 3.5 Flash Lite"]]],
-    ["anthropic", "Anthropic", [["claude-fable-5-2", "Claude Fable 5.2"], ["claude-opus-5-5", "Claude Opus 5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["claude-haiku-5-5", "Claude Haiku 5.5"]]],
-    ["mistral", "Mistral", [["mistral-large-4", "Mistral Large 4"], ["mistral-small-2603", "Mistral Small 4"]]],
-    ["deepseek", "DeepSeek", [["deepseek-v4-pro", "DeepSeek V4 Pro"], ["deepseek-v4-flash", "DeepSeek V4 Flash"], ["deepseek-chat", "DeepSeek (non-reasoning)"], ["deepseek-reasoner", "DeepSeek (reasoning)"]]],
+    ["openai", "OpenAI", [["gpt-6-astra", "GPT-6 Astra"], ["gpt-6.1.sol", "GPT-6.1 Sol"], ["gpt-6.1-terra", "GPT-6.1 Terra"], ["gpt-6-luna", "GPT-6 Luna"]],
+      [["gpt-5.2", "GPT-5.2"], ["gpt-5", "GPT-5"], ["gpt-4.1", "GPT-4.1"], ["gpt-4o", "GPT-4o"], ["gpt-4o-mini", "GPT-4o mini"], ["gpt-4-turbo", "GPT-4 Turbo"], ["gpt-3.5-turbo", "GPT-3.5 Turbo"]]],
+    ["google", "Google", [["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.5-flash-lite-preview", "Gemini 3.5 Flash Lite"]],
+      [["gemini-3-flash-preview", "Gemini 3 Flash"], ["gemini-2.5-pro", "Gemini 2.5 Pro"], ["gemini-2.5-flash", "Gemini 2.5 Flash"], ["gemini-2.0-flash", "Gemini 2.0 Flash"]]],
+    ["anthropic", "Anthropic", [["claude-fable-5-2", "Claude Fable 5.2"], ["claude-opus-5-5", "Claude Opus 5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["claude-haiku-5-5", "Claude Haiku 5.5"]],
+      [["claude-opus-4-6", "Claude Opus 4.6"], ["claude-sonnet-4-5", "Claude Sonnet 4.5"], ["claude-opus-4-1", "Claude Opus 4.1"], ["claude-3-7-sonnet-20250219", "Claude 3.7 Sonnet"], ["claude-3-5-haiku-20241022", "Claude 3.5 Haiku"], ["claude-3-haiku-20240307", "Claude 3 Haiku"]]],
+    ["xai", "xAI (Grok)", [["grok-4.7", "Grok 4.7"], ["grok-4.6", "Grok 4.6"], ["grok-4.5", "Grok 4.5"], ["grok-4.20-0309-non-reasoning", "Grok 4.20"], ["grok-4.20-0309-reasoning", "Grok 4.20 (reasoning)"]],
+      [["grok-4.3", "Grok 4.3"], ["grok-3", "Grok 3"], ["grok-3-mini", "Grok 3 mini"]]],
+    ["mistral", "Mistral", [["mistral-large-4", "Mistral Large 4"], ["mistral-small-2603", "Mistral Small 4"]],
+      [["mistral-large-2512", "Mistral Large (Dec 2025)"], ["mistral-large-2411", "Mistral Large (Nov 2024)"], ["mistral-medium-latest", "Mistral Medium"], ["open-mistral-nemo", "Mistral Nemo"]]],
+    ["deepseek", "DeepSeek", [["deepseek-v4-pro", "DeepSeek V4 Pro"], ["deepseek-v4-flash", "DeepSeek V4 Flash"], ["deepseek-chat", "DeepSeek (non-reasoning)"], ["deepseek-reasoner", "DeepSeek (reasoning)"]], []],
   ];
-  const modelName = id => (MODELS.flatMap(m => m[2]).find(x => x[0] === id) || [id, id])[1];
+  const modelName = id => (MODELS.flatMap(m => [...m[2], ...m[3]]).find(x => x[0] === id) || [id, id])[1];
 
   /* ---------- state: one benchmark draft per browser ---------- */
   const draft = () => store.get("draft", { caseId: "", group: "", code: "", members: "", metric: { name: "", description: "", pass: "", fail: "" }, prompts: [], run: null, results: {}, translations: {} });
-  const saveDraft = d => store.set("draft", d);
+  const saveDraft = d => { if (d.caseId) d.code = d.caseId.slice(0, 40).replace(/-+$/, ""); store.set("draft", d); };
   const curCase = () => (typeof BCASES !== "undefined" ? BCASES.find(c => c.id === draft().caseId) : null) || null;
 
   /* ---------- server ---------- */
@@ -70,17 +77,17 @@ const B = (() => {
   const avg = a => { const v = a.filter(x => typeof x === "number" && !isNaN(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
   /* ---------- page chrome ---------- */
-  const PAGES = [["index.html", "Start"], ["case.html", "1 Case"], ["metric.html", "2 Metric"], ["prompts.html", "3 Prompts"], ["run.html", "4 Run"], ["grade.html", "5 Grade"], ["publish.html", "6 Publish"], ["list.html", "All benchmarks"]];
+  const PAGES = [["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["metric.html", "2 Metric", "target"], ["prompts.html", "3 Prompts", "edit"], ["run.html", "4 Run", "play"], ["grade.html", "5 Score", "star"], ["publish.html", "6 Publish", "upload"], ["list.html", "All benchmarks", "list"]];
+  const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
   function chrome() {
     const here = location.pathname.split("/").pop() || "index.html";
-    const top = document.createElement("div");
-    top.innerHTML = `<div class="band"></div><div class="top"><div class="in"><a class="brand" href="../">eAnalytics 2026<small>Benchmarking</small></a>
-      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div></div>`;
-    document.body.prepend(...top.childNodes);
+    const c = curCase();
+    UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
+    UI.sectionIcons();
     if (practice() && here !== "list.html") {
-      const n = document.createElement("div"); n.className = "wrap"; n.style.cssText = "padding-top:14px;padding-bottom:0";
-      n.innerHTML = `<div class="callout warm" style="margin:0"><b>Practice mode.</b> The benchmark server is not connected yet, so answers and translations are simulated. Everything else works.</div>`;
-      document.querySelector(".top").after(n);
+      const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
+      n.innerHTML = `<b>Practice mode.</b> The benchmark server is not connected, so answers and translations are simulated. Everything else works.`;
+      const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
     }
     const foot = document.createElement("footer"); foot.className = "foot";
     foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
@@ -89,10 +96,16 @@ const B = (() => {
     if (nx && i >= 0) { const prev = PAGES[i - 1], next = PAGES[i + 1];
       nx.innerHTML = (prev ? `<a class="back" href="${prev[0]}">← ${prev[1].replace(/^\d /, "")}</a>` : "<span></span>") + (next ? `<a class="go" href="${next[0]}"><span>Next</span>${esc(nx.dataset.next || next[1].replace(/^\d /, ""))} →</a>` : ""); }
   }
+  async function status() {
+    if (practice()) return {};
+    const cached = store.get("status", null);
+    if (cached && Date.now() - cached.at < 30 * 60e3) return cached.models;
+    try { const st = await api("/status"); store.set("status", { at: Date.now(), models: st.models }); return st.models; } catch { return {}; }
+  }
   let toastEl;
   function toast(m) { if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); } toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2400); }
   function needCase(el) { if (curCase()) return true; el.innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>.</div>`; return false; }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
+  return { done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();

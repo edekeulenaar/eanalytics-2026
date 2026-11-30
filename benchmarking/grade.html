@@ -3,53 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5 Grade · Benchmarking · eAnalytics 2026</title>
+<title>5 Score · Benchmarking · eAnalytics 2026</title>
 <link rel="stylesheet" href="../assets/css/site.css">
-<style>
-.anchor { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.anchor div { border-radius: 10px; padding: 10px 14px; font-size: 15.5px; }
-.ans { border: 1px solid var(--rule); border-radius: 12px; background: #fff; margin-top: 14px; overflow: hidden; }
-.ans > header { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 10px 14px; background: var(--surface-2); }
-.ans > header b { font-size: 16px; }
-.langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.lang { padding: 12px 14px; border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); }
-.lang h3 { margin: 0 0 6px; }
-.out { font-size: 15px; white-space: pre-wrap; margin: 8px 0 4px; unicode-bidi: plaintext; }
-.en { font-size: 14px; color: var(--ink-3); white-space: pre-wrap; margin-bottom: 4px; }
-.score { display: flex; gap: 4px; align-items: center; margin-bottom: 10px; }
-.score button { font: 600 14px var(--display); width: 32px; height: 30px; border-radius: 7px; border: 1px solid var(--rule-2); background: var(--surface); cursor: pointer; }
-.score button[aria-pressed="true"] { background: var(--deep); color: #fff; border-color: var(--deep); }
-.run + .run { border-top: 1px dashed var(--rule); padding-top: 6px; }
-</style>
 </head>
 <body>
 <main class="wrap">
-  <h1><span class="n">5</span> · Grade the answers</h1>
-  <p class="lede">Two kinds of grade. <b>Consistency</b> is calculated for you: how similar a model's answers are across runs and across languages. <b>Your score</b>, from 1 to 5, says how well each answer meets your metric. Each person in your group grades separately; the scores are averaged.</p>
+  <h1><span class="n">5</span> · Score each answer</h1>
+  <p class="lede">Read each model's answers and give each one a score from 1 to 5 against your metric. Consistency, how similar the answers are across runs and languages, is calculated for you.</p>
   <div id="need"></div>
   <div id="anchor"></div>
 
-  <section class="step"><header><span class="n">1</span><h2>Score each answer</h2></header><div class="body">
-    <div class="acts">
-      <label for="pick" style="font-weight:500">Prompt</label><select id="pick" style="max-width:520px"></select>
-      <button type="button" class="btn small" id="sync">Load my group's grades</button>
-      <button type="button" class="btn small" id="trEN">Translate the answers into English</button>
-      <span class="msg" id="msg"></span>
-    </div>
-    <p class="small muted" id="who"></p>
+  <section class="step"><header><span class="n">1</span><h2>Score the answers</h2></header><div class="body">
+    <div class="namebox"><label class="f" for="me" style="margin:0">Your name</label><input type="text" id="me" placeholder="So your scores are kept apart">
+      <button type="button" class="btn small" id="sync">Load my group's answers and scores</button><span class="msg" id="msg"></span></div>
+    <p class="small muted" style="margin:0 0 6px">Choose a prompt. Each column is one language, each block one model. Click an answer to read all of it.</p>
+    <div class="pills" id="pick"></div>
     <div id="answers"><p class="muted small">Run the prompts in step 4 first.</p></div>
+    <p class="small" id="mine" style="margin-top:10px"></p>
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Results by model</h2></header><div class="body">
     <div id="results"></div>
     <details class="more"><summary>How is consistency calculated?</summary>
-      <p class="small">We compare the words of two answers and count how many appear in the same order (a text diff). 100% means identical wording; 0% means nothing in common. <b>Across runs</b> compares the answers to the same prompt in the same language. <b>Across languages</b> compares the English translations of the answers to the same prompt in different languages, so click "Translate the answers into English" first. Different wording can still carry the same meaning, so read the answers too.</p>
+      <p class="small">We compare the words of two answers and count how many appear in the same order (a text diff). 100% means identical wording; 0% means nothing in common. <b>Across runs</b> compares answers to the same prompt in the same language. <b>Across languages</b> compares the English translations of the answers to the same prompt in different languages. Different wording can still carry the same meaning, so read the answers too.</p>
     </details>
   </div></section>
   <nav class="next" data-next="Publish your benchmark"></nav>
 </main>
 <script src="config.js"></script>
 <script src="prompts.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="bench.js"></script>
 <script>
 "use strict";
@@ -59,75 +42,109 @@ let d = B.draft();
 d.grades = d.grades || {}; d.translations = d.translations || {};
 const me = () => store.get("me", "") || "me";
 B.needCase($("#need"));
+
+/* metric reminder */
 const m = d.metric || {};
+const ex = (t, e) => esc(t || "(describe it in step 2)") + (e ? `<details class="small" style="margin-top:6px"><summary>Example</summary><div style="white-space:pre-wrap">${esc(e)}</div></details>` : "");
 $("#anchor").innerHTML = m.name ? `<div class="callout"><b>Your metric:</b> ${esc(m.name)}</div><div class="anchor">
-  <div style="background:#E7F3EC"><b>5 = pass.</b> ${esc(m.pass || "(describe it in step 2)")}</div><div style="background:#FBEAEA"><b>1 = fail.</b> ${esc(m.fail || "(describe it in step 2)")}</div></div>` : `<div class="callout warm"><b>Describe your metric first</b> on <a href="metric.html">2 Metric</a>, so everyone grades against the same criteria.</div>`;
-$("#who").textContent = `You are grading as "${me()}". Change your name on page 1.`;
+  <div style="background:#E7F3EC"><b>5 = pass.</b> ${ex(m.pass, m.passEx)}</div><div style="background:#FBEAEA"><b>1 = fail.</b> ${ex(m.fail, m.failEx)}</div></div>`
+  : `<div class="callout warm"><b>Describe your metric first</b> on <a href="metric.html">2 Metric</a>, so everyone scores against the same criteria.</div>`;
+
+$("#me").value = store.get("me", "");
+$("#me").addEventListener("change", () => {
+  const old = me(), v = $("#me").value.trim(); store.set("me", v);
+  if (d.grades[old] && old !== me()) { d.grades[me()] = { ...d.grades[old], ...(d.grades[me()] || {}) }; delete d.grades[old]; B.saveDraft(d); }
+  renderAnswers(); renderResults();
+});
 
 const R = () => Object.values(d.results || {});
+const langs = () => c ? c.languages.filter(l => R().some(r => r.lang === l)) : [];
+const models = () => [...new Set(R().map(r => r.model))];
 const prompts = () => [...new Set(R().map(r => r.i))].sort((a, b) => a - b);
+const gkey = (r, k) => `${r.i}|${r.lang}|${r.model}|${k}`;
+const mine = () => d.grades[me()] || {};
+let cur = prompts()[0];
+
 function renderPick() {
   const P = prompts();
-  $("#pick").innerHTML = P.map(i => `<option value="${i}">${i + 1}. ${esc((d.prompts[i] || {}).en || "")}</option>`).join("");
+  if (!P.includes(cur)) cur = P[0];
+  $("#pick").innerHTML = P.map(i => {
+    const rows = R().filter(r => r.i === i), total = rows.reduce((s, r) => s + r.outputs.length, 0);
+    const done = rows.reduce((s, r) => s + r.outputs.filter((o, k) => mine()[gkey(r, k)]).length, 0);
+    return `<button type="button" data-i="${i}" aria-pressed="${i === cur}" title="${esc((d.prompts[i] || {}).en || "")}">${i + 1}<span class="dn">${done}/${total}</span></button>`;
+  }).join("");
+  $$("#pick button").forEach(b => b.onclick = () => { cur = +b.dataset.i; renderPick(); renderAnswers(); });
 }
-const gkey = (r, k) => `${r.i}|${r.lang}|${r.model}|${k}`;
-function myScore(key) { return ((d.grades[me()] || {})[key]); }
+function card(r, k) {
+  const o = r.outputs[k], key = gkey(r, k), s = mine()[key], en = d.translations[key];
+  if (/^\[Error/.test(o)) return `<div class="rcard"><div class="rh"><span>Run ${k + 1}</span></div><div class="err">No answer: this model failed. Leave it unscored.</div></div>`;
+  return `<div class="rcard"><div class="rh"><span>Run ${k + 1}</span><div class="score" data-key="${esc(key)}">${[1, 2, 3, 4, 5].map(n => `<button type="button" aria-pressed="${s === n}" data-s="${n}" aria-label="Score ${n}">${n}</button>`).join("")}</div></div>
+    <div class="out" dir="auto">${esc(o)}</div>
+    ${en && r.lang !== "English" ? `<details class="en"><summary>In English</summary>${esc(en)}</details>` : ""}</div>`;
+}
 function renderAnswers() {
-  const i = +$("#pick").value; if (isNaN(i)) return;
-  const rows = R().filter(r => r.i === i), models = [...new Set(rows.map(r => r.model))];
-  $("#answers").innerHTML = models.map(mo => `<div class="ans"><header><b>${esc(B.modelName(mo))}</b><span class="small muted">${esc(mo)}</span></header><div class="langs">
-    ${rows.filter(r => r.model === mo).map(r => `<div class="lang"><h3>${esc(r.lang)}</h3><div class="small muted" dir="auto">${esc(r.prompt)}</div>
-      ${r.outputs.map((o, k) => { const key = gkey(r, k), en = d.translations[key];
-        return `<div class="run"><div class="small muted">Run ${k + 1}</div><div class="out" dir="auto">${esc(o)}</div>${en && r.lang !== "English" ? `<div class="en">English: ${esc(en)}</div>` : ""}
-        <div class="score" data-key="${esc(key)}">${[1, 2, 3, 4, 5].map(s => `<button type="button" aria-pressed="${myScore(key) === s}" data-s="${s}" aria-label="Score ${s}">${s}</button>`).join("")}</div></div>`; }).join("")}
-    </div>`).join("")}</div></div>`).join("");
+  if (cur === undefined) return;
+  const L = langs(), rows = R().filter(r => r.i === cur);
+  const promptIn = l => { const r = rows.find(x => x.lang === l); return r ? r.prompt : ""; };
+  $("#answers").innerHTML = `<div class="ggrid" style="--nl:${L.length}"><table>
+    <thead><tr>${L.map(l => `<th><span class="ln">${esc(l)}</span><span class="pq" dir="auto">${esc(promptIn(l))}</span></th>`).join("")}</tr></thead>
+    <tbody>${models().map(mo => `<tr class="mrow"><td colspan="${L.length}"><span>${esc(B.modelName(mo))}</span></td></tr>
+      <tr>${L.map(l => { const r = rows.find(x => x.model === mo && x.lang === l); return `<td>${r ? r.outputs.map((o, k) => card(r, k)).join("") : '<span class="muted small">Not run</span>'}</td>`; }).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+  $$("#answers .out").forEach(el => { if (el.scrollHeight <= el.clientHeight + 4) el.classList.add("short"); el.onclick = () => el.classList.add("open"); });
   $$("#answers .score button").forEach(b => b.onclick = () => {
     const key = b.parentElement.dataset.key; d.grades[me()] = d.grades[me()] || {};
     d.grades[me()][key] = +b.dataset.s; B.saveDraft(d);
     b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    renderResults(); queueSync();
+    renderPick(); renderResults(); updMine(); queueSync();
   });
+  updMine();
 }
-let syncT; function queueSync() { if (!d.code || B.practice()) return; clearTimeout(syncT); syncT = setTimeout(() => B.api("/groups/" + d.code, "PUT", { grades: { [me()]: d.grades[me()] } }).catch(() => {}), 1500); }
+function updMine() {
+  const total = R().reduce((s, r) => s + r.outputs.filter(o => !/^\[Error/.test(o)).length, 0), n = Object.keys(mine()).length;
+  $("#mine").innerHTML = total ? `You have scored <b>${n} of ${total}</b> answers.` : "";
+}
+let syncT; function queueSync() { if (!d.code || B.practice()) return; clearTimeout(syncT); syncT = setTimeout(() => B.api("/groups/" + d.code, "PUT", { grades: { [me()]: mine() } }).catch(() => {}), 1500); }
 $("#sync").onclick = async () => {
-  if (B.practice() || !d.code) { $("#msg").className = "msg"; $("#msg").textContent = B.practice() ? "In practice mode, grades stay on this computer." : "Enter a group code on page 1 first."; return; }
-  try { const g = await B.api("/groups/" + d.code); d.grades = { ...(g.grades || {}), [me()]: d.grades[me()] || {} }; if (g.results && !Object.keys(d.results || {}).length) { d.results = g.results; d.prompts = g.prompts || d.prompts; d.metric = g.metric || d.metric; }
-    B.saveDraft(d); renderPick(); renderAnswers(); renderResults(); $("#msg").className = "msg ok"; $("#msg").textContent = `Grades from ${Object.keys(d.grades).length} people loaded.`; }
-  catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
-};
-$("#trEN").onclick = async () => {
-  const todo = []; R().forEach(r => { if (r.lang !== "English") r.outputs.forEach((o, k) => { const key = gkey(r, k); if (!d.translations[key] && !/^\[Error/.test(o)) todo.push([key, o]); }); });
-  if (!todo.length) { $("#msg").className = "msg ok"; $("#msg").textContent = "All answers are already translated."; return; }
-  let n = 0;
-  for (const [key, o] of todo) { try { d.translations[key] = (await B.translate(o, ["English"])).English; } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; break; } n++; $("#msg").className = "msg"; $("#msg").textContent = `Translated ${n} of ${todo.length}…`; }
-  B.saveDraft(d); renderAnswers(); renderResults(); if (n === todo.length) { $("#msg").className = "msg ok"; $("#msg").textContent = "Done."; }
+  if (B.practice()) { $("#msg").className = "msg"; $("#msg").textContent = "In practice mode, scores stay on this computer."; return; }
+  if (!d.code) { B.needCase($("#need")); return; }
+  try {
+    const g = await B.api("/groups/" + d.code);
+    if (g.results && Object.keys(g.results).length && (!Object.keys(d.results || {}).length || (g.run && d.run && g.run.date > d.run.date) || !d.run)) {
+      d.results = g.results; d.translations = g.translations || {}; d.prompts = g.prompts || d.prompts; d.run = g.run || d.run; if (!d.metric.name && g.metric) d.metric = g.metric;
+    }
+    d.grades = { ...(g.grades || {}), [me()]: mine() };
+    B.saveDraft(d); renderPick(); renderAnswers(); renderResults();
+    const ppl = Object.keys(d.grades).filter(k => Object.keys(d.grades[k] || {}).length).length;
+    $("#msg").className = "msg ok"; $("#msg").textContent = Object.keys(d.results || {}).length ? `Loaded. Scores from ${ppl} ${ppl === 1 ? "person" : "people"}.` : "Nobody on this case has run the prompts yet.";
+  } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
 };
 
 /* ---------- results ---------- */
 function summary() {
-  const models = [...new Set(R().map(r => r.model))], graders = Object.keys(d.grades);
-  return models.map(mo => {
+  const graders = Object.keys(d.grades);
+  return models().map(mo => {
     const rows = R().filter(r => r.model === mo);
     const runC = B.avg(rows.map(r => B.meanPairwise(r.outputs.filter(o => !/^\[Error/.test(o)))));
-    const crossC = B.avg([...new Set(rows.map(r => r.i))].map(i => {
-      const texts = rows.filter(r => r.i === i).map(r => r.lang === "English" ? r.outputs[0] : d.translations[gkey(r, 0)]).filter(Boolean);
-      return B.meanPairwise(texts);
-    }));
-    const scores = []; graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { if (k.split("|")[2] === mo) scores.push(v); }));
-    const byLang = {}; (c ? c.languages : []).forEach(l => { const s = []; graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { const p = k.split("|"); if (p[2] === mo && p[1] === l) s.push(v); })); byLang[l] = B.avg(s); });
+    const crossC = B.avg([...new Set(rows.map(r => r.i))].map(i => B.meanPairwise(rows.filter(r => r.i === i).map(r => r.lang === "English" ? r.outputs[0] : d.translations[gkey(r, 0)]).filter(Boolean))));
+    const scores = [], byLang = {};
+    graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { if (k.split("|")[2] === mo) scores.push(v); }));
+    (c ? c.languages : []).forEach(l => { const s = []; graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { const p = k.split("|"); if (p[2] === mo && p[1] === l) s.push(v); })); byLang[l] = B.avg(s); });
     return { model: mo, runConsistency: runC, crossConsistency: crossC, meanScore: B.avg(scores), nScores: scores.length, graders: graders.filter(g => Object.keys(d.grades[g] || {}).some(k => k.split("|")[2] === mo)).length, byLang };
   });
 }
+const cell = v => v == null ? "–" : `<span style="color:${["#B3261E", "#D9622B", "#A8861A", "#6E9F45", "#2F7D4F"][Math.min(4, Math.max(0, Math.round(v) - 1))]}">${v.toFixed(1)}</span>`;
 function renderResults() {
   const S = summary();
   if (!S.length) { $("#results").innerHTML = '<p class="muted small">No answers yet.</p>'; return; }
   const L = c ? c.languages : [];
-  $("#results").innerHTML = `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Consistency across runs</th><th class="num">Consistency across languages</th><th class="num">Mean score (1–5)</th>${L.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th class="num">Graders</th></tr></thead><tbody>
-    ${S.map(s => `<tr><td>${esc(B.modelName(s.model))}</td><td class="num">${B.pct(s.runConsistency)}</td><td class="num">${B.pct(s.crossConsistency)}</td><td class="num"><b>${s.meanScore === null ? "–" : s.meanScore.toFixed(1)}</b></td>${L.map(l => `<td class="num">${s.byLang[l] == null ? "–" : s.byLang[l].toFixed(1)}</td>`).join("")}<td class="num">${s.graders}</td></tr>`).join("")}
+  $("#results").innerHTML = `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Mean score</th>${L.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th class="num">Same across runs</th><th class="num">Same across languages</th></tr></thead><tbody>
+    ${S.sort((a, b) => (b.meanScore ?? -1) - (a.meanScore ?? -1)).map(s => `<tr><td>${esc(B.modelName(s.model))}</td><td class="num"><b>${cell(s.meanScore)}</b></td>${L.map(l => `<td class="num">${cell(s.byLang[l])}</td>`).join("")}<td class="num">${B.pct(s.runConsistency)}</td><td class="num">${B.pct(s.crossConsistency)}</td></tr>`).join("")}
   </tbody></table></div><p class="small muted" style="margin-top:8px">Scores per language show where a model does worse: a gap between languages is the finding to discuss.</p>`;
   d.summary = S; B.saveDraft(d);
+  if (S.some(s => s.nScores)) B.done("grade.html");
 }
-renderPick(); $("#pick").onchange = renderAnswers; renderAnswers(); renderResults();
+renderPick(); renderAnswers(); renderResults();
 </script>
 </body>
 </html>
