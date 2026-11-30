@@ -365,12 +365,13 @@ const CASE_UPDATES = {
   },
   venezuela: {
     rq: "How do Venezuelan citizens and US-based diasporas evaluate the US-led democratic transition process?",
-    /* Emillie's query (30 Nov). No location filter by default: place_country only keeps geotagged posts.
-       Locals and diaspora are told apart when coding (Sample & classify). */
-    master: `((transición Venezuela) OR "gobierno interino" OR "transición democrática" OR "transición política" OR "gobierno de transición" OR "conversaciones de reconciliación" OR "adaptación autoritaria" OR "autoritarismo reconfigurado" OR "transición sinuosa") lang:es since:2026-01-03`,
+    /* Emillie's tested query (30 Nov), verbatim. */
+    master: `(Venezuela OR Caracas) (transición OR "gobierno interino" OR "gobierno de transición" OR elecciones OR amnistía OR "presos políticos" OR "reconciliación nacional" OR Delcy OR Machado OR Maduro) (place_country:US OR place_country:VE) since:2026-01-03`,
     colorGroups: [
-      { label: "The topic: the democratic transition", terms: ["transición", "Venezuela", "gobierno interino", "transición democrática", "transición política", "gobierno de transición", "conversaciones de reconciliación", "adaptación autoritaria", "autoritarismo reconfigurado", "transición sinuosa"] },
-      { label: "Optional: only posts tagged in Venezuela or the US (few posts carry a location tag)", terms: ["place_country:VE", "place_country:US"], optional: true }
+      { label: "Place: Venezuela (always keep it)", terms: ["Venezuela", "Caracas"], anchor: true },
+      { label: "The topic: the transition", terms: ["transición", "gobierno interino", "gobierno de transición", "elecciones", "amnistía", "presos políticos", "reconciliación nacional", "Delcy", "Machado", "Maduro"] },
+      { label: "Location: Venezuela (Venezuelan users)", terms: ["place_country:VE"], home: "Location: the United States (the diaspora)" },
+      { label: "Location: the United States (the diaspora)", terms: ["place_country:US"], home: "Location: Venezuela (Venezuelan users)" }
     ],
     timeTip: "Posts since 3 January 2026, the day Maduro was captured. Change it if you need another period.",
     actorHint: "Venezuelan diaspora; Venezuelan local.",

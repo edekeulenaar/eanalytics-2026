@@ -180,7 +180,7 @@ function colorize(q, chk) {
   }).join(" ");
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const KEY = "master7:" + (c ? c.id : "none");
+const KEY = "master8:" + (c ? c.id : "none");
 const ta = $("#qtext");
 function present(gi, q) { const have = new Set(tokens(q).filter(t => !t.startsWith("-")).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
 function refresh() {
