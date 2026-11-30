@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 # Created with: npx wrangler kv namespace create BENCH  (then paste the id below)
 [[kv_namespaces]]
 binding = "BENCH"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "a0d3e8f14cfc4a24883761aafb14c438"
 
 [vars]
 ALLOWED_ORIGIN = "https://edekeulenaar.github.io"
