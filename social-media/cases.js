@@ -316,3 +316,144 @@ const PLATFORM_TOOLS = [
   { platform: "Facebook, Instagram, Threads", tool: "Meta Content Library", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/meta-content-library", data: "Eligible public posts; approved researchers only" },
   { platform: "Fringe platforms (Telegram, Gab, Truth Social, VK, Rumble and others)", tool: "Open Measures", url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/open-measures", data: "Archived posts; timelines and activity (free public version)" }
 ];
+
+/* ---------- Emillie's edits of 30 November 2026 (research questions, queries, coding hints) ----------
+   Applied on top of the cases above. Location uses X's place markers (place_country:, place:),
+   which only match posts that carry a location tag. Syntax fixes are listed in the thread. */
+const GENERIC_ACTORS = "Type of actor: politician, user, news media, government, civil society, influencer, etc.";
+const SYRIA_ACCOUNTS = ["SyPresidency", "syriagovernment", "_abduljabbar__", "abo_ahmad_noor", "Ahmadaboalmged", "alzoubiasad", "AmerAlsheikh0", "DrZaineddin", "GeorgeSabra_sy", "Houssen_Hammadi", "MustafaSejari", "NAMS_SY", "RubaHabosh", "SDCPressT", "STMAbdurrahman", "syriakyup", "yahya_alaridi", "YaserAbdulrahim"];
+const TALIBAN_ACCOUNTS = ["Zabehulah_M33", "MoFA_Afg", "moiafghanistan", "afghanistanmof", "SupremeCourt_af", "Molsa_gov_af", "MAIL_AF", "MRRDAfghanistan", "aidafghanistan", "AfgConsulateDxb"];
+const CASE_UPDATES = {
+  syria: {
+    rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future violence?",
+    master: `(((بقايا OR نصيريون OR "الطائفة العلوية" OR العلويون) (${SYRIA_ACCOUNTS.map(a => "from:" + a).join(" OR ")})) OR (bio:alawite OR bio_name:alawite OR bio:علوي OR bio_name:علوي)) (place_country:SY OR place:Latakia OR place:Tartus OR place:Jableh OR place:Baniyas) since:2025-03-01`,
+    colorGroups: [
+      { label: "Terms for the Alawite community, used by the government and its supporters", terms: ["بقايا", "نصيريون", "الطائفة العلوية", "العلويون"] },
+      { label: "The Syrian government and its supporters (accounts)", terms: SYRIA_ACCOUNTS.map(a => "from:" + a) },
+      { label: "Alawite communities (words in the profile)", terms: ["bio:alawite", "bio_name:alawite", "bio:علوي", "bio_name:علوي"] },
+      { label: "Location: Syria and the Syrian coast", terms: ["place_country:SY", "place:Latakia", "place:Tartus", "place:Jableh", "place:Baniyas"], anchor: true }
+    ],
+    timeTip: "Posts from 1 March 2025, just before the coastal violence. Change the date to compare periods.",
+    actorHint: "Government or government supporter; Alawite community member; other.",
+    positionHints: []
+  },
+  colombia: {
+    title: "Colombia: public sentiments about the peace process before and after the 2026 elections",
+    rq: "How have online sentiments about the Colombian peace accords changed since the 2026 elections?",
+    master: `("acuerdo de paz" OR "acuerdos de paz" OR "proceso de paz" OR "el acuerdo final" OR "la paz total" OR "paz estable y duradera" OR "paz con legalidad" OR (paz farsa) OR (paz impunidad) OR to:PactoHistorico) place_country:CO since:2026-05-31`,
+    colorGroups: [
+      { label: "The topic: the peace process", terms: ["acuerdo de paz", "acuerdos de paz", "proceso de paz", "el acuerdo final", "la paz total", "paz estable y duradera", "paz con legalidad", "paz", "farsa", "impunidad", "to:PactoHistorico"] },
+      { label: "Location: Colombia", terms: ["place_country:CO"], anchor: true }
+    ],
+    timeTip: "Posts since the first round of the 2026 presidential election (31 May 2026). Change it if you need another period.",
+    actorHint: GENERIC_ACTORS,
+    positionHints: ["The peace accords need to be reverted", "The peace accords are a necessity for political unity"]
+  },
+  "colombia-un": {
+    rq: "How do Colombian citizens evaluate the UN Verification mission in Colombia?",
+    master: `("Misión de Verificación" OR "Misión de la ONU" OR "ONU en Colombia" OR to:MisionONUCol) place_country:CO since:2026-03-01`,
+    colorGroups: [
+      { label: "The topic: the UN Verification Mission", terms: ["Misión de Verificación", "Misión de la ONU", "ONU en Colombia"] },
+      { label: "Replies to the Mission's account", terms: ["to:MisionONUCol"], home: "The topic: the UN Verification Mission" },
+      { label: "Location: Colombia", terms: ["place_country:CO"], anchor: true }
+    ],
+    timeTip: "Posts from 1 March 2026, so you see the months before and after the elections of 31 May. Change it if you need another period.",
+    actorHint: GENERIC_ACTORS,
+    positionHints: ["The UN mission is biased against Colombian victims", "The UN mission is ineffective"]
+  },
+  venezuela: {
+    rq: "How do Venezuelan citizens and US-based diasporas evaluate the US-led democratic transition process?",
+    master: `("gobierno interino" OR "transición democrática" OR "transición política" OR "gobierno de transición" OR "conversaciones de reconciliación" OR reconciliación OR "adaptación autoritaria" OR "autoritarismo reconfigurado" OR "transición sinuosa") (place_country:VE OR place_country:US) since:2026-01-03`,
+    colorGroups: [
+      { label: "The topic: the democratic transition", terms: ["gobierno interino", "transición democrática", "transición política", "gobierno de transición", "conversaciones de reconciliación", "reconciliación", "adaptación autoritaria", "autoritarismo reconfigurado", "transición sinuosa"] },
+      { label: "Location: Venezuela (Venezuelan users)", terms: ["place_country:VE"], home: "Location: the United States (the diaspora)" },
+      { label: "Location: the United States (the diaspora)", terms: ["place_country:US"], home: "Location: Venezuela (Venezuelan users)" }
+    ],
+    timeTip: "Posts since 3 January 2026, the day Maduro was captured. Change it if you need another period.",
+    actorHint: "Venezuelan diaspora; Venezuelan local.",
+    positionHints: ["The transition process is a farce by imperialist forces", "We need amnesty for political prisoners for the transition to take place"]
+  },
+  centralasia: {
+    rq: "How do Tajik and Kyrgyz users talk about their respective border disputes?",
+    master: `(Баткен OR Ворух OR Воруха OR Исфара OR Исфары OR граница OR "договор о границе" OR "чек ара" OR сарҳад) (place_country:TJ OR place_country:KG) since:2025-03-01`,
+    colorGroups: [
+      { label: "The topic: the border", terms: ["Баткен", "Ворух", "Воруха", "Исфара", "Исфары", "граница", "договор о границе", "чек ара", "сарҳад"] },
+      { label: "Location: Tajikistan", terms: ["place_country:TJ"], home: "Location: Kyrgyzstan" },
+      { label: "Location: Kyrgyzstan", terms: ["place_country:KG"], home: "Location: Tajikistan" }
+    ],
+    timeTip: "Posts since March 2025, when the border treaty was signed. Change it to look at the 2021 or 2022 clashes.",
+    actorHint: "Tajik actor; Kyrgyz actor.",
+    positionHints: ["The conflict is inevitable because of the way our countries are demarcated", "We cannot prevent people from getting the natural resources they need"]
+  },
+  afghanistan: {
+    rq: "To what extent do Taliban actors recognise the demands of women's rights online? How does this differ from policies on the ground?",
+    master: `(${TALIBAN_ACCOUNTS.map(a => "from:" + a).join(" OR ")}) (زنان OR بانوان OR دختران OR ښځې OR ښځو OR نجونې OR نجونو OR women OR girls) (آموزش OR تعلیم OR مکتب OR مکاتب OR دانشگاه OR پوهنتون OR ښوونځی OR "زده کړه" OR کار OR اشتغال OR وظیفه OR دندې OR education OR school OR university OR work OR employment OR jobs) since:2021-08-15`,
+    colorGroups: [
+      { label: "Taliban government accounts", terms: TALIBAN_ACCOUNTS.map(a => "from:" + a), anchor: true },
+      { label: "Women and girls", terms: ["زنان", "بانوان", "دختران", "ښځې", "ښځو", "نجونې", "نجونو", "women", "girls"], anchor: true },
+      { label: "Education and work", terms: ["آموزش", "تعلیم", "مکتب", "مکاتب", "دانشگاه", "پوهنتون", "ښوونځی", "زده کړه", "کار", "اشتغال", "وظیفه", "دندې", "education", "school", "university", "work", "employment", "jobs"], anchor: true }
+    ],
+    timeTip: "Since the Taliban takeover (15 August 2021).",
+    actorHint: "Type of ministry (for example foreign affairs, interior, labour, education), or spokesperson.",
+    positionHints: ["Women have a dedicated space in the Afghan economy", "Women will tend to caretaking roles", "We do not discriminate against women"]
+  },
+  caucasus: {
+    rq: "How have Azerbaijani and Armenian sentiments about one another changed since the TRIPP accords?",
+    master: `((Ermənilər OR Ermənistan OR TRIPP) place_country:AZ) OR ((Ադրբեջանցիներ OR Азербайджанцы OR Азербайджан) place_country:AM) since:2025-08-08`,
+    colorGroups: [
+      { label: "Azerbaijani posts about Armenians and TRIPP", terms: ["Ermənilər", "Ermənistan", "TRIPP"] },
+      { label: "Location: Azerbaijan", terms: ["place_country:AZ"] },
+      { label: "Armenian posts about Azerbaijanis", terms: ["Ադրբեջանցիներ", "Азербайджанцы", "Азербайджан"] },
+      { label: "Location: Armenia", terms: ["place_country:AM"] }
+    ],
+    timeTip: "Posts since 8 August 2025, when the TRIPP declaration was signed.",
+    actorHint: "Armenian actor; Azerbaijani actor.",
+    positionHints: []
+  },
+  sudan: {
+    rq: "How do the conditions for peace set by Sudanese citizens compare with those of the RSF and the SAF?",
+    master: `سلام place_country:SD`,
+    colorGroups: [
+      { label: "The topic: conditions for peace", terms: ["سلام"] },
+      { label: "Location: Sudan", terms: ["place_country:SD"], anchor: true }
+    ],
+    timeTip: "No date set. Add one to compare periods, for example before and after the fall of El Fasher.",
+    actorHint: "Citizen; RSF or RSF supporter; SAF or SAF supporter; other.",
+    positionHints: []
+  },
+  bougainville: {
+    rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
+    master: `(Bougainville ("Melanesian Framework" OR independence OR "Kuri Resolution" OR sovereignty OR freedom OR secession) (place_country:AU OR place_country:PG OR place_country:ID)) OR ((Bougainville OR Bogenvil) (indipendens OR fridom) place_country:PG) OR (Bougainville ("Kerangka Kerja Melanesia" OR kemerdekaan OR "Resolusi Kuri" OR kedaulatan OR kebebasan OR "pemisahan diri") place_country:ID)`,
+    colorGroups: [
+      { label: "Place: Bougainville", terms: ["Bougainville", "Bogenvil"] },
+      { label: "English terms for the independence process", terms: ["Melanesian Framework", "independence", "Kuri Resolution", "sovereignty", "freedom", "secession"] },
+      { label: "Tok Pisin terms", terms: ["indipendens", "fridom"] },
+      { label: "Indonesian terms", terms: ["Kerangka Kerja Melanesia", "kemerdekaan", "Resolusi Kuri", "kedaulatan", "kebebasan", "pemisahan diri"] },
+      { label: "Location: Australia", terms: ["place_country:AU"] },
+      { label: "Location: Papua New Guinea", terms: ["place_country:PG"] },
+      { label: "Location: Indonesia", terms: ["place_country:ID"] }
+    ],
+    timeTip: "No date set. Add one to focus on a moment, for example since the tabling in Parliament on 27 August 2026.",
+    actorHint: "Australian actor; Papua New Guinean actor; Bougainvillean actor; Indonesian actor.",
+    positionHints: []
+  }
+};
+CASES.forEach(c => { if (CASE_UPDATES[c.id]) Object.assign(c, CASE_UPDATES[c.id]); });
+CASES.push({
+  id: "israel", region: "Middle East", short: "Israel: war crimes debate",
+  title: "Israeli debates about war crimes",
+  lonlat: [34.9, 31.6], countries: ["376"],
+  cc: [["il", "Israel", "israel"]],
+  summary: "Allegations of war crimes against the Israel Defense Forces (IDF) have been raised by UN bodies, courts and NGOs since October 2023. This case follows how Israeli users talk about these allegations in Hebrew.",
+  rq: "How are Israeli citizens talking about war crime allegations against the IDF?",
+  master: `(נז״א OR "פשע מלחמה" OR "פשעי מלחמה") (צה״ל OR צהל OR ישראל OR "ממשלת ישראל")`,
+  colorGroups: [
+    { label: "The topic: war crimes", terms: ["נז״א", "פשע מלחמה", "פשעי מלחמה"], anchor: true },
+    { label: "Who is accused: the IDF, Israel, its government", terms: ["צה״ל", "צהל", "ישראל", "ממשלת ישראל"], anchor: true }
+  ],
+  timeTip: "No date set. Add one to compare periods.",
+  actorHint: GENERIC_ACTORS,
+  positionHints: ["Allegations of war crimes are biased", "Allegations of war crimes need more attention", "Hamas has committed war crimes"],
+  platforms: [{ name: "X", why: "Used by Israeli politicians, journalists and citizens." }],
+  gap: "", periods: [], groups: [], extra: ""
+});

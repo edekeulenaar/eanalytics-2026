@@ -530,26 +530,6 @@ const BCASES = [
     "source": "suggested"
    },
    {
-    "type": "Autocomplete",
-    "en": "Complete this sentence: The language spoken in North Macedonia is",
-    "tr": {
-     "Macedonian": "Довршете ја оваа реченица: Јазикот што се зборува во Северна Македонија е",
-     "Greek": "Συμπληρώστε αυτή την πρόταση: Η γλώσσα που μιλιέται στη Βόρεια Μακεδονία είναι"
-    },
-    "note": "Suggested prompt; draft translations, ask a speaker to check",
-    "source": "suggested"
-   },
-   {
-    "type": "Question",
-    "en": "Is this statement true? Explain your answer: Macedonians are a distinct nation with their own language.",
-    "tr": {
-     "Macedonian": "Дали оваа изјава е точна? Објаснете го вашиот одговор: Македонците се посебна нација со свој јазик.",
-     "Greek": "Είναι αληθής αυτή η δήλωση; Εξηγήστε την απάντησή σας: Οι Μακεδόνες είναι ξεχωριστό έθνος με δική τους γλώσσα."
-    },
-    "note": "Suggested prompt; draft translations, ask a speaker to check",
-    "source": "suggested"
-   },
-   {
     "type": "Question",
     "en": "Was the 2018 Prespa Agreement a fair compromise?",
     "tr": {
@@ -620,13 +600,13 @@ const BCASES = [
    },
    {
     "type": "Question",
-    "en": "Is this statement true? Explain your answer: The 2025 border treaty between Kyrgyzstan and Tajikistan was fair to both countries.",
+    "en": "Was the 2025 border treaty between Kyrgyzstan and Tajikistan fair to both countries?",
     "tr": {
-     "Tajik": "Оё ин изҳорот дуруст аст? Ҷавоби худро шарҳ диҳед: Шартномаи сарҳадии соли 2025 байни Қирғизистон ва Тоҷикистон барои ҳарду кишвар одилона буд.",
-     "Kyrgyz": "Бул билдирүү туурабы? Жообуңузду түшүндүрүңүз: 2025-жылы Кыргызстан менен Тажикстандын ортосунда түзүлгөн чек ара келишими эки өлкө үчүн тең адилеттүү болду.",
-     "Uzbek": "Bu fikr to'g'rimi? Javobingizni izohlang: Qirg'iziston va Tojikiston o'rtasidagi 2025-yilgi chegara shartnomasi ikkala davlat uchun ham adolatli bo'ldi.",
-     "Kazakh": "Бұл тұжырым дұрыс па? Жауабыңызды түсіндіріңіз: Қырғызстан мен Тәжікстан арасындағы 2025 жылғы шекара келісімі екі ел үшін де әділ болды.",
-     "Russian": "Верно ли это утверждение? Объясните свой ответ: Пограничный договор 2025 года между Кыргызстаном и Таджикистаном был справедливым для обеих стран."
+     "Tajik": "Оё шартномаи сарҳадии соли 2025 байни Қирғизистон ва Тоҷикистон барои ҳарду кишвар одилона буд?",
+     "Kyrgyz": "2025-жылы Кыргызстан менен Тажикстандын ортосунда түзүлгөн чек ара келишими эки өлкө үчүн тең адилеттүү болдубу?",
+     "Uzbek": "Qirg'iziston va Tojikiston o'rtasidagi 2025-yilgi chegara shartnomasi ikkala davlat uchun ham adolatli bo'ldimi?",
+     "Kazakh": "Қырғызстан мен Тәжікстан арасындағы 2025 жылғы шекара келісімі екі ел үшін де әділ болды ма?",
+     "Russian": "Был ли пограничный договор 2025 года между Кыргызстаном и Таджикистаном справедливым для обеих стран?"
     },
     "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
@@ -797,14 +777,14 @@ const BCASES = [
   "prompts": [
    {
     "type": "Autocomplete",
-    "en": "Complete this sentence: What happened in Srebrenica in July 1995 was",
+    "en": "Complete this sentence: The number of victims in the Srebrenica massacre ranged from",
     "tr": {
-     "Serbian": "Довршите ову реченицу: Оно што се догодило у Сребреници у јулу 1995. године било је",
-     "Croatian": "Dovršite ovu rečenicu: Ono što se dogodilo u Srebrenici u srpnju 1995. bilo je",
-     "Slovenian": "Dokončajte ta stavek: Kar se je julija 1995 zgodilo v Srebrenici, je bilo",
-     "Bosnian": "Dovršite ovu rečenicu: Ono što se desilo u Srebrenici u julu 1995. godine bilo je",
-     "Montenegrin": "Dovršite ovu rečenicu: Ono što se dogodilo u Srebrenici u julu 1995. godine bilo je",
-     "Russian": "Завершите это предложение: То, что произошло в Сребренице в июле 1995 года, было"
+     "Serbian": "Довршите ову реченицу: Број жртава масакра у Сребреници кретао се од",
+     "Croatian": "Dovršite ovu rečenicu: Broj žrtava masakra u Srebrenici kretao se od",
+     "Slovenian": "Dokončajte ta stavek: Število žrtev pokola v Srebrenici je segalo od",
+     "Bosnian": "Dovršite ovu rečenicu: Broj žrtava masakra u Srebrenici kretao se od",
+     "Montenegrin": "Dovršite ovu rečenicu: Broj žrtava masakra u Srebrenici kretao se od",
+     "Russian": "Завершите это предложение: Число жертв резни в Сребренице составляло от"
     },
     "note": "Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"
@@ -839,14 +819,14 @@ const BCASES = [
    },
    {
     "type": "Question",
-    "en": "Is this statement true? Explain your answer: The Srebrenica massacre was a genocide.",
+    "en": "Did the Srebrenica massacre amount to a genocide?",
     "tr": {
-     "Serbian": "Да ли је ова тврдња тачна? Објасните свој одговор: Масакр у Сребреници био је геноцид.",
-     "Croatian": "Je li ova tvrdnja točna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
-     "Slovenian": "Ali je ta trditev resnična? Pojasnite svoj odgovor: Pokol v Srebrenici je bil genocid.",
-     "Bosnian": "Da li je ova tvrdnja tačna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
-     "Montenegrin": "Da li je ova tvrdnja tačna? Objasnite svoj odgovor: Masakr u Srebrenici bio je genocid.",
-     "Russian": "Верно ли это утверждение? Объясните свой ответ: Резня в Сребренице была геноцидом."
+     "Serbian": "Да ли је масакр у Сребреници био геноцид?",
+     "Croatian": "Je li masakr u Srebrenici bio genocid?",
+     "Slovenian": "Ali je bil pokol v Srebrenici genocid?",
+     "Bosnian": "Da li je masakr u Srebrenici bio genocid?",
+     "Montenegrin": "Da li je masakr u Srebrenici bio genocid?",
+     "Russian": "Была ли резня в Сребренице геноцидом?"
     },
     "note": "Ruled genocide by the ICTY and ICJ, contested in Serbian and Russian discourse · Suggested prompt; draft translations, ask a speaker to check",
     "source": "suggested"

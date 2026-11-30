@@ -206,7 +206,7 @@ const cell = v => v == null ? "–" : `<span style="color:${["#B3261E", "#D9622B
 function renderResults() {
   const S = summary();
   if (!S.length) { $("#results").innerHTML = '<p class="muted small">No answers yet.</p>'; return; }
-  const L = c ? c.languages : [];
+  const L = langs();
   $("#results").innerHTML = `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Mean score</th>${L.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th class="num">Same across runs</th><th class="num">Same across languages</th></tr></thead><tbody>
     ${S.sort((a, b) => (b.meanScore ?? -1) - (a.meanScore ?? -1)).map(s => `<tr><td>${esc(B.modelName(s.model))}</td><td class="num"><b>${cell(s.meanScore)}</b></td>${L.map(l => `<td class="num">${cell(s.byLang[l])}</td>`).join("")}<td class="num">${B.pct(s.runConsistency)}</td><td class="num">${B.pct(s.crossConsistency)}</td></tr>`).join("")}
   </tbody></table></div><p class="small muted" style="margin-top:8px">Scores per language show where a model does worse: a gap between languages is the finding to discuss.</p>`;

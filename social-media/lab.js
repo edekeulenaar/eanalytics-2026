@@ -76,7 +76,14 @@ const LAB = (() => {
   const toCSV = (rows, cols) => "﻿" + [cols.map(cell).join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
 
   /* ---------- case ---------- */
-  const curCase = () => (typeof CASES !== "undefined" ? CASES.find(c => c.id === store.get("case")) : null) || null;
+  /* a participant's own case study, saved in this browser */
+  const customCase = () => {
+    const u = store.get("customCase", null); if (!u || !u.name) return null;
+    return { id: "custom", custom: true, region: "Your own case", short: u.name, title: u.name, summary: u.description || "", rq: u.rq || "", master: u.query || "",
+      colorGroups: [], timeTip: "", countries: [], cc: [], platforms: [], periods: [], groups: [], gap: "", extra: "",
+      actorHint: "Type of actor: politician, user, news media, government, civil society, influencer, etc.", positionHints: [] };
+  };
+  const curCase = () => store.get("case") === "custom" ? customCase() : ((typeof CASES !== "undefined" ? CASES.find(c => c.id === store.get("case")) : null) || null);
   const fileName = kind => {
     const c = curCase(); const nm = c ? c.short.replace(/:/g, " -").replace(/·/g, "-").replace(/[\/\\?%*|"<>]/g, "").replace(/\s+/g, " ").trim() : "my case";
     return `eAnalytics - ${nm} - X - ${kind}.csv`;
@@ -113,7 +120,7 @@ const LAB = (() => {
       return { id: String(id || ""), author, author_name: first(u, ["core.name", "legacy.name"]) || "", followers: num(get(u, "legacy.followers_count")),
         text: first(t, ["note_tweet.note_tweet_results.result.text"]) || L.full_text || "", date: iso(L.created_at), language: L.lang || "",
         likes: num(L.favorite_count), reposts: num(L.retweet_count), replies: num(L.reply_count), quotes: num(L.quote_count), views: num(get(t, "views.count")),
-        url: author && id ? `https://x.com/${author}/status/${id}` : "", _raw: {} };
+        reply_to: L.in_reply_to_screen_name || "", url: author && id ? `https://x.com/${author}/status/${id}` : "", _raw: {} };
     }
     if (/tiktok/.test(plat) || (d.stats && d.desc !== undefined)) {
       const author = get(d, "author.uniqueId") || "";
@@ -134,7 +141,7 @@ const LAB = (() => {
     text: ["body", "text", "full_text", "content", "tweet", "caption", "desc", "message"], date: ["timestamp", "created_at", "date", "time"],
     likes: ["like_count", "likes", "favorite_count", "reactions"], reposts: ["retweet_count", "retweets", "reposts", "shares", "share_count"],
     replies: ["reply_count", "replies", "comments", "comment_count"], quotes: ["quote_count", "quotes"], views: ["impression_count", "views", "view_count", "play_count"],
-    url: ["post link", "link", "url", "permalink"], language: ["language_guess", "language", "lang"],
+    url: ["post link", "link", "url", "permalink"], language: ["language_guess", "language", "lang"], reply_to: ["reply to", "in_reply_to_screen_name", "in_reply_to_user", "reply_to"],
   };
   const DERIVED = ["author link", "engagement", "unix_timestamp", "collected_from_url", "Actor", "Position", "sampled", "relevant"];
   function guess(cols, cands) {
@@ -152,7 +159,7 @@ const LAB = (() => {
       return { id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), author_name: m.author_name ? r[m.author_name] : "", followers: num(r[m.followers]),
         text: String(r[m.text] || ""), date: iso(m.date ? r[m.date] : ""), language: m.language ? r[m.language] : "",
         likes: num(r[m.likes]), reposts: num(r[m.reposts]), replies: num(r[m.replies]), quotes: num(r[m.quotes]), views: num(r[m.views]),
-        url: m.url ? String(r[m.url] || "") : "", _raw: extra, _codes: { Actor: r.Actor || "", Position: r.Position || "", irrelevant: String(r.relevant || "").toLowerCase() === "no" }, _sampled: String(r.sampled || "").toLowerCase() === "yes" };
+        reply_to: m.reply_to ? String(r[m.reply_to] || "").replace(/^@/, "") : "", url: m.url ? String(r[m.url] || "") : "", _raw: extra, _codes: { Actor: r.Actor || "", Position: r.Position || "", irrelevant: String(r.relevant || "").toLowerCase() === "no" }, _sampled: String(r.sampled || "").toLowerCase() === "yes" };
     });
   }
   async function readFiles(files) {
@@ -179,10 +186,10 @@ const LAB = (() => {
   }
 
   /* ---------- the dataset ---------- */
-  const BASE_COLS = ["author", "author link", "post link", "author name", "followers", "date", "body", "likes", "reposts", "replies", "quotes", "views", "engagement", "language", "id"];
+  const BASE_COLS = ["author", "author link", "post link", "author name", "followers", "date", "body", "reply to", "likes", "reposts", "replies", "quotes", "views", "engagement", "language", "id"];
   function toRow(p) {
     return { "author": p.author, "author link": p.authorUrl || authorLink(p.url, p.author), "post link": p.url, "author name": p.author_name || "", "followers": p.followers || "",
-      "date": (p.date || "").slice(0, 10), "body": p.text, "likes": p.likes, "reposts": p.reposts, "replies": p.replies, "quotes": p.quotes, "views": p.views,
+      "date": (p.date || "").slice(0, 10), "body": p.text, "reply to": p.reply_to || "", "likes": p.likes, "reposts": p.reposts, "replies": p.replies, "quotes": p.quotes, "views": p.views,
       "engagement": p.eng, "language": p.language || "", "id": p.id, ...(p._raw || {}) };
   }
   /* Save a newly read file: full rows to IndexedDB, light posts to localStorage. */
@@ -222,5 +229,5 @@ const LAB = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  return { customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

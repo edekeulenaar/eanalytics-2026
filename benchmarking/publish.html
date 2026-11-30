@@ -39,6 +39,7 @@ if (B.needCase($("#need"))) {
 }
 $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], { type: "application/json" })); a.download = "benchmark.json"; a.click(); };
 $("#pub").onclick = async () => {
+  if (d.demo) { $("#msg").className = "msg err"; $("#msg").textContent = "This is the demo benchmark, so it cannot be published."; return; }
   if (B.practice()) { $("#msg").className = "msg err"; $("#msg").textContent = "Publishing needs the benchmark server, which is not connected yet. You can download the file instead."; return; }
   if (!d.summary || !d.summary.length) { $("#msg").className = "msg err"; $("#msg").textContent = "Run and score your benchmark first."; return; }
   try { const r = await B.api("/benchmarks", "POST", payload()); B.done("publish.html"); $("#msg").className = "msg ok"; $("#msg").innerHTML = `Published. <a href="list.html#${esc(r.id)}">See it in the list</a>.`; }

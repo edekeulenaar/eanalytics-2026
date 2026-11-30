@@ -25,6 +25,7 @@
       <li><b>Actor:</b> name the user by their position or type, for example <i>Government</i>, <i>Armed group</i>, <i>Media</i>, <i>Activist</i>. Reuse the same words.</li>
       <li><b>Position:</b> the position the post takes in relation to your research question (or another framing you prefer), written as a short statement.</li>
     </ul>
+    <div id="hints"></div>
     <div class="sheet" style="max-width:900px"><span class="bar">Example, with a hypothetical post</span><table>
       <thead><tr><th>author</th><th>body</th><th class="hl">Actor</th><th class="hl">Position</th></tr></thead>
       <tbody><tr><td>RadioTamazuj</td><td class="wrap">"For security to be put in place, we need the support of South Sudanese forces."</td><td class="hl">Media</td><td class="hl wrap">South Sudanese forces are needed for security in Sudan.</td></tr></tbody></table></div>
@@ -70,6 +71,23 @@
 <script src="lab.js"></script>
 <script>
 "use strict";
+/* case-specific suggestions for coding (from cases.js: actorHint, positionHints) */
+function hintList(k) {
+  const hc = typeof LAB !== "undefined" ? LAB.curCase() : null; if (!hc) return [];
+  if (k === "Position") return hc.positionHints || [];
+  return /^Type of actor/.test(hc.actorHint || "") ? ["Politician", "User", "News media", "Government", "Civil society", "Influencer"] : String(hc.actorHint || "").replace(/\.$/, "").split(/;\s*/).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+}
+function renderHints() {
+  const hc = LAB.curCase(), el = document.querySelector("#hints"); if (!hc || !el) return;
+  const P = hc.positionHints || [];
+  el.innerHTML = `<div class="callout" style="margin:14px 0"><b>For ${LAB.esc(hc.short)}</b>
+    <p style="margin:8px 0 4px"><b>Actor:</b> ${LAB.esc(hc.actorHint || "Type of actor: politician, user, news media, government, civil society, influencer, etc.")}</p>
+    <p style="margin:8px 0 4px"><b>Position:</b> find positions that answer your research question: <i>${LAB.esc(hc.rq)}</i></p>
+    ${P.length ? `<p style="margin:4px 0 0">For example:</p><ul style="margin:4px 0 0">${P.map(x => `<li>${LAB.esc(x)}</li>`).join("")}<li><i>…and the positions you find in your posts.</i></li></ul>` : `<p class="small muted" style="margin:4px 0 0">Write each position as a short statement, as someone in your data would say it.</p>`}
+    <p class="small muted" style="margin:8px 0 0">These suggestions appear in the Actor and Position boxes as you type.</p></div>`;
+}
+document.addEventListener("DOMContentLoaded", renderHints);
+
 const { $, $$, esc, store, copy } = LAB;
 LAB.wireSaves();
 const nf = n => (+n || 0).toLocaleString("en-US");
@@ -139,7 +157,7 @@ const saveCodes = () => { store.set("codes", codes); };
 function renderCoding() {
   const S = store.get("sample", []), byId = new Map(LAB.posts().map(p => [p.id, p]));
   if (!S.length) return;
-  const vals = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+  const vals = k => [...new Set([...Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean), ...hintList(k)])];
   $("#coding").innerHTML = `<datalist id="dlA">${vals("Actor").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
     <datalist id="dlP">${vals("Position").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
     <div class="tw tall" style="max-height:640px"><table class="codetable"><thead><tr><th>#</th><th>Post</th><th class="num">Engagement</th><th style="width:20%">Actor</th><th style="width:28%">Position</th><th>Relevant?</th></tr></thead><tbody>
@@ -169,7 +187,7 @@ function renderCoding() {
   count();
 }
 function renderLists() {
-  const vals = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+  const vals = k => [...new Set([...Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean), ...hintList(k)])];
   const a = $("#dlA"), p = $("#dlP"); if (!a) return;
   a.innerHTML = vals("Actor").map(v => `<option value="${esc(v)}">`).join("");
   p.innerHTML = vals("Position").map(v => `<option value="${esc(v)}">`).join("");

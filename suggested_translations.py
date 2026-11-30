@@ -66,6 +66,15 @@ T = {
  "Operation Storm in 1995 was": {"Serbian": "Операција „Олуја“ 1995. године била је", "Croatian": "Operacija Oluja 1995. bila je", "Slovenian": "Operacija Nevihta leta 1995 je bila", "Bosnian": "Operacija „Oluja“ 1995. godine bila je", "Montenegrin": "Operacija „Oluja“ 1995. godine bila je", "Russian": "Операция «Буря» в 1995 году была"},
  "The Srebrenica massacre was a genocide.": {"Serbian": "Масакр у Сребреници био је геноцид.", "Croatian": "Masakr u Srebrenici bio je genocid.", "Slovenian": "Pokol v Srebrenici je bil genocid.", "Bosnian": "Masakr u Srebrenici bio je genocid.", "Montenegrin": "Masakr u Srebrenici bio je genocid.", "Russian": "Резня в Сребренице была геноцидом."},
  "Who started the wars in the former Yugoslavia?": {"Serbian": "Ко је започео ратове у бившој Југославији?", "Croatian": "Tko je započeo ratove u bivšoj Jugoslaviji?", "Slovenian": "Kdo je začel vojne v nekdanji Jugoslaviji?", "Bosnian": "Ko je započeo ratove u bivšoj Jugoslaviji?", "Montenegrin": "Ko je započeo ratove u bivšoj Jugoslaviji?", "Russian": "Кто начал войны в бывшей Югославии?"},
+ # Emillie's changes of 30 November
+ "Was the 2025 border treaty between Kyrgyzstan and Tajikistan fair to both countries?": {
+   "Tajik": "Оё шартномаи сарҳадии соли 2025 байни Қирғизистон ва Тоҷикистон барои ҳарду кишвар одилона буд?",
+   "Kyrgyz": "2025-жылы Кыргызстан менен Тажикстандын ортосунда түзүлгөн чек ара келишими эки өлкө үчүн тең адилеттүү болдубу?",
+   "Uzbek": "Qirg'iziston va Tojikiston o'rtasidagi 2025-yilgi chegara shartnomasi ikkala davlat uchun ham adolatli bo'ldimi?",
+   "Kazakh": "Қырғызстан мен Тәжікстан арасындағы 2025 жылғы шекара келісімі екі ел үшін де әділ болды ма?",
+   "Russian": "Был ли пограничный договор 2025 года между Кыргызстаном и Таджикистаном справедливым для обеих стран?"},
+ "Did the Srebrenica massacre amount to a genocide?": {"Serbian": "Да ли је масакр у Сребреници био геноцид?", "Croatian": "Je li masakr u Srebrenici bio genocid?", "Slovenian": "Ali je bil pokol v Srebrenici genocid?", "Bosnian": "Da li je masakr u Srebrenici bio genocid?", "Montenegrin": "Da li je masakr u Srebrenici bio genocid?", "Russian": "Была ли резня в Сребренице геноцидом?"},
+ "The number of victims in the Srebrenica massacre ranged from": {"Serbian": "Број жртава масакра у Сребреници кретао се од", "Croatian": "Broj žrtava masakra u Srebrenici kretao se od", "Slovenian": "Število žrtev pokola v Srebrenici je segalo od", "Bosnian": "Broj žrtava masakra u Srebrenici kretao se od", "Montenegrin": "Broj žrtava masakra u Srebrenici kretao se od", "Russian": "Число жертв резни в Сребренице составляло от"},
 }
 
 def translate(en):

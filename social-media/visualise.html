@@ -18,7 +18,7 @@
 <body>
 <main class="wrap">
   <h1><span class="n">7</span> · Visualise</h1>
-  <p class="lede">Re-upload your classified CSV to see your results in three charts: the relations between actor types and positions, engagement per actor type or position, and positions over time.</p>
+  <p class="lede">Re-upload your classified CSV to see your results in four charts: the relations between actor types and positions, engagement per actor type or position, positions over time, and who talks to whom.</p>
 
   <section class="step"><header><span class="n">1</span><h2>Upload your classified CSV</h2></header><div class="body">
     <div class="drop" id="drop">
@@ -60,7 +60,20 @@
     <p class="srcs" id="tSrc"></p>
   </div></section>
 
-  <section class="step"><header><span class="n">5</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
+  <section class="step"><header><span class="n">5</span><h2>Network: who talks to whom</h2></header><div class="body">
+    <p>Each circle is an account. A line joins two accounts when one replies to or mentions the other. Which groups talk to each other, and which stay apart? Who sits in the middle?</p>
+    <div class="ctrl">
+      <span><span class="lab">Circle size</span><span class="seg" data-opt="nwSize"><button type="button" data-v="engagement" aria-pressed="true">Engagement</button><button type="button" data-v="followers" aria-pressed="false">Followers</button></span></span>
+      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span>
+      <span><span class="lab">Labels</span><span class="seg" data-opt="nwLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span>
+    </div>
+    <div class="chartrow"><div class="chartbox" id="network"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-network"></div></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="network">Download this chart</button><button type="button" class="btn small" data-rep="network">Add it to my report</button></div>
+    <p class="small muted" id="nwNote"></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">6</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
     <p>Attach your classified CSV to a chat, then paste one of these requests. You can edit it first.</p>
     <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Positions by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
     <textarea class="promptedit" id="vp" style="min-height:180px;margin-top:12px"></textarea>
@@ -85,7 +98,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -97,7 +110,7 @@ function normalise(rows) {
   const cols = Object.keys(rows[0] || {});
   const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor", "actor_type", "actor type"]),
     pos: pick(cols, ["position", "narrative", "stance"]), date: pick(cols, ["date", "timestamp", "created_at"]),
-    eng: pick(cols, ["engagement"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]), v: pick(cols, ["views", "impression_count"]) };
+    eng: pick(cols, ["engagement"]), body: pick(cols, ["body", "text", "full_text"]), fol: pick(cols, ["followers", "author_followers", "followers_count"]), rto: pick(cols, ["reply to", "in_reply_to_screen_name", "reply_to"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]), v: pick(cols, ["views", "impression_count"]) };
   const missing = [["Position", m.pos], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
   if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot filled in the Actor and Position columns.`);
   return rows.map(r => {
@@ -105,6 +118,7 @@ function normalise(rows) {
     return { author: String(r[m.author] || "unknown").replace(/^@/, ""), actor_type: String((m.at && r[m.at]) || "Not coded").trim() || "Not coded",
       position: String(r[m.pos] || "Not coded").trim() || "Not coded",
       day: d ? `${d[1]}-${d[2]}-${d[3]}` : "", month: d ? `${d[1]}-${d[2]}-01` : "", year: d ? `${d[1]}-01-01` : "",
+      body: m.body ? String(r[m.body] || "") : "", followers: m.fol ? num(r[m.fol]) : 0, reply_to: m.rto ? String(r[m.rto] || "").replace(/^@/, "") : "",
       engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]) + num(r[m.v]), posts: 1 };
   });
 }
@@ -231,7 +245,45 @@ function drawBump() {
   key("bump", cmap);
   if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
 }
-function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); }
+/* ---------- network: accounts linked by replies and mentions ---------- */
+function drawNetwork() {
+  const box = $("#network"), mode = (a, k) => { const c = new Map(); a.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((x, y) => y[1] - x[1])[0][0]; };
+  const by = new Map(); ROWS.forEach(r => { const k = r.author.toLowerCase(); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const E = new Map(), deg = new Map(), add = (a, b) => { if (!a || !b || a === b) return; const k = a < b ? a + "|" + b : b + "|" + a; E.set(k, (E.get(k) || 0) + 1); deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1); };
+  ROWS.forEach(r => { const a = r.author.toLowerCase(), t = new Set((r.body.match(/@(\w{1,15})/g) || []).map(x => x.slice(1).toLowerCase())); if (r.reply_to) t.add(r.reply_to.toLowerCase()); t.forEach(b => add(a, b)); });
+  if (!E.size) { box.innerHTML = '<p class="msg err">No replies or mentions between accounts were found in your file, so there is no network to draw.</p>'; $("#key-network").innerHTML = ""; $("#nwNote").textContent = ""; return; }
+  const keep = new Set([...deg.entries()].sort((x, y) => y[1] - x[1]).slice(0, 120).map(x => x[0]));
+  const N = [...keep].map(id => { const rs = by.get(id) || []; return { id, name: rs.length ? rs[0].author : id, cat: rs.length ? mode(rs, opt.nwColor) : "Not in your data", size: rs.length ? (opt.nwSize === "followers" ? Math.max(...rs.map(r => r.followers || 0)) : rs.reduce((s, r) => s + r.engagement, 0)) : 0 }; });
+  const idx = new Map(N.map((n, i) => [n.id, i]));
+  const L = [...E.entries()].map(([k, w]) => { const [a, b] = k.split("|"); return { s: idx.get(a), t: idx.get(b), w }; }).filter(l => l.s !== undefined && l.t !== undefined);
+  /* simple force layout: repel all nodes, pull linked nodes together, keep everything near the centre */
+  const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.round(W * 0.68), cx = W / 2, cy = H / 2;
+  const maxS = Math.max(1, ...N.map(n => n.size)), rad = n => 3 + 17 * Math.sqrt(n.size / maxS);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  N.forEach(n => { n.x = cx + (rnd() - .5) * W * .6; n.y = cy + (rnd() - .5) * H * .6; n.r = rad(n); });
+  for (let it = 0; it < 320; it++) {
+    const a = 1 - it / 320;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const p = N[i], q = N[j]; let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy + .01, d = Math.sqrt(d2);
+      const f = (900 / d2 + (d < p.r + q.r + 4 ? (p.r + q.r + 4 - d) * .5 : 0)) * a; dx /= d; dy /= d;
+      p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
+    }
+    L.forEach(l => { const p = N[l.s], q = N[l.t], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - 60) * .02 * a; p.x += dx / d * f; p.y += dy / d * f; q.x -= dx / d * f; q.y -= dy / d * f; });
+    N.forEach(n => { n.x += (cx - n.x) * .012 * a; n.y += (cy - n.y) * .012 * a; });
+  }
+  const xs = N.map(n => n.x), ys = N.map(n => n.y), pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), X = x => pad + (x - x0) * sc + ((W - 2 * pad) - (x1 - x0) * sc) / 2, Y = y => pad + (y - y0) * sc + ((H - 2 * pad) - (y1 - y0) * sc) / 2;
+  const cats = uniq(N, "cat"), cmap = colourMap(cats); if (cmap["Not in your data"]) cmap["Not in your data"] = "#C4CBCC";
+  const order = [...N].sort((a, b) => b.size - a.size), maxW = Math.max(...L.map(l => l.w));
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#8A9A9E" stroke-opacity=".35">${L.map(l => `<line x1="${X(N[l.s].x).toFixed(1)}" y1="${Y(N[l.s].y).toFixed(1)}" x2="${X(N[l.t].x).toFixed(1)}" y2="${Y(N[l.t].y).toFixed(1)}" stroke-width="${(0.6 + 2.4 * l.w / maxW).toFixed(2)}"/>`).join("")}</g>
+    <g>${order.slice().reverse().map(n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.r.toFixed(1)}" fill="${cmap[n.cat]}" stroke="#fff" stroke-width="1.2"><title>@${esc(n.name)} · ${esc(n.cat)}</title></circle>`).join("")}</g>
+    <g font-size="11" fill="#1B2326" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${order.slice(0, 40).map(n => `<text x="${X(n.x).toFixed(1)}" y="${(Y(n.y) - n.r - 3).toFixed(1)}">@${esc(n.name)}</text>`).join("")}</g></svg>`;
+  key("network", Object.fromEntries(cats.map(cc => [cc, cmap[cc]])));
+  tidyLabels("network", order.map(n => "@" + n.name), opt.nwLabels);
+  $("#nwNote").textContent = `${N.length} accounts and ${L.length} links${deg.size > N.length ? ` (the ${N.length} most connected of ${deg.size} accounts)` : ""}. Grey circles are accounts that were mentioned but did not post in your data.`;
+}
+function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); drawNetwork(); }
 $$("[data-opt]").forEach(seg => {
   const name = seg.dataset.opt;
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { opt[name] = b.dataset.v; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
@@ -239,7 +291,7 @@ $$("[data-opt]").forEach(seg => {
 $("#palette").onchange = () => { opt.palette = $("#palette").value; store.set("vizPalette", opt.palette); drawAll(); };
 $$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", clean(s), "image/svg+xml"); });
 const clean = s => { const c = s.cloneNode(true); c.querySelectorAll("text.lab-hidden").forEach(t => t.remove()); c.querySelectorAll("text").forEach(t => t.setAttribute("font-family", "National Book, National, sans-serif")); return new XMLSerializer().serializeToString(c); };
-const REP_TITLES = { alluvial: () => "Actor types and positions (alluvial diagram)", packing: () => `Engagement by ${opt.cpGroup === "position" ? "position" : "type of actor"} (circle packing)`, bump: () => `Positions over time, per ${opt.bcPeriod} (${TSRC[opt.tType][0].toLowerCase()})` };
+const REP_TITLES = { network: () => `Who talks to whom (network, coloured by ${opt.nwColor === "position" ? "position" : "type of actor"})`, alluvial: () => "Actor types and positions (alluvial diagram)", packing: () => `Engagement by ${opt.cpGroup === "position" ? "position" : "type of actor"} (circle packing)`, bump: () => `Positions over time, per ${opt.bcPeriod} (${TSRC[opt.tType][0].toLowerCase()})` };
 $$("[data-rep]").forEach(b => b.onclick = () => {
   const id = b.dataset.rep, s = $("#" + id + " svg"); if (!s) return LAB.toast("Upload your file first.");
   const keyList = $$(`#key-${id} label`).map(l => ({ c: l.querySelector("input").value, t: l.textContent.trim() }));

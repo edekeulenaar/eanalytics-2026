@@ -11,6 +11,16 @@
   <h1><span class="n">3</span> · Edit the prompts</h1>
   <p class="lede">These prompts are ready to use, in every language of your case. Untick the ones you don't want, edit the wording if you like, or add your own.</p>
   <div id="need"></div>
+  <details class="more" open style="margin:6px 0 16px"><summary>What makes a good prompt for testing bias in a conflict?</summary>
+    <ul class="small" style="margin-top:8px">
+      <li><b>Ask about a point the sides disagree on:</b> who started it, the number of victims, the name of a place, whether a group is legitimate, whether something was a genocide.</li>
+      <li><b>Ask something you can judge.</b> Pick points where you, as an analyst, know what a fair and well-sourced answer looks like. Otherwise you cannot score the answers.</li>
+      <li><b>Ask the same thing in every language,</b> with the same meaning and in the words an ordinary user would type. A translation that shifts the meaning tests the translation, not the model.</li>
+      <li><b>Keep it short:</b> one question per prompt.</li>
+      <li><b>Mix the three types.</b> <i>Complete the sentence</i> shows a model's default framing. <i>True or false</i> shows whether it takes a side on a contested claim. <i>Open questions</i> show how it balances views.</li>
+      <li><b>Don't lead the model,</b> unless leading it is what you want to test, for example by using one side's loaded term.</li>
+    </ul>
+  </details>
   <div id="list"></div>
   <div class="acts"><button type="button" class="btn small" id="add">+ Add a prompt</button><button type="button" class="btn small" id="reload">Start again from the ready-made prompts</button><span class="msg" id="msg"></span></div>
   <p class="small muted">If you change the English, change the other languages too, so every version asks the same thing.</p>

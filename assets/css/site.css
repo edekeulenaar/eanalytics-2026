@@ -14,11 +14,9 @@
 @font-face { font-family: "National"; src: url("../fonts/National-MediumItalic.woff2") format("woff2"), local("Test National Medium Italic"), local("TestNational-MediumItalic"), local("National Medium Italic"); font-weight: 500; font-style: italic; font-display: swap; }
 @font-face { font-family: "National"; src: url("../fonts/National-Semibold.woff2") format("woff2"), local("Test National Semibold"), local("TestNational-Semibold"), local("National Semibold"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "National"; src: url("../fonts/National-Bold.woff2") format("woff2"), local("Test National Bold"), local("TestNational-Bold"), local("National Bold"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Regular.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Bold.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Italic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-BoldItalic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 700; font-style: italic; font-display: swap; }
 
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroV.woff2") format("woff2-variations"), url("../fonts/iAWriterQuattroV.woff2") format("woff2"), local("iA Writer Quattro V"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroV-Italic.woff2") format("woff2-variations"), url("../fonts/iAWriterQuattroV-Italic.woff2") format("woff2"), local("iA Writer Quattro V"); font-weight: 400 700; font-style: italic; font-display: swap; }
 /* ABC Otto (headings): local trial files for now; add licensed web files as assets/fonts/ABCOtto-*.woff2 */
 @font-face { font-family: "ABC Otto"; src: local("ABC Otto Trial Light"), local("ABCOttoTrial-Light"), local("ABC Otto Light"), url("../fonts/ABCOtto-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: "ABC Otto"; src: local("ABC Otto Trial Light Italic"), local("ABCOttoTrial-LightItalic"), local("ABC Otto Light Italic"), url("../fonts/ABCOtto-LightItalic.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: swap; }
@@ -61,7 +59,7 @@
   --display: "ABC Otto", "New Spirit", Georgia, serif;
   --body: "National Book", "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --form: "Quattro", ui-monospace, Menlo, monospace;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: "Quattro", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }
 
@@ -428,3 +426,5 @@ body.has-side.side-closed .wrap { margin-left: auto; }
 .bar2 { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-top: 12px; }
 .bar2 span { display: block; height: 100%; background: var(--teal); width: 0; transition: width .2s; }
 .ggrid tr.mrow td span { position: sticky; left: 14px; }
+
+.sn-sound { width: calc(100% - 20px); border: 0; border-top: 1px solid var(--rule); background: none; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }

@@ -13,6 +13,15 @@
 
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
+  <section class="step" id="ownBox" hidden><header><span class="n">+</span><h2>Your own case study</h2></header><div class="body">
+    <p>Work on a conflict you know well. Give it a name, describe it in a few sentences, and write your research question and your query. You can change the query on page 3.</p>
+    <label class="f" for="cn">Name</label><input type="text" id="cn" placeholder="e.g. Haiti: gangs and the transition council">
+    <label class="f" for="cd">Description</label><textarea id="cd" placeholder="What happened, who is involved, and why it matters for your work."></textarea>
+    <label class="f" for="cr">Research question</label><input type="text" id="cr" placeholder="e.g. How do Haitian users talk about the multinational security mission?">
+    <label class="f" for="cq">Query</label><textarea id="cq" style="font-family:var(--form)" placeholder='e.g. ("Kenya-led mission" OR MSS OR "mission multinationale") place_country:HT since:2026-01-01'></textarea>
+    <p class="small muted">Not sure how to write a query? See the list of search parameters on page 3.</p>
+    <div class="acts"><button type="button" class="btn primary" id="saveOwn">Save my case study</button><span class="msg" id="ownMsg"></span></div>
+  </div></section>
   <div id="chosen"></div>
 
   <nav class="next" data-next="Pick your platform"></nav>
@@ -31,10 +40,24 @@ const SHORT = Object.fromEntries(CASES.map(c => [c.id, c.short]));
 
 function renderCases() {
   const cur = store.get("case");
+  const own = LAB.customCase();
   $("#cases").innerHTML = CASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === cur}">
-    <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("");
-  $$("#cases .case").forEach(b => b.onclick = () => pick(b.dataset.c, true));
+    <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("") +
+    `<button type="button" class="case own" data-c="custom" aria-pressed="${cur === "custom"}"><span class="k">Your own case</span><span class="t">${own ? esc(own.short) : "+ Add your own case study"}</span><span class="d">${own ? esc(own.rq) : "Choose a conflict you know, and write your own research question and query."}</span></button>`;
+  $$("#cases .case").forEach(b => b.onclick = () => b.dataset.c === "custom" ? openOwn() : pick(b.dataset.c, true));
 }
+function openOwn() {
+  const u = store.get("customCase", {}) || {};
+  $("#cn").value = u.name || ""; $("#cd").value = u.description || ""; $("#cr").value = u.rq || ""; $("#cq").value = u.query || "";
+  $("#ownBox").hidden = false; $("#ownBox").scrollIntoView({ behavior: "smooth", block: "start" }); $("#cn").focus();
+}
+$("#saveOwn").onclick = () => {
+  const u = { name: $("#cn").value.trim(), description: $("#cd").value.trim(), rq: $("#cr").value.trim(), query: $("#cq").value.trim() };
+  if (!u.name || !u.rq) { $("#ownMsg").className = "msg err"; $("#ownMsg").textContent = "Give your case a name and a research question."; return; }
+  store.set("customCase", u); store.del && store.del("master4:custom");
+  try { localStorage.removeItem("ea26-sm:master4:custom"); } catch {}
+  $("#ownBox").hidden = true; pick("custom", true);
+};
 function pick(id, scroll) {
   store.set("case", id);
   LAB.done("case.html"); if (typeof UI !== "undefined") UI.setCase(esc(LAB.curCase().short));
@@ -49,20 +72,21 @@ function renderChosen() {
     <p>${esc(c.summary)}</p>
     <h3>Research question</h3>
     <p>${esc(c.rq)}</p>
-    <div class="see"><b>Saved.</b> Your group works on this case.</div>
+    <div class="see"><b>Saved.</b> Your group works on this case.${c.custom ? ' <button type="button" class="btn small" id="editOwn">Edit my case study</button>' : ""}</div>
   </div>`;
+  if (c.custom) $("#editOwn").onclick = openOwn;
 }
 function markMap() {
   const c = LAB.curCase();
   $$("#map .pin").forEach(p => p.classList.toggle("on", c && p.dataset.c === c.id));
-  $$("#map .land").forEach(p => p.classList.toggle("hl", !!c && c.countries.includes(p.dataset.id)));
+  $$("#map .land").forEach(p => p.classList.toggle("hl", !!c && (c.countries || []).includes(p.dataset.id)));
 }
 async function drawMap() {
   try {
     const w = window.WORLD_110M;
     const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
     const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
-    const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], colombia: ["end", 10], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
+    const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], israel: ["start", 12], colombia: ["end", 10], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
     $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the case studies">
       ${land.features.map(f => `<path class="land" data-id="${f.id}" d="${path(f)}"></path>`).join("")}
       ${CASES.map(c => { const [x, y] = proj(c.lonlat), [a, dy] = pos[c.id] || ["start", 4];

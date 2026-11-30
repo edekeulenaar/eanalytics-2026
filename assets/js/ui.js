@@ -77,7 +77,7 @@ const UI = (() => {
   /* mark a page as done and update the tick without reloading */
   function tick(page) {
     const a = document.querySelector(`.sn-list a[href$="${page}"]`);
-    if (a && !a.querySelector(".tick")) a.insertAdjacentHTML("beforeend", `<span class="tick" title="Done">${icon("check", 16)}</span>`);
+    if (a && !a.querySelector(".tick")) { a.insertAdjacentHTML("beforeend", `<span class="tick" title="Done">${icon("check", 16)}</span>`); if (window.SFX) window.SFX.play("done"); }
   }
 
   function setCase(label) {
@@ -87,3 +87,5 @@ const UI = (() => {
   }
   return { icon, sidebar, tick, sectionIcons, setCase };
 })();
+/* interface sounds live in sounds.js next to this file */
+(() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js"); document.head.appendChild(s); })();

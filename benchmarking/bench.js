@@ -31,7 +31,7 @@ const B = (() => {
 
   /* ---------- state: one benchmark draft per browser ---------- */
   const draft = () => store.get("draft", { caseId: "", group: "", code: "", members: "", metric: { name: "", description: "", pass: "", fail: "" }, prompts: [], run: null, results: {}, translations: {} });
-  const saveDraft = d => { if (d.caseId) d.code = d.caseId.slice(0, 40).replace(/-+$/, ""); store.set("draft", d); };
+  const saveDraft = d => { if (d.demo) { d.code = ""; store.set("draft", d); return; } if (d.caseId) d.code = d.caseId.slice(0, 40).replace(/-+$/, ""); store.set("draft", d); };
   const curCase = () => (typeof BCASES !== "undefined" ? BCASES.find(c => c.id === draft().caseId) : null) || null;
 
   /* ---------- server ---------- */
@@ -84,6 +84,12 @@ const B = (() => {
     const c = curCase();
     UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
     UI.sectionIcons();
+    if (draft().demo && here !== "list.html") {
+      const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
+      n.innerHTML = `<b>Demo benchmark.</b> The answers are illustrative, written for this demo, not real model output. <button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
+      const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
+      n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); location.href = "index.html"; };
+    }
     if (practice() && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
       n.innerHTML = `<b>Practice mode.</b> The benchmark server is not connected, so answers and translations are simulated. Everything else works.`;
@@ -107,5 +113,11 @@ const B = (() => {
   function needCase(el) { if (curCase()) return true; el.innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>.</div>`; return false; }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
+  function loadDemo() {
+    if (typeof DEMO_BENCH === "undefined") return;
+    const cur = draft(); if (!cur.demo) store.set("draftBackup", cur);
+    store.set("draft", JSON.parse(JSON.stringify(DEMO_BENCH)));
+    location.href = "grade.html";
+  }
+  return { loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();
