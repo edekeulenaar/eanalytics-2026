@@ -28,7 +28,11 @@
   #printdoc .meta { color: #566166; font-size: 10pt; margin-bottom: 10mm; padding-bottom: 6mm; border-bottom: 1px solid #DADFDF; }
   #printdoc h2 { font-size: 13.5pt; font-weight: 600; margin: 8mm 0 2.5mm; break-after: avoid; color: #2F555D; }
   #printdoc h2 .n { color: #4D97A4; margin-right: 2mm; }
-  #printdoc p { margin: 0 0 2.5mm; white-space: pre-wrap; orphans: 3; widows: 3; }
+  #printdoc p { margin: 0 0 2.5mm; orphans: 3; widows: 3; }
+  #printdoc h3 { font-size: 10.5pt; font-weight: 600; margin: 3.5mm 0 1.5mm; color: #1B2326; break-after: avoid; }
+  #printdoc ul { margin: 0 0 3mm; padding: 0; list-style: none; columns: 2; column-gap: 8mm; }
+  #printdoc li { padding: 1mm 0 1mm 4mm; border-bottom: .5px solid #DADFDF; break-inside: avoid; position: relative; }
+  #printdoc li::before { content: ""; position: absolute; left: 0; top: 2.9mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #4D97A4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #printdoc pre { font-family: "Quattro", ui-monospace, monospace; font-size: 8.5pt; white-space: pre-wrap; background: #EEF2F2; padding: 3mm 4mm; border-radius: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #printdoc figure { margin: 4mm 0 6mm; break-inside: avoid; }
   #printdoc figure svg { width: 100%; height: auto; max-height: 150mm; }
@@ -63,12 +67,6 @@
     <textarea id="r6" data-save="v_r6" style="min-height:110px" placeholder="Your main findings, in a few sentences."></textarea>
     <div class="figs" id="figs"></div>
     <p class="small muted" id="figHint"></p>
-    <div class="acts">
-      <button type="button" class="btn primary" id="pdf">Download as PDF</button>
-      <button type="button" class="btn" id="copy">Copy as text</button>
-      <button type="button" class="btn small" id="refill">Fill in again from earlier steps</button>
-    </div>
-    <p class="small muted">"Download as PDF" opens your browser's print window: choose <b>Save as PDF</b> as the printer.</p>
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Present and get feedback</h2></header><div class="body">
@@ -78,8 +76,18 @@
       <li>How could the prompt have been stronger?</li>
       <li>Is the classification robust?</li>
     </ul>
-    <label class="f" for="fb">Feedback you received</label>
-    <textarea id="fb" data-save="v_fb"></textarea>
+    <label class="f" for="fb">7. Limitations</label>
+    <p class="small muted" style="margin:0 0 6px">What the feedback showed about the limits of your query, prompt and classification. This part goes into your report.</p>
+    <textarea id="fb" data-save="v_fb" style="font-family:var(--display);font-size:16.5px"></textarea>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Download your report</h2></header><div class="body">
+    <div class="acts" style="margin-top:0">
+      <button type="button" class="btn primary" id="pdf">Download as PDF</button>
+      <button type="button" class="btn" id="copy">Copy as text</button>
+      <button type="button" class="btn small" id="refill">Fill in again from earlier steps</button>
+    </div>
+    <p class="small muted">"Download as PDF" opens your browser's print window: choose <b>Save as PDF</b> as the printer.</p>
   </div></section>
 
   <nav class="next"></nav>
@@ -107,7 +115,9 @@ function auto() {
     v_r2: c ? "Platform used: X (collected with Zeeschuimer)." : "",
     v_r3: query(),
     v_r4: P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
-    v_r5: [store.get("sampleMethod", null) ? `Sample: ${store.get("sampleMethod")} (${Object.keys(store.get("codes", {})).length} posts coded by hand).` : "", codeVals("Actor").length ? `Actor types: ${codeVals("Actor").join("; ")}.` : "", codeVals("Position").length ? `Positions: ${codeVals("Position").join("; ")}.` : ""].filter(Boolean).join("\n"),
+    v_r5: [store.get("sampleMethod", null) ? `Sample: ${store.get("sampleMethod")} (${Object.keys(store.get("codes", {})).length} posts coded by hand).` : "",
+      codeVals("Actor").length ? "Actor types:\n" + codeVals("Actor").map(v => "- " + v).join("\n") : "",
+      codeVals("Position").length ? "Positions:\n" + codeVals("Position").map(v => "- " + v).join("\n") : ""].filter(Boolean).join("\n\n"),
   };
 }
 function fill(force) { Object.entries(auto()).forEach(([k, v]) => { if (v && (force || !store.get("f:" + k))) store.set("f:" + k, v); }); }
@@ -131,18 +141,32 @@ function renderFigs() {
 renderFigs();
 
 /* ---------- output ---------- */
-const titles = ["Case study and research question", "Platform and tool availability", "Query", "Results: data", "Classification", "Results: figures and what they show"];
-const val = i => $("#r" + i).value.trim();
+const titles = ["Case study and research question", "Platform and tool availability", "Query", "Results: data", "Classification", "Results: figures and what they show", "Limitations"];
+const val = i => (i === 7 ? $("#fb") : $("#r" + i)).value.trim();
+/* turn plain text into paragraphs, lists ("- item") and small headings ("Label:" on its own line) */
+function rich(s) {
+  if (!s) return `<p style="color:#8A9A9E">Not filled in.</p>`;
+  const out = []; let list = null;
+  s.split("\n").forEach(line => {
+    const l = line.trim();
+    if (/^[-•*]\s+/.test(l)) { if (!list) { list = []; out.push(list); } list.push(l.replace(/^[-•*]\s+/, "")); return; }
+    list = null;
+    if (!l) return;
+    if (/^[^.]{2,60}:$/.test(l)) out.push(`<h3>${esc(l.slice(0, -1))}</h3>`);
+    else out.push(`<p>${esc(l)}</p>`);
+  });
+  return out.map(x => Array.isArray(x) ? `<ul>${x.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : x).join("");
+}
 function text() {
   return [($("#rt").value.trim() || "Social media analysis report").toUpperCase(), new Date().toISOString().slice(0, 10), "",
     ...titles.flatMap((t, i) => [`${i + 1}. ${t.toUpperCase()}`, val(i + 1) || "(not filled in)", ""]),
-    ...charts().flatMap((f, i) => [`Figure ${i + 1}. ${f.title}`, f.note || "", ""])].join("\n");
+    ...charts().flatMap((f, i) => [`Figure ${i + 1}. ${f.title}`, f.note || "", ""]), "7. LIMITATIONS", val(7) || "(not filled in)"].join("\n");
 }
 $("#copy").onclick = () => { LAB.copy(text(), "Report copied"); LAB.done("report.html"); };
 $("#pdf").onclick = () => {
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const sec = (i, body) => `<h2><span class="n">${i}</span>${esc(titles[i - 1])}</h2>${body}`;
-  const para = s => s ? `<p>${esc(s)}</p>` : `<p style="color:#8A9A9E">Not filled in.</p>`;
+  const para = rich;
   $("#printdoc").innerHTML = `<div class="band"></div>
     <div class="kick">UNHQ E-Analytics 2026 · Social media analysis</div>
     <h1>${esc($("#rt").value.trim() || "Social media analysis report")}</h1>
@@ -151,6 +175,7 @@ $("#pdf").onclick = () => {
     ${sec(6, para(val(6)) + charts().map((f, i) => `<figure>${f.svg}
       ${f.key && f.key.length ? `<div class="fkey">${f.key.map(k => `<span><i style="background:${esc(k.c)}"></i>${esc(k.t)}</span>`).join("")}</div>` : ""}
       <figcaption><b>Figure ${i + 1}. ${esc(f.title)}.</b> ${esc(f.note || "")}</figcaption></figure>`).join(""))}
+    ${sec(7, para(val(7)))}
     <div class="foot">Made in the social media lab of the UNHQ E-Analytics 2026 workshop, New York, 1–4 December 2026.</div>`;
   LAB.done("report.html");
   setTimeout(() => window.print(), 150);

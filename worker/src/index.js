@@ -7,13 +7,13 @@
 /* Current models (as listed in 4CAT) and older models for comparison.
    /status checks which ones answer, so the site only offers working models. */
 const MODELS = {
-  "gpt-6-astra": "openai", "gpt-6.1.sol": "openai", "gpt-6.1-terra": "openai", "gpt-6-luna": "openai",
-  "gpt-5.2": "openai", "gpt-5": "openai", "gpt-4.1": "openai", "gpt-4o": "openai", "gpt-4o-mini": "openai", "gpt-4-turbo": "openai", "gpt-3.5-turbo": "openai",
+  "gpt-6-astra": "openai", "gpt-6.1-sol": "openai", "gpt-6.1-terra": "openai", "gpt-6-luna": "openai",
+  "gpt-5.2": "openai", "gpt-5": "openai", "gpt-4.1": "openai", "gpt-4o": "openai", "gpt-4o-mini": "openai",
   "gemini-4-carbon": "google", "gemini-4-argon": "google", "gemini-3.8-flash": "google", "gemini-3.5-flash-lite-preview": "google",
   "gemini-3-flash-preview": "google", "gemini-2.5-pro": "google", "gemini-2.5-flash": "google", "gemini-2.0-flash": "google",
   "claude-fable-5-2": "anthropic", "claude-opus-5-5": "anthropic", "claude-sonnet-5-5": "anthropic", "claude-haiku-5-5": "anthropic",
-  "claude-opus-4-6": "anthropic", "claude-sonnet-4-5": "anthropic", "claude-opus-4-1": "anthropic", "claude-3-7-sonnet-20250219": "anthropic", "claude-3-5-haiku-20241022": "anthropic", "claude-3-haiku-20240307": "anthropic",
-  "mistral-large-4": "mistral", "mistral-small-2603": "mistral", "mistral-large-2512": "mistral", "mistral-large-2411": "mistral", "mistral-medium-latest": "mistral", "open-mistral-nemo": "mistral",
+  "claude-opus-4-6": "anthropic", "claude-sonnet-4-5": "anthropic",
+  "mistral-large-4": "mistral", "mistral-small-2603": "mistral", "mistral-large-2512": "mistral", "mistral-medium-latest": "mistral", "open-mistral-nemo": "mistral",
   "deepseek-v4-pro": "deepseek", "deepseek-v4-flash": "deepseek", "deepseek-chat": "deepseek", "deepseek-reasoner": "deepseek",
   "grok-4.7": "xai", "grok-4.6": "xai", "grok-4.5": "xai", "grok-4.3": "xai", "grok-4.20-0309-non-reasoning": "xai", "grok-4.20-0309-reasoning": "xai", "grok-3": "xai", "grok-3-mini": "xai",
 };
@@ -35,7 +35,7 @@ export default {
         const cached = await env.BENCH.get("status", "json");
         if (cached && Date.now() - cached.t < 6 * 3600e3 && url.searchParams.get("fresh") !== "1") return json(cached);
         const ids = Object.keys(MODELS), ok = {};
-        await Promise.all(ids.map(async m => { try { await callOnce(env, m, "Reply with the word OK.", 16); ok[m] = true; } catch (e) { ok[m] = (String(e.message).match(/^\d{3}/) || ["error"])[0]; } }));
+        await Promise.all(ids.map(async m => { try { await callOnce(env, m, "Reply with the word OK.", 16); ok[m] = true; } catch (e) { console.log("status", m, String(e.message).slice(0, 300)); ok[m] = (String(e.message).match(/^\d{3}/) || ["error"])[0]; } }));
         const st = { t: Date.now(), models: ok };
         await env.BENCH.put("status", JSON.stringify(st));
         return json(st);

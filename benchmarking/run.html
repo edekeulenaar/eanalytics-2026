@@ -18,7 +18,7 @@
   </div></section>
 
   <section class="step"><header><span class="n">2</span><h2>Choose the models</h2></header><div class="body">
-    <p>Pick a few from different companies. Older models show how answers changed over time. Crossed-out models are not available right now.</p>
+    <p>Pick a few from different companies. Within each company, the newest models come first. Crossed-out models are not available right now.</p>
     <div id="models"></div>
   </div></section>
 
@@ -49,11 +49,10 @@ const ok = m => !(m in ST) || ST[m] === true;
 const chosen = () => $$("#models input:checked").map(i => i.value);
 function drawModels() {
   const sel = store.get("models", DEFAULT);
-  const chip = (m, label, old) => `<label class="mchip ${old ? "old" : ""} ${ok(m) ? "" : "na"}" title="${ok(m) ? esc(m) : "Not available right now"}"><input type="checkbox" value="${m}" ${ok(m) && sel.includes(m) ? "checked" : ""} ${ok(m) ? "" : "disabled"}> ${esc(label)}</label>`;
+  const chip = (m, label) => `<label class="mchip ${ok(m) ? "" : "na"}" title="${ok(m) ? esc(m) : "Not available right now"}"><input type="checkbox" value="${m}" ${ok(m) && sel.includes(m) ? "checked" : ""} ${ok(m) ? "" : "disabled"}> ${esc(label)}</label>`;
   $("#models").innerHTML = B.MODELS.map(([id, name, cur, older]) => {
     const none = [...cur, ...older].every(([m]) => !ok(m));
-    return `<div class="prov"><h3>${esc(name)}${none ? ' <span class="small muted" style="text-transform:none;letter-spacing:0;font-weight:400">not available right now</span>' : ""}</h3><div class="mlist">
-      ${cur.map(([m, l]) => chip(m, l)).join("")}${older.length ? `<span class="olab">Older models</span>${older.map(([m, l]) => chip(m, l, true)).join("")}` : ""}</div></div>`;
+    return `<div class="prov"><div class="pn">${esc(name)}${none ? '<span>not available right now</span>' : ""}</div><div class="mlist">${[...cur, ...older].map(([m, l]) => chip(m, l)).join("")}</div></div>`;
   }).join("");
   $$("#models input").forEach(i => i.onchange = () => { store.set("models", chosen()); est(); });
   est();
