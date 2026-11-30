@@ -326,14 +326,21 @@ const TALIBAN_ACCOUNTS = ["Zabehulah_M33", "MoFA_Afg", "moiafghanistan", "afghan
 const CASE_UPDATES = {
   syria: {
     rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future violence?",
-    /* Two short halves: (1) the government and its supporters on Alawites; (2) Alawite profiles on the government.
+    /* Four short searches, run one after another (Zeeschuimer adds them to one collection).
        No location filter by default: it only keeps geotagged posts, and government accounts rarely geotag. */
-    master: `(((العلويين OR العلويون OR "الطائفة العلوية" OR نصيريون OR بقايا) (${SYRIA_ACCOUNTS.slice(0, 10).map(a => "from:" + a).join(" OR ")})) OR ((bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR "السلطة الجديدة"))) since:2025-03-01`,
+    master: `(العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة OR بانياس) (${SYRIA_ACCOUNTS.slice(0, 9).map(a => "from:" + a).join(" OR ")}) since:2025-03-01`,
+    extraQueries: [
+      { name: "1. The government and its supporters on Alawites and the coast (accounts 1 to 9)", query: null },
+      { name: "2. The same, accounts 10 to 18", query: `(العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة OR بانياس) (${SYRIA_ACCOUNTS.slice(9).map(a => "from:" + a).join(" OR ")}) since:2025-03-01` },
+      { name: "3. Alawite profiles on the government", query: `(bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite OR bio:الساحل OR bio_location:اللاذقية OR bio_location:طرطوس OR bio_location:جبلة OR bio_location:Latakia OR bio_location:Tartus) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR "السلطة الجديدة" OR الدولة) since:2025-03-01` },
+      { name: "4. Replies to and mentions of the government about Alawites and the coast", query: `(العلويين OR العلويون OR الساحل OR فلول OR اللاذقية OR طرطوس) (to:SyPresidency OR to:syriagovernment OR @SyPresidency OR @syriagovernment OR to:NAMS_SY OR @NAMS_SY) since:2025-03-01` }
+    ],
     colorGroups: [
-      { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا"] },
-      { label: "The Syrian government and its supporters (accounts)", terms: SYRIA_ACCOUNTS.map(a => "from:" + a) },
-      { label: "Alawite communities (words in the profile)", terms: ["bio:علوي", "bio_name:علوي", "bio:alawite", "bio_name:alawite"] },
-      { label: "Words for the government and its forces", terms: ["الحكومة", "الشرع", "الجولاني", "الأمن العام", "السلطة الجديدة"] },
+      { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا", "فلول"] },
+      { label: "Words for the Syrian coast", terms: ["الساحل", "اللاذقية", "طرطوس", "جبلة", "بانياس"] },
+      { label: "The Syrian government and its supporters (accounts)", terms: [...SYRIA_ACCOUNTS.map(a => "from:" + a), ...["SyPresidency", "syriagovernment", "NAMS_SY"].flatMap(a => ["to:" + a, "@" + a])] },
+      { label: "Alawite communities (words in the profile)", terms: ["bio:علوي", "bio_name:علوي", "bio:alawite", "bio_name:alawite", "bio:الساحل", "bio_location:اللاذقية", "bio_location:طرطوس", "bio_location:جبلة", "bio_location:Latakia", "bio_location:Tartus"] },
+      { label: "Words for the government and its forces", terms: ["الحكومة", "الشرع", "الجولاني", "الأمن العام", "السلطة الجديدة", "الدولة"] },
       { label: "Optional: only posts tagged in Syria (few posts carry a location tag)", terms: ["place_country:SY"], optional: true }
     ],
     timeTip: "Posts from 1 March 2025, just before the coastal violence. Change the date to compare periods.",
@@ -441,7 +448,7 @@ const CASE_UPDATES = {
     positionHints: []
   }
 };
-CASES.forEach(c => { if (CASE_UPDATES[c.id]) Object.assign(c, CASE_UPDATES[c.id]); });
+CASES.forEach(c => { if (CASE_UPDATES[c.id]) Object.assign(c, CASE_UPDATES[c.id]); (c.extraQueries || []).forEach(x => { if (!x.query) x.query = c.master; }); });
 CASES.push({
   id: "israel", region: "Middle East", short: "Israel: war crimes debate",
   title: "Israeli debates about war crimes",

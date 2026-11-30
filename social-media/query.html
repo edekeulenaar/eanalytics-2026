@@ -88,6 +88,7 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
     </details>
     
     <label class="f" for="qtext" style="margin-top:20px">Edit the query here</label>
+    <div id="multi"></div>
     <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
     <ul class="checks" id="checks"></ul>
     <div class="acts">
@@ -255,12 +256,20 @@ $("#reset").onclick = () => { if (confirm("Replace your query with the starting 
 $("#confirm").onclick = () => {
   const q = ta.value.trim();
   if (!q) { $("#msg").className = "msg err"; $("#msg").textContent = "Your query is empty."; return; }
-  const others = store.get("confirmed", []).filter(x => c && x.caseId && x.caseId !== c.id);
-  store.set("confirmed", [...others, { caseId: c ? c.id : "", actor: "All actors", query: q }]);
+  const all = store.get("confirmed", []), others = all.filter(x => c && x.caseId && x.caseId !== c.id);
+  const mine = c && c.extraQueries ? all.filter(x => x.caseId === c.id && x.query !== q) : [];
+  const xq = c && c.extraQueries ? c.extraQueries.find(x => x.query === q) : null;
+  store.set("confirmed", [...others, ...mine, { caseId: c ? c.id : "", actor: xq ? xq.name : "All actors", query: q }]);
   store.set("master:" + (c ? c.id : "none"), q);
   LAB.done("query.html");
   $("#msg").className = "msg ok"; $("#msg").textContent = check(q).problems.length ? "Confirmed, but check the warnings above first." : "Confirmed. You will find it in step 4.";
 };
+/* cases that work best as several short searches */
+if (c && c.extraQueries) {
+  $("#multi").innerHTML = `<div class="callout" style="margin:0 0 12px"><b>This case works best as ${c.extraQueries.length} short searches.</b> Run them one after another: Zeeschuimer adds all the posts to the same collection. Load one into the box below, test it, confirm it, then load the next.
+    <div class="acts" style="margin-top:10px;flex-direction:column;align-items:flex-start;gap:6px">${c.extraQueries.map((x, i) => `<button type="button" class="btn small" data-xq="${i}">${esc(x.name)}</button>`).join("")}</div></div>`;
+  $$("#multi [data-xq]").forEach(b => b.onclick = () => { ta.value = c.extraQueries[+b.dataset.xq].query; refresh(); $$("#multi [data-xq]").forEach(x => x.classList.toggle("primary", x === b)); });
+}
 renderLegend(); refresh();
 </script>
 </body>
