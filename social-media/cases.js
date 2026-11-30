@@ -365,11 +365,12 @@ const CASE_UPDATES = {
   },
   venezuela: {
     rq: "How do Venezuelan citizens and US-based diasporas evaluate the US-led democratic transition process?",
-    master: `("gobierno interino" OR "transición democrática" OR "transición política" OR "gobierno de transición" OR "conversaciones de reconciliación" OR reconciliación OR "adaptación autoritaria" OR "autoritarismo reconfigurado" OR "transición sinuosa") (place_country:VE OR place_country:US) since:2026-01-03`,
+    /* Emillie's query (30 Nov). No location filter by default: place_country only keeps geotagged posts.
+       Locals and diaspora are told apart when coding (Sample & classify). */
+    master: `((transición Venezuela) OR "gobierno interino" OR "transición democrática" OR "transición política" OR "gobierno de transición" OR "conversaciones de reconciliación" OR "adaptación autoritaria" OR "autoritarismo reconfigurado" OR "transición sinuosa") lang:es since:2026-01-03`,
     colorGroups: [
-      { label: "The topic: the democratic transition", terms: ["gobierno interino", "transición democrática", "transición política", "gobierno de transición", "conversaciones de reconciliación", "reconciliación", "adaptación autoritaria", "autoritarismo reconfigurado", "transición sinuosa"] },
-      { label: "Location: Venezuela (Venezuelan users)", terms: ["place_country:VE"], home: "Location: the United States (the diaspora)" },
-      { label: "Location: the United States (the diaspora)", terms: ["place_country:US"], home: "Location: Venezuela (Venezuelan users)" }
+      { label: "The topic: the democratic transition", terms: ["transición", "Venezuela", "gobierno interino", "transición democrática", "transición política", "gobierno de transición", "conversaciones de reconciliación", "adaptación autoritaria", "autoritarismo reconfigurado", "transición sinuosa"] },
+      { label: "Optional: only posts tagged in Venezuela or the US (few posts carry a location tag)", terms: ["place_country:VE", "place_country:US"], optional: true }
     ],
     timeTip: "Posts since 3 January 2026, the day Maduro was captured. Change it if you need another period.",
     actorHint: "Venezuelan diaspora; Venezuelan local.",
