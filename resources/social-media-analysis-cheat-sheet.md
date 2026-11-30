@@ -1,4 +1,4 @@
-# Social media analysis cheat sheet
+# Methods & tool directory
 
 *eAnalytics 2026 · Emillie de Keulenaar · Updated 30 November 2026*
 

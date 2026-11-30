@@ -300,7 +300,7 @@ const CASES = [
   }
 ];
 
-/* Platforms and free collection tools (from the lab instructions and the cheat sheet). */
+/* Platforms and free collection tools (from the lab instructions and the Methods & tool directory). */
 const PLATFORM_TOOLS = [
   { platform: "X", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Posts, replies, quotes; author, followers, date, likes, reposts, replies, views, hashtags, links, media" },
   { platform: "TikTok", tool: "Zeeschuimer", url: "https://github.com/digitalmethodsinitiative/zeeschuimer", data: "Videos and comments; caption, author, date, plays, likes, shares, comments, music, hashtags" },

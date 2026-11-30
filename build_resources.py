@@ -41,7 +41,7 @@ a = md2html("resources/social-media-analysis-assistant.md")
   "A file that turns your chatbot into a step-by-step guide for social media analysis.", a,
   '<div class="acts" style="margin:0 0 26px"><a class="btn primary" href="social-media-analysis-assistant.md" download>Download the chatbot file</a><span class="msg">Attach it to a new chat and type: Read the attached file and follow it.</span></div>'))
 c = md2html("resources/social-media-analysis-cheat-sheet.md")
-(HERE / "resources/cheat-sheet.html").write_text(page("Social media analysis cheat sheet",
+(HERE / "resources/cheat-sheet.html").write_text(page("Methods &amp; tool directory",
   "For your own work after the lab: the method, X search shortcuts, tools with the metadata they give you, and AI benchmarking resources.", c,
-  '<div class="acts" style="margin:0 0 26px"><button class="btn primary" onclick="print()">Print or save as PDF</button><a class="btn" href="social-media-analysis-cheat-sheet.md" download>Download as text</a></div>'))
+  '<div class="acts" style="margin:0 0 26px"><button class="btn primary" onclick="print()">Print or save as PDF</button><a class="btn" href="social-media-analysis-cheat-sheet.md" download="Methods and tool directory.md">Download as text</a></div>'))
 print("built")

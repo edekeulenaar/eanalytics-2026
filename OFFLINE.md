@@ -21,7 +21,7 @@ All the pages, the case map, sampling, the codebook, the prompts (they are copie
 - Logging in to X and the **See results on X** and **Open on X** buttons
 - Downloading Firefox, Zeeschuimer and FoxScroller, and collecting posts
 - Your chatbot
-- External links (Semrush, DataReportal, the tool lists on the cheat sheet)
+- External links (Semrush, DataReportal, the tool lists in the Methods & tool directory)
 
 ## Your saved work
 
