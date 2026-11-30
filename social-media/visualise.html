@@ -6,9 +6,11 @@
 <title>7 Visualise · Social media lab</title>
 <link rel="stylesheet" href="../assets/css/site.css">
 <style>
-.chartbox svg text { font-family: var(--display) !important; }
-.key label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.key input[type=color] { width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: none; cursor: pointer; }
+.chartbox svg text { font-family: var(--body) !important; }
+.chartbox svg text.lab-hidden { display: none; }
+.key label { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; cursor: pointer; line-height: 1.35; width: 100%; }
+.key label span { display: block; padding-top: 1px; }
+.key input[type=color] { width: 22px; height: 22px; margin: 0; padding: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: none; cursor: pointer; }
 .ctrl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 10px; }
 .ctrl .lab { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-right: 6px; }
 </style>
@@ -36,25 +38,25 @@
     </div>
     <div class="chartrow"><div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-alluvial"></div></div>
-    <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button><button type="button" class="btn small" data-rep="alluvial">Add it to my report</button></div>
     <p class="srcs">Alluvial diagram by <a href="https://www.rawgraphs.io/learning/how-to-make-an-alluvial-diagram" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/alluvialdiagram" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
   <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
     <p>Each small circle is an account, sized by the engagement its posts received (likes, reposts, replies, quotes and views), and grouped by actor type or by position. Which actors and positions get the most attention?</p>
-    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span></div>
+    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="cpLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span></div>
     <div class="chartrow"><div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-packing"></div></div>
-    <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button><button type="button" class="btn small" data-rep="packing">Add it to my report</button></div>
     <p class="srcs">Circle packing by <a href="https://www.rawgraphs.io/learning/how-to-make-a-circle-packing" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/circlepacking" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
   <section class="step"><header><span class="n">4</span><h2>Time-based graphs: positions over time</h2></header><div class="body">
     <p>How many posts take each position over time? Do positions shift around key events? Choose the kind of graph that shows it best.</p>
-    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="month" aria-pressed="false">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span></div>
+    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span></div>
     <div class="chartrow"><div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-bump"></div></div>
-    <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button><button type="button" class="btn small" data-rep="bump">Add it to my report</button></div>
     <p class="srcs" id="tSrc"></p>
   </div></section>
 
@@ -66,7 +68,7 @@
   </div></section>
 
   <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
-  <nav class="next" data-next="Verify"></nav>
+  <nav class="next" data-next="Write your report"></nav>
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
@@ -83,7 +85,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "day", tType: "bump", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -133,10 +135,30 @@ function key(id, cmap, onChange) {
 function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
 function render(el, impl, rows, types, mapping, vo) {
   const box = $("#" + el); box.innerHTML = "";
-  const W = Math.max(640, Math.min(1000, box.clientWidth - 30));
+  const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.max(420, Math.round(W * 0.55));
   const parsed = raw.parseDataset(rows, types);
-  try { raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: Math.max(420, Math.round(W * 0.55)), background: "#ffffff", ...vo } }).renderToDOM(box); }
-  catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
+  try {
+    raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: H, background: "#ffffff", marginTop: 24, marginRight: 24, marginBottom: 40, marginLeft: 44, ...vo } }).renderToDOM(box);
+    const svg = box.querySelector("svg"); /* scale the chart to fit its box */
+    if (svg) { svg.setAttribute("viewBox", `0 0 ${svg.getAttribute("width") || W} ${svg.getAttribute("height") || H}`); svg.style.width = "100%"; svg.style.height = "auto"; }
+  } catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
+}
+/* Hide chart labels: "all" keeps them, "none" hides them, "main" keeps the 5 biggest,
+   "nooverlap" keeps the biggest first and hides any label that would cover one already kept. */
+function tidyLabels(boxId, ranked, mode) {
+  const svg = $("#" + boxId + " svg"); if (!svg) return;
+  const rank = new Map(ranked.map((v, i) => [v, i]));
+  /* account names (@…) come last: they give way to the group names */
+  const rk = t => { const v = t.textContent.trim(); return rank.has(v) ? rank.get(v) : v.startsWith("@") ? 1e6 : -1; };
+  const texts = [...svg.querySelectorAll("text")].filter(t => rk(t) >= 0);
+  texts.sort((a, b) => rk(a) - rk(b));
+  const kept = [];
+  texts.forEach(t => {
+    const r = rk(t);
+    let hide = mode === "none" || (mode === "main" && r >= 5 && r < 1e6);
+    if (!hide && mode !== "all") { const b = t.getBoundingClientRect(); if (b.width && kept.some(k => !(b.right < k.left - 2 || b.left > k.right + 2 || b.bottom < k.top - 1 || b.top > k.bottom + 1))) hide = mode === "nooverlap"; if (!hide && b.width) kept.push(b); }
+    t.classList.toggle("lab-hidden", hide);
+  });
 }
 function drawAlluvial() {
   const top = topAccounts(12);
@@ -152,12 +174,30 @@ function drawAlluvial() {
 }
 function drawPacking() {
   const top = topAccounts(40), g = opt.cpGroup;
-  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "Other accounts", engagement: r.engagement }));
+  const named = topAccounts(10);
+  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "Other accounts", name: named.has(r.author) ? "@" + r.author : "", engagement: r.engagement }));
   const G = uniq(rows, "group"), cmap = colourMap(G);
-  render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", engagement: "number" },
-    { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["account"], config: { aggregation: ["csvDistinct"] } } },
+  render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", name: "string", engagement: "number" },
+    { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["name"], config: { aggregation: ["csvDistinct"] } } },
     { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true });
   key("packing", cmap);
+  /* bring the group names (actor types or positions) to the front, larger and with a white halo */
+  const svg = $("#packing svg");
+  if (svg) {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    let host = null;
+    [...svg.querySelectorAll("g[id] > text")].forEach(t => {
+      const name = t.textContent.trim(); if (!G.includes(name)) return;
+      const m = /translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(t.parentElement.getAttribute("transform") || "") || [0, 0, 0];
+      const c = t.cloneNode(true);
+      c.setAttribute("x", +m[1] + (+t.getAttribute("x") || 0)); c.setAttribute("y", +m[2] + (+t.getAttribute("y") || 0) + 2);
+      c.setAttribute("font-size", "13"); c.setAttribute("font-weight", "600"); c.setAttribute("fill", "#1B2326");
+      c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "4"); c.setAttribute("paint-order", "stroke"); c.setAttribute("stroke-linejoin", "round");
+      host = host || t.parentElement.parentElement; layer.appendChild(c); t.remove();
+    });
+    if (host) host.appendChild(layer);
+  }
+  tidyLabels("packing", G, opt.cpLabels);
 }
 const TSRC = {
   bump: ["Bump chart", "https://www.rawgraphs.io/learning/how-to-make-a-bump-chart", "bumpchart"],
@@ -179,9 +219,17 @@ function drawBump() {
   const vo = { colorScale: scale(N, cmap), showLegend: false };
   if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } }, { ...vo, streamsPadding: 2 });
   else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: "posts", config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
-  else if (T === "bar") render("bump", rawcharts.barchart, A, types, { bars: { value: "period" }, size: { value: "posts", config: { aggregation: "sum" } }, color: { value: "position", config: { aggregation: "csvDistinct" } }, series: { value: "position" } }, vo);
+  else if (T === "bar") {
+    /* one stacked bar per period: each position is a slice of the bar */
+    const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
+    const W = new Map(); A.forEach(a => { const r = W.get(a.period) || Object.fromEntries([["period", lab(a.period)], ...N.map(n => [n, 0])]); r[a.position] = a.posts; W.set(a.period, r); });
+    const wide = [...W.keys()].sort().map(p => W.get(p));
+    render("bump", rawcharts.barchartstacked, wide, { period: "string", ...Object.fromEntries(N.map(n => [n, "number"])) },
+      { stacks: { value: "period" }, bars: { value: N, config: { aggregation: N.map(() => "sum") } } }, { ...vo, SortXAxisBy: "Original", barsPadding: 0.15 });
+  }
   else render("bump", rawcharts.beeswarm, A, types, { xValue: { value: "period" }, size: { value: "posts" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
   key("bump", cmap);
+  if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
 }
 function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); }
 $$("[data-opt]").forEach(seg => {
@@ -189,7 +237,18 @@ $$("[data-opt]").forEach(seg => {
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { opt[name] = b.dataset.v; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
 });
 $("#palette").onchange = () => { opt.palette = $("#palette").value; store.set("vizPalette", opt.palette); drawAll(); };
-$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", new XMLSerializer().serializeToString(s), "image/svg+xml"); });
+$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", clean(s), "image/svg+xml"); });
+const clean = s => { const c = s.cloneNode(true); c.querySelectorAll("text.lab-hidden").forEach(t => t.remove()); c.querySelectorAll("text").forEach(t => t.setAttribute("font-family", "National Book, National, sans-serif")); return new XMLSerializer().serializeToString(c); };
+const REP_TITLES = { alluvial: () => "Actor types and positions (alluvial diagram)", packing: () => `Engagement by ${opt.cpGroup === "position" ? "position" : "type of actor"} (circle packing)`, bump: () => `Positions over time, per ${opt.bcPeriod} (${TSRC[opt.tType][0].toLowerCase()})` };
+$$("[data-rep]").forEach(b => b.onclick = () => {
+  const id = b.dataset.rep, s = $("#" + id + " svg"); if (!s) return LAB.toast("Upload your file first.");
+  const keyList = $$(`#key-${id} label`).map(l => ({ c: l.querySelector("input").value, t: l.textContent.trim() }));
+  const list = store.get("reportCharts", []);
+  if (list.length >= 6) return LAB.toast("Your report already has 6 charts. Remove one on the Report page first.");
+  list.push({ id: Date.now().toString(36), title: REP_TITLES[id](), svg: clean(s), key: keyList, note: "" });
+  if (!store.set("reportCharts", list)) return LAB.toast("This chart is too big to keep. Download it instead.");
+  LAB.toast("Added to your report");
+});
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 300); });
 
 /* ---------- chatbot requests ---------- */

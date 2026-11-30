@@ -32,7 +32,7 @@ const LAB = (() => {
   const PAGES = [
     ["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["platform.html", "2 Platform", "layers", "off"], ["query.html", "3 Query", "search"],
     ["collect.html", "4 Collect", "download"], ["read.html", "5 Read", "table", "off"], ["label.html", "6 Sample & classify", "tag"],
-    ["visualise.html", "7 Visualise", "chart"], ["report.html", "8 Verify", "check"], ["resources.html", "Resources", "book"],
+    ["visualise.html", "7 Visualise", "chart"], ["report.html", "8 Report", "check"], ["resources.html", "Resources", "book"],
   ];
   const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
   function chrome() {

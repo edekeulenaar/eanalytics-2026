@@ -24,7 +24,10 @@
 .legend input { width: 18px; height: 18px; accent-color: var(--deep); flex: none; }
 .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; flex: none; }
 .legend label.off { color: var(--ink-3); text-decoration: line-through; }
-.types { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font-size: 14.5px; align-items: center; }
+.types { margin-top: 18px; padding: 14px 18px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--surface-2); }
+.types .kt { display: flex; gap: 8px; align-items: center; font: 600 16px var(--display); color: var(--deep); margin-bottom: 10px; }
+.types .kg { display: grid; grid-template-columns: repeat(auto-fill, 200px minmax(190px, 1fr)); gap: 9px 14px; align-items: center; font-size: 14.5px; color: var(--ink-2); }
+.types .kg > .tk { justify-self: start; }
 .types .tk { font-family: var(--form); font-size: 13.5px; }
 textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
 .checks { margin-top: 12px; }
@@ -46,17 +49,19 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
     <p>Each colour is one part of the query. Untick a part to leave it out; tick it again to bring it back. Hover over a part to see what it does.</p>
     <div class="colored" id="colored"></div>
     <div class="legend" id="legend"></div>
-    <div class="types">
-      <b style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)">Key</b>
-      <span class="tk new">search term you added</span>
-      <span class="tk user"><span class="pre">@</span>username</span>
-      <span class="tk user"><span class="pre">from:</span>posts by an account</span>
-      <span class="tk user"><span class="pre">to:</span>replies to an account</span>
-      <span class="tk excl">left-out term</span>
-      <span class="tk filter">filter</span>
-      <span class="tk time">timeframe</span>
-      <span class="tk op">OR</span><span class="small muted">either term</span>
-      <span class="tk op and">AND</span><span class="small muted">both parts</span>
+    <div class="types" role="group" aria-labelledby="keyTitle">
+      <div class="kt" id="keyTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Key: what the styles in your query mean</div>
+      <div class="kg">
+        <span class="tk new">search term you added</span><span>a word you typed yourself</span>
+        <span class="tk user"><span class="pre">@</span>username</span><span>posts that mention an account</span>
+        <span class="tk user"><span class="pre">from:</span>account</span><span>posts by an account</span>
+        <span class="tk user"><span class="pre">to:</span>account</span><span>replies to an account</span>
+        <span class="tk excl">left-out term</span><span>posts with this word are left out</span>
+        <span class="tk filter">filter</span><span>a rule, such as language or no links</span>
+        <span class="tk time">timeframe</span><span>the dates the search covers</span>
+        <span class="tk op">OR</span><span>either term is enough</span>
+        <span class="tk op and">AND</span><span>both parts must be in the post</span>
+      </div>
     </div>
     
     <label class="f" for="qtext" style="margin-top:20px">Edit the query here</label>
