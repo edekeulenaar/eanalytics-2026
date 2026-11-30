@@ -214,7 +214,7 @@ function removeGroup(q, gi) {
 function addGroup(q, gi) {
   const g = GROUPS[gi], terms = g.terms.map(t => /\s/.test(t) && !/^(from:|to:|@)/.test(t) ? `"${t}"` : t);
   const m = q.match(/(\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+))+$/), tail = m ? m[0] : "", body = m ? q.slice(0, -tail.length) : q;
-  if (g.anchor || g.optional) return `${body} AND (${terms.join(" OR ")})${tail}`.trim();
+  if (g.anchor || g.optional) return `${body} (${terms.join(" OR ")})${tail}`.trim();
   /* put the terms back into the bracket of their home group, if it is still there */
   const home = g.home ? GROUPS.find(x => x.label === g.home) : null;
   if (home) {

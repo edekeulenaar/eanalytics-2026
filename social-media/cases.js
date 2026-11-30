@@ -326,12 +326,15 @@ const TALIBAN_ACCOUNTS = ["Zabehulah_M33", "MoFA_Afg", "moiafghanistan", "afghan
 const CASE_UPDATES = {
   syria: {
     rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future violence?",
-    master: `(((بقايا OR نصيريون OR "الطائفة العلوية" OR العلويون) (${SYRIA_ACCOUNTS.map(a => "from:" + a).join(" OR ")})) OR (bio:alawite OR bio_name:alawite OR bio:علوي OR bio_name:علوي)) (place_country:SY OR place:Latakia OR place:Tartus OR place:Jableh OR place:Baniyas) since:2025-03-01`,
+    /* Two short halves: (1) the government and its supporters on Alawites; (2) Alawite profiles on the government.
+       No location filter by default: it only keeps geotagged posts, and government accounts rarely geotag. */
+    master: `(((العلويين OR العلويون OR "الطائفة العلوية" OR نصيريون OR بقايا) (${SYRIA_ACCOUNTS.slice(0, 10).map(a => "from:" + a).join(" OR ")})) OR ((bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR "السلطة الجديدة"))) since:2025-03-01`,
     colorGroups: [
-      { label: "Terms for the Alawite community, used by the government and its supporters", terms: ["بقايا", "نصيريون", "الطائفة العلوية", "العلويون"] },
+      { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا"] },
       { label: "The Syrian government and its supporters (accounts)", terms: SYRIA_ACCOUNTS.map(a => "from:" + a) },
-      { label: "Alawite communities (words in the profile)", terms: ["bio:alawite", "bio_name:alawite", "bio:علوي", "bio_name:علوي"] },
-      { label: "Location: Syria and the Syrian coast", terms: ["place_country:SY", "place:Latakia", "place:Tartus", "place:Jableh", "place:Baniyas"], anchor: true }
+      { label: "Alawite communities (words in the profile)", terms: ["bio:علوي", "bio_name:علوي", "bio:alawite", "bio_name:alawite"] },
+      { label: "Words for the government and its forces", terms: ["الحكومة", "الشرع", "الجولاني", "الأمن العام", "السلطة الجديدة"] },
+      { label: "Optional: only posts tagged in Syria (few posts carry a location tag)", terms: ["place_country:SY"], optional: true }
     ],
     timeTip: "Posts from 1 March 2025, just before the coastal violence. Change the date to compare periods.",
     actorHint: "Government or government supporter; Alawite community member; other.",
@@ -399,7 +402,7 @@ const CASE_UPDATES = {
   },
   caucasus: {
     rq: "How have Azerbaijani and Armenian sentiments about one another changed since the TRIPP accords?",
-    master: `((Ermənilər OR Ermənistan OR TRIPP) place_country:AZ) OR ((Ադրբեջանցիներ OR Азербайджанцы OR Азербайджан) place_country:AM) since:2025-08-08`,
+    master: `(((Ermənilər OR Ermənistan OR TRIPP) place_country:AZ) OR ((Ադրբեջանցիներ OR Азербайджанцы OR Азербайджан) place_country:AM)) since:2025-08-08`,
     colorGroups: [
       { label: "Azerbaijani posts about Armenians and TRIPP", terms: ["Ermənilər", "Ermənistan", "TRIPP"] },
       { label: "Location: Azerbaijan", terms: ["place_country:AZ"] },
@@ -423,7 +426,7 @@ const CASE_UPDATES = {
   },
   bougainville: {
     rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
-    master: `(Bougainville ("Melanesian Framework" OR independence OR "Kuri Resolution" OR sovereignty OR freedom OR secession) (place_country:AU OR place_country:PG OR place_country:ID)) OR ((Bougainville OR Bogenvil) (indipendens OR fridom) place_country:PG) OR (Bougainville ("Kerangka Kerja Melanesia" OR kemerdekaan OR "Resolusi Kuri" OR kedaulatan OR kebebasan OR "pemisahan diri") place_country:ID)`,
+    master: `((Bougainville ("Melanesian Framework" OR independence OR "Kuri Resolution" OR sovereignty OR freedom OR secession) (place_country:AU OR place_country:PG OR place_country:ID)) OR ((Bougainville OR Bogenvil) (indipendens OR fridom) place_country:PG) OR (Bougainville ("Kerangka Kerja Melanesia" OR kemerdekaan OR "Resolusi Kuri" OR kedaulatan OR kebebasan OR "pemisahan diri") place_country:ID))`,
     colorGroups: [
       { label: "Place: Bougainville", terms: ["Bougainville", "Bogenvil"] },
       { label: "English terms for the independence process", terms: ["Melanesian Framework", "independence", "Kuri Resolution", "sovereignty", "freedom", "secession"] },
