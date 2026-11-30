@@ -179,7 +179,7 @@ function colorize(q, chk) {
   }).join(" ");
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const KEY = "master4:" + (c ? c.id : "none");
+const KEY = "master5:" + (c ? c.id : "none");
 const ta = $("#qtext");
 function present(gi, q) { const have = new Set(tokens(q).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
 function refresh() {
