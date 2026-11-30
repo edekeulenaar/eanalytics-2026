@@ -1,6 +1,8 @@
 name = "eanalytics-2026-bench"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+# keep the keys Emillie added in the dashboard when redeploying
+keep_vars = true
 
 # Created with: npx wrangler kv namespace create BENCH  (then paste the id below)
 [[kv_namespaces]]
