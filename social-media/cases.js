@@ -403,12 +403,11 @@ const CASE_UPDATES = {
   },
   caucasus: {
     rq: "How have Azerbaijani and Armenian sentiments about one another changed since the TRIPP accords?",
-    master: `(((Ermənilər OR Ermənistan OR TRIPP) place_country:AZ) OR ((Ադրբեջանցիներ OR Азербайджанцы OR Азербайджан) place_country:AM)) since:2025-08-08`,
+    /* Emillie's tested query (30 Nov), with outer brackets so the date applies to both halves. */
+    master: `((erməni OR ermənilər OR Ermənistan OR Ermənistanın OR Ermənistana OR Paşinyan) OR (Ադրբեջան OR Ադրբեջանի OR ադրբեջանցիներ OR ադրբեջանցի OR Ալիև)) since:2025-08-08`,
     colorGroups: [
-      { label: "Azerbaijani posts about Armenians and TRIPP", terms: ["Ermənilər", "Ermənistan", "TRIPP"] },
-      { label: "Location: Azerbaijan", terms: ["place_country:AZ"] },
-      { label: "Armenian posts about Azerbaijanis", terms: ["Ադրբեջանցիներ", "Азербайджанцы", "Азербайджан"] },
-      { label: "Location: Armenia", terms: ["place_country:AM"] }
+      { label: "Azerbaijani users on Armenia and Armenians", terms: ["erməni", "ermənilər", "Ermənistan", "Ermənistanın", "Ermənistana", "Paşinyan"] },
+      { label: "Armenian users on Azerbaijan and Azerbaijanis", terms: ["Ադրբեջան", "Ադրբեջանի", "ադրբեջանցիներ", "ադրբեջանցի", "Ալիև"] }
     ],
     timeTip: "Posts since 8 August 2025, when the TRIPP declaration was signed.",
     actorHint: "Armenian actor; Azerbaijani actor.",

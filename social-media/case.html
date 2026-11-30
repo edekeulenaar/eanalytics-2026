@@ -54,8 +54,8 @@ function openOwn() {
 $("#saveOwn").onclick = () => {
   const u = { name: $("#cn").value.trim(), description: $("#cd").value.trim(), rq: $("#cr").value.trim(), query: $("#cq").value.trim() };
   if (!u.name || !u.rq) { $("#ownMsg").className = "msg err"; $("#ownMsg").textContent = "Give your case a name and a research question."; return; }
-  store.set("customCase", u); store.del && store.del("master8:custom");
-  try { localStorage.removeItem("ea26-sm:master8:custom"); } catch {}
+  store.set("customCase", u); store.del && store.del("master9:custom");
+  try { localStorage.removeItem("ea26-sm:master9:custom"); } catch {}
   $("#ownBox").hidden = true; pick("custom", true);
 };
 function pick(id, scroll) {
