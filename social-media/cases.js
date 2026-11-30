@@ -6,7 +6,10 @@
    `countries`: ISO 3166-1 numeric codes for the map. `cc`: country codes for links. */
 const CASES = [
   {
-    id: "syria", region: "Middle East", short: "Syria",
+    id: "syria",
+    master: "(فلول OR النصيرية OR نصيرية OR العلويين OR \"الطائفة العلوية\" OR \"الأمن العام\" OR الجولاني) AND (الساحل OR اللاذقية OR جبلة OR طرطوس OR بانياس OR سوريا) lang:ar since:2025-03-01 -filter:links",
+    colorGroups: [{"label": "Terms for the Alawite community", "terms": ["فلول", "النصيرية", "نصيرية", "العلويين", "الطائفة العلوية"]}, {"label": "Terms for the government forces", "terms": ["الأمن العام", "الجولاني"], "home": "Terms for the Alawite community"}, {"label": "Place: the Syrian coast", "terms": ["الساحل", "اللاذقية", "جبلة", "طرطوس", "بانياس", "سوريا"], "anchor": true}],
+    timeTip: "Posts from 1 March 2025, just before the coastal violence. Change the date to compare periods.", region: "Middle East", short: "Syria",
     title: "Syria: Alawite communities and government supporters",
     lonlat: [35.9, 35.4], countries: ["760"],
     cc: [["sy", "Syria", "syria"]],
@@ -40,12 +43,15 @@ const CASES = [
     extra: "Telegram: start from the channels named in the SEEN/CIR study (for example, \"Zeno Yasser Al-Mahameed Network\") and expand by forwards."
   },
   {
-    id: "colombia", region: "South America", short: "Colombia: peace process",
+    id: "colombia",
+    master: "(\"acuerdo de paz\" OR \"acuerdos de paz\" OR \"proceso de paz\" OR \"paz total\" OR JEP OR \"firmantes de paz\" OR to:PactoHistorico) AND Colombia since:2026-05-31 -filter:links",
+    colorGroups: [{"label": "The topic: the peace process", "terms": ["acuerdo de paz", "acuerdos de paz", "proceso de paz", "paz total", "JEP", "firmantes de paz", "to:PactoHistorico"]}, {"label": "Optional: only posts by these accounts", "terms": ["from:ABDELAESPRIELLA", "from:PactoHistorico"], "optional": true}, {"label": "Place: Colombia (always keep it)", "terms": ["Colombia"], "anchor": true}],
+    timeTip: "Posts since the first round of the 2026 presidential election (31 May 2026). Change it if you need another period.", region: "South America", short: "Colombia: peace process",
     title: "Colombia: right- and left-wing conversations about the peace process",
     lonlat: [-74.1, 4.6], countries: ["170"],
     cc: [["co", "Colombia", "colombia"]],
     summary: "Abelardo de la Espriella was elected president in June 2026 and took office in August. This case follows how the right and the left talk about the 2016 peace accords since then.",
-    rq: "How have online conversations about the peace accords developed since De la Espriella's election?",
+    rq: "How have online sentiments about the Colombian peace accords changed since the 2026 elections?",
     platforms: [
       { name: "X", why: "Main venue for Colombian political debate, with the deepest research baseline." },
       { name: "TikTok", why: "An option." }
@@ -75,7 +81,10 @@ const CASES = [
     extra: "Add the period dates to each query to compare the campaign, the president-elect period and the first months in office."
   },
   {
-    id: "colombia-un", region: "South America", short: "Colombia: UN Mission",
+    id: "colombia-un",
+    master: "(\"Misión de Verificación\" OR \"Misión de la ONU\" OR \"ONU en Colombia\" OR to:MisionONUCol OR @MisionONUCol) AND Colombia -filter:links",
+    colorGroups: [{"label": "The topic: the UN Verification Mission", "terms": ["Misión de Verificación", "Misión de la ONU", "ONU en Colombia"]}, {"label": "The Mission's account", "terms": ["to:MisionONUCol", "@MisionONUCol"], "home": "The topic: the UN Verification Mission"}, {"label": "Place: Colombia (always keep it)", "terms": ["Colombia"], "anchor": true}],
+    timeTip: "No date set. Add one to focus on a moment, for example a Security Council meeting or the October 2026 mandate renewal.", region: "South America", short: "Colombia: UN Mission",
     title: "Colombia: the UN Verification Mission",
     lonlat: [-75.6, 6.2], countries: ["170"],
     cc: [["co", "Colombia", "colombia"]],
@@ -95,7 +104,10 @@ const CASES = [
     extra: "Useful moments to compare: Security Council meetings on Colombia (quarterly) and the mandate renewal in October 2026. Miroslav Jenča is the Special Representative."
   },
   {
-    id: "venezuela", region: "South America", short: "Venezuela",
+    id: "venezuela",
+    master: "(\"gobierno interino\" OR transición OR \"transición democrática\" OR elecciones) AND (Trump OR Rubio OR Washington OR \"casa blanca\") AND (legítimo OR ilegítimo OR tutelada OR protectorado OR colonia OR secuestro OR liberación OR libertad OR vendepatria OR escuálidos OR guarimberos OR pitiyanqui OR \"rodilla en tierra\" OR \"secuestro de Maduro\" OR enchufados OR boliburgueses OR narcorégimen OR \"la tiranía\" OR \"hasta el final\") AND Venezuela since:2026-01-03 -filter:links",
+    colorGroups: [{"label": "The topic: the democratic transition", "terms": ["gobierno interino", "transición", "transición democrática", "elecciones"]}, {"label": "The topic: the US role", "terms": ["Trump", "Rubio", "Washington", "casa blanca"]}, {"label": "Qualifiers: how people judge it", "terms": ["legítimo", "ilegítimo", "tutelada", "protectorado", "colonia", "secuestro", "liberación", "libertad", "vendepatria"]}, {"label": "Political vernacular: left-wing (chavista)", "terms": ["escuálidos", "guarimberos", "pitiyanqui", "rodilla en tierra", "secuestro de Maduro"], "home": "Qualifiers: how people judge it"}, {"label": "Political vernacular: right-wing (opposition)", "terms": ["enchufados", "boliburgueses", "narcorégimen", "la tiranía", "hasta el final"], "home": "Qualifiers: how people judge it"}, {"label": "Place: Venezuela (always keep it)", "terms": ["Venezuela"], "anchor": true}],
+    timeTip: "Posts since 3 January 2026, the day Maduro was captured. Change it if you need another period.", region: "South America", short: "Venezuela",
     title: "Venezuela: legitimacy of the US-led democratic transition",
     lonlat: [-66.9, 10.5], countries: ["862"],
     cc: [["ve", "Venezuela", "venezuela"]],
@@ -121,7 +133,10 @@ const CASES = [
     extra: ""
   },
   {
-    id: "centralasia", region: "Central Asia", short: "Kyrgyzstan · Tajikistan",
+    id: "centralasia",
+    master: "(Баткен OR Ворух OR Исфара OR граница OR \"договор о границе\" OR \"чек ара\" OR сарҳад) AND (Кыргызстан OR Таджикистан OR Қирғизистон OR Тоҷикистон OR Kyrgyzstan OR Tajikistan) since:2025-03-01 -filter:links",
+    colorGroups: [{"label": "The topic: the border", "terms": ["Баткен", "Ворух", "Исфара", "граница", "договор о границе", "чек ара", "сарҳад"]}, {"label": "Place: Kyrgyzstan and Tajikistan (always keep it)", "terms": ["Кыргызстан", "Таджикистан", "Қирғизистон", "Тоҷикистон", "Kyrgyzstan", "Tajikistan"], "anchor": true}],
+    timeTip: "Posts since March 2025, when the border treaty was signed. Change it to look at the 2021 or 2022 clashes.", region: "Central Asia", short: "Kyrgyzstan · Tajikistan",
     title: "Kyrgyzstan and Tajikistan: the border conflict",
     lonlat: [70.6, 40.0], countries: ["417", "762"],
     cc: [["kg", "Kyrgyzstan", "kyrgyzstan"], ["tj", "Tajikistan", "tajikistan"]],
@@ -152,7 +167,10 @@ const CASES = [
     extra: "Reference outlets for the Telegram seed list (useful as nodes, not as opinion content): Kaktus.media, 24.kg, Turmush (Kyrgyz); Asia-Plus, Khovar, Avesta (Tajik)."
   },
   {
-    id: "afghanistan", region: "South Asia", short: "Afghanistan",
+    id: "afghanistan",
+    master: "(\"آموزش دختران\" OR \"حقوق زنان\" OR \"حقوق شرعی زنان\" OR \"آپارتاید جنسیتی\" OR #LetAfghanGirlsLearn OR \"girls' education\") AND (افغانستان OR Afghanistan OR \"امارت اسلامی\") -filter:links",
+    colorGroups: [{"label": "The topic: women's rights and girls' education", "terms": ["آموزش دختران", "حقوق زنان", "حقوق شرعی زنان", "آپارتاید جنسیتی", "#LetAfghanGirlsLearn", "girls' education"]}, {"label": "Optional: only posts by the Taliban spokesperson", "terms": ["from:Zabehulah_M33"], "optional": true}, {"label": "Place: Afghanistan (always keep it)", "terms": ["افغانستان", "Afghanistan", "امارت اسلامی"], "anchor": true}],
+    timeTip: "No date set. Add one to focus on a period, for example after a new decree.", region: "South Asia", short: "Afghanistan",
     title: "Afghanistan: women's rights, the Taliban and rights supporters",
     lonlat: [69.2, 34.5], countries: ["004"],
     cc: [["af", "Afghanistan", "afghanistan"]],
@@ -180,7 +198,10 @@ const CASES = [
     extra: "Comparison with policy on the ground: set the online claims against the de facto authorities' decrees (for example, the 2024 Law on the Promotion of Virtue and Prevention of Vice) and UNAMA human rights updates."
   },
   {
-    id: "caucasus", region: "South Caucasus", short: "Armenia · Azerbaijan",
+    id: "caucasus",
+    master: "(TRIPP OR \"маршрут Трампа\" OR \"Zəngəzur dəhlizi\" OR \"Зангезурский коридор\" OR \"sülh sazişi\" OR \"խաղաղության պայմանագիր\") AND (Հայաստան OR Ադրբեջան OR Azərbaycan OR Ermənistan OR Армения OR Азербайджан) since:2025-08-08 -filter:links",
+    colorGroups: [{"label": "The topic: the peace deal and TRIPP", "terms": ["TRIPP", "маршрут Трампа", "Zəngəzur dəhlizi", "Зангезурский коридор", "sülh sazişi", "խաղաղության պայմանագիր"]}, {"label": "Place: Armenia and Azerbaijan (always keep it)", "terms": ["Հայաստան", "Ադրբեջան", "Azərbaycan", "Ermənistan", "Армения", "Азербайджан"], "anchor": true}],
+    timeTip: "Posts since 8 August 2025, when the TRIPP declaration was signed. Change it to compare with before.", region: "South Caucasus", short: "Armenia · Azerbaijan",
     title: "Caucasus: Armenian and Azerbaijani conversations about each other and TRIPP",
     lonlat: [46.2, 40.0], countries: ["051", "031"],
     cc: [["am", "Armenia", "armenia"], ["az", "Azerbaijan", "azerbaijan"]],
@@ -209,7 +230,10 @@ const CASES = [
     extra: "Telegram seed channels (from published research): Bez Tormozov and Caliber (pro-government Azerbaijani); Rybar, Colonelcassad, WarGonzo (Russian channels that cover Armenia). Use DFRLab's 2023 study as the pre-accord baseline."
   },
   {
-    id: "sudan", region: "East Africa", short: "Sudan",
+    id: "sudan",
+    master: "(\"وقف إطلاق النار\" OR هدنة OR مفاوضات OR \"منبر جدة\" OR الرباعية OR \"لا للحرب\" OR \"حكم مدني\") AND (الجيش OR \"الدعم السريع\" OR صمود) AND (السودان OR الفاشر OR الخرطوم) lang:ar -filter:links",
+    colorGroups: [{"label": "The topic: conditions for peace", "terms": ["وقف إطلاق النار", "هدنة", "مفاوضات", "منبر جدة", "الرباعية", "لا للحرب", "حكم مدني"]}, {"label": "The actors", "terms": ["الجيش", "الدعم السريع", "صمود"]}, {"label": "Place: Sudan (always keep it)", "terms": ["السودان", "الفاشر", "الخرطوم"], "anchor": true}],
+    timeTip: "No date set. Add one to compare periods, for example before and after the fall of El Fasher.", region: "East Africa", short: "Sudan",
     title: "Sudan: conditions for peace",
     lonlat: [32.5, 15.6], countries: ["729"],
     cc: [["sd", "Sudan", "sudan"]],
@@ -235,6 +259,7 @@ const CASES = [
   },
   {
     id: "bougainville", region: "Oceania", short: "Bougainville",
+    timeTip: "No date set. Add one to focus on a moment, for example since the tabling in Parliament on 27 August 2026.",
     /* Emillie's starting query (29 Nov). Fixed a missing quote and OR after "One Papua New Guinea".
        Indonesian terms added as a draft, to be checked. */
     master: `("independence" OR "Kuri Resolution" OR Toroama OR "Me'ekamui" OR "free Bougainville" OR indipendens OR independens OR fridom OR "national unity" OR "secession" OR "break up" OR "one PNG" OR "One Papua New Guinea" OR "Melanesian Framework" OR Australia OR Albanese OR Canberra OR Panguna OR "Pacific security" OR kemerdekaan OR merdeka OR "Papua Nugini") AND (Bougainville OR Bogenvil) -filter:links`,
@@ -244,7 +269,7 @@ const CASES = [
       { label: "Anti-independence terms", terms: ["national unity", "secession", "break up", "one PNG", "One Papua New Guinea", "Melanesian Framework"] },
       { label: "Terms relevant to Australian actors", terms: ["Australia", "Albanese", "Canberra", "Panguna", "Pacific security"] },
       { label: "Indonesian terms (draft)", terms: ["kemerdekaan", "merdeka", "Papua Nugini"] },
-      { label: "Place-anchoring terms", terms: ["Bougainville", "Bogenvil"], anchor: true }
+      { label: "Place: Bougainville (always keep it)", terms: ["Bougainville", "Bogenvil"], anchor: true }
     ],
     title: "Bougainville: the independence process",
     lonlat: [155.4, -6.2], countries: ["598"],

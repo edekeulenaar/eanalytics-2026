@@ -67,6 +67,7 @@
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
 <script src="cases.js"></script>
 <script src="demo.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
@@ -185,6 +186,7 @@ $("#dl").onclick = async () => {
   const cols = [...ds.cols.filter(cn => !["sampled", "Actor", "Position"].includes(cn)), "sampled", "Actor", "Position"];
   LAB.download(LAB.fileName("sample tagged"), LAB.toCSV(rows, cols), "text/csv");
   const n = Object.keys(codes).length;
+  LAB.done("label.html");
   $("#dmsg").className = "msg ok"; $("#dmsg").textContent = `Downloaded ${nf(rows.length)} posts, ${n} with your codes.`;
 };
 

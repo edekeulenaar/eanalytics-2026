@@ -25,6 +25,7 @@ def page(title, desc, body, extra=""):
 {extra}
 {body}
 </main>
+<script src="../assets/js/ui.js"></script>
 <script src="../social-media/lab.js"></script>
 </body>
 </html>

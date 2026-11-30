@@ -30,20 +30,21 @@ const LAB = (() => {
 
   /* ---------- page chrome ---------- */
   const PAGES = [
-    ["index.html", "Start"], ["case.html", "1 Case"], ["platform.html", "2 Platform", "off"], ["query.html", "3 Queries"],
-    ["collect.html", "4 Collect"], ["read.html", "5 Read", "off"], ["label.html", "6 Sample & classify"],
-    ["visualise.html", "7 Visualise"], ["report.html", "8 Verify"], ["resources.html", "Resources"],
+    ["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["platform.html", "2 Platform", "layers", "off"], ["query.html", "3 Query", "search"],
+    ["collect.html", "4 Collect", "download"], ["read.html", "5 Read", "table", "off"], ["label.html", "6 Sample & classify", "tag"],
+    ["visualise.html", "7 Visualise", "chart"], ["report.html", "8 Verify", "check"], ["resources.html", "Resources", "book"],
   ];
+  const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
   function chrome() {
     const inLab = /\/social-media\//.test(location.pathname);
     const base = inLab ? "" : "../social-media/";
     const here = inLab ? (location.pathname.split("/").pop() || "index.html") : "resources.html";
-    const top = document.createElement("div");
-    top.innerHTML = `<div class="band"></div><div class="top"><div class="in">
-      <a class="brand" href="../">eAnalytics 2026<small>Social media lab</small></a>
-      <nav class="nav" aria-label="Steps">${PAGES.map(([h, t, off]) => `<a href="${base}${h}"${h === here ? ' aria-current="page"' : ""}${off ? ' class="off" title="Optional for this short exercise"' : ""}>${t}</a>`).join("")}</nav>
-    </div></div>`;
-    document.body.prepend(...top.childNodes);
+    const c = curCase();
+    if (typeof UI !== "undefined") {
+      UI.sidebar({ title: "Social media lab", pages: PAGES, here, base, caseLabel: c ? esc(c.short) : "", isDone: h => store.get("done:" + h, false),
+        other: [base + "../benchmarking/", "Go to the benchmarking exercise", "scale"] });
+      UI.sectionIcons();
+    }
     const foot = document.createElement("footer");
     foot.className = "foot";
     foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
@@ -221,5 +222,5 @@ const LAB = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  return { done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

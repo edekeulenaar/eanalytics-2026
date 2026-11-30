@@ -53,6 +53,7 @@
   <nav class="next"></nav>
 </main>
 <script src="cases.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
@@ -78,7 +79,7 @@ function report() {
   return ["SOCIAL MEDIA ANALYSIS REPORT", new Date().toISOString().slice(0, 10), "",
     ...titles.flatMap((t, i) => [`${i + 1}. ${t.toUpperCase()}`, $("#r" + (i + 1)).value.trim() || "(not filled in)", ""])].join("\n");
 }
-$("#copy").onclick = () => LAB.copy(report(), "Report copied");
+$("#copy").onclick = () => { LAB.copy(report(), "Report copied"); LAB.done("report.html"); };
 $("#dl").onclick = () => LAB.download("social-media-report.txt", report());
 </script>
 </body>

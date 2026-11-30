@@ -9,7 +9,7 @@
 <body>
 <main class="wrap">
   <h1><span class="n">1</span> · Choose a case study</h1>
-  <p class="lede">Your group picks one case study. Click it on the map or in the list to read its research question, the platforms that matter and the actors involved.</p>
+  <p class="lede">Your group picks one case study. Click it on the map or in the list to read what it is about and its research question.</p>
 
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
@@ -22,6 +22,7 @@
 <script src="../assets/vendor/topojson-client-3.1.0.min.js"></script>
 <script src="../assets/vendor/world-atlas-110m.js"></script>
 <script src="cases.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
@@ -36,6 +37,7 @@ function renderCases() {
 }
 function pick(id, scroll) {
   store.set("case", id);
+  LAB.done("case.html"); if (typeof UI !== "undefined") UI.setCase(esc(LAB.curCase().short));
   renderCases(); renderChosen(); markMap();
   if (scroll) $("#chosen").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -47,12 +49,6 @@ function renderChosen() {
     <p>${esc(c.summary)}</p>
     <h3>Research question</h3>
     <p>${esc(c.rq)}</p>
-    <h3>Platforms</h3>
-    <ul>${c.platforms.map(p => `<li><b>${esc(p.name)}</b>: ${esc(p.why)}</li>`).join("")}</ul>
-    ${c.gap ? `<p class="small muted">Gap: ${esc(c.gap)}</p>` : ""}
-    <h3>Actors</h3>
-    <ul>${c.groups.map(g => `<li>${esc(g.name)}</li>`).join("")}</ul>
-    <p class="small muted">Within your group, each person or pair follows one actor.</p>
     <div class="see"><b>Saved.</b> Your group works on this case.</div>
   </div>`;
 }

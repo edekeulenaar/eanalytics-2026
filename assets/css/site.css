@@ -19,6 +19,16 @@
 @font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-Italic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Quattro"; src: url("../fonts/iAWriterQuattroS-BoldItalic.woff2") format("woff2"), local("iA Writer Quattro S"); font-weight: 700; font-style: italic; font-display: swap; }
 
+@font-face { font-family: "New Spirit"; src: url("../fonts/NewSpirit-Light.woff2") format("woff2"), local("New Spirit Light"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "New Spirit"; src: url("../fonts/NewSpirit-Regular.woff2") format("woff2"), local("New Spirit Regular"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "New Spirit"; src: url("../fonts/NewSpirit-Medium.woff2") format("woff2"), local("New Spirit Medium"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "New Spirit"; src: url("../fonts/NewSpirit-SemiBold.woff2") format("woff2"), local("New Spirit SemiBold"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "New Spirit"; src: url("../fonts/NewSpirit-Bold.woff2") format("woff2"), local("New Spirit Bold"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "National Book"; src: url("../fonts/National-Book.woff2") format("woff2"), local("Test National Book"), local("TestNational-Book"), local("National Book"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "National Book"; src: url("../fonts/National-BookItalic.woff2") format("woff2"), local("Test National Book Italic"), local("TestNational-BookItalic"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "National Book"; src: url("../fonts/National-Medium.woff2") format("woff2"), local("Test National Medium"), local("TestNational-Medium"); font-weight: 500 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "National Book"; src: url("../fonts/National-Bold.woff2") format("woff2"), local("Test National Bold"), local("TestNational-Bold"); font-weight: 700; font-style: normal; font-display: swap; }
+
 :root {
   --slate: #314349;
   --deep: #2F555D;
@@ -39,8 +49,8 @@
   --good: #2F7D4F;
   --bad: #B3261E;
 
-  --display: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --body: "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "New Spirit", Georgia, serif;
+  --body: "National Book", "National", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --form: "Quattro", ui-monospace, Menlo, monospace;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
@@ -204,7 +214,7 @@ footer.foot .dot { display: inline-block; width: 10px; height: 10px; border-radi
 
 /* interface text (labels, nav, buttons, tables, numbers) uses the heading face */
 .nav a, .brand small, .btn, label.f, .msg, .k, .case .k, .side .k, .card .k, .stat .k, th, .tbc, .next .go span, .next .back,
-.step > header .n, ol.steps > li::before, footer.foot, .toast, .qlist .g, details.more > summary, .card .go { font-family: var(--display); }
+.step > header .n, ol.steps > li::before, footer.foot, .toast, .qlist .g, details.more > summary, .card .go { font-family: var(--body); }
 body { font-size: 17.5px; }
 
 @media (max-width: 640px) {
@@ -297,3 +307,45 @@ ol.steps > li.off h2 a, ol.steps > li.off p { color: var(--ink-3); }
 .key span { display: inline-flex; align-items: center; gap: 6px; }
 .key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .srcs { font-size: 14px; color: var(--ink-3); margin-top: 6px; }
+
+/* ---- 30 Nov: New Spirit headings, sidebar, icons ---- */
+h1, h2, .brand, .case .t, .chosen .t, .stat .v, .next .go, ol.steps h2, .card h2, .side .w, .method .w, .qn, .sn-brand { font-family: var(--display); font-weight: 600; letter-spacing: -0.005em; }
+h1 { font-weight: 600; }
+h3 { font-family: var(--body); }
+.sic { color: var(--teal); display: inline-flex; transform: translateY(3px); }
+.step > header { align-items: center; }
+.step > header .n { transform: none; }
+.card .ci { width: 44px; height: 44px; border-radius: 12px; background: var(--tint); color: var(--deep); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+ol.steps h2 .ic { color: var(--teal); margin-right: 6px; transform: translateY(3px); }
+
+body.has-side .top, body.has-side > .band { display: none; }
+.side-nav { position: fixed; left: 0; top: 0; bottom: 0; width: 264px; background: var(--surface); border-right: 1px solid var(--rule); padding: 18px 14px; overflow-y: auto; z-index: 40; transition: transform .2s; box-shadow: inset 0 5px 0 var(--teal); }
+.sn-head { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 14px; position: relative; }
+.sn-brand { font-size: 20px; color: var(--ink); text-decoration: none; }
+.sn-sub { font-size: 13px; color: var(--ink-3); }
+.sn-x { position: absolute; right: 0; top: 2px; border: 0; background: none; color: var(--ink-3); cursor: pointer; padding: 6px; border-radius: 6px; }
+.sn-x:hover { background: var(--surface-2); }
+.sn-case { display: flex; gap: 8px; align-items: flex-start; margin: 0 4px 12px; padding: 10px 12px; border-radius: 10px; background: var(--tint); color: var(--deep); font-size: 14px; line-height: 1.35; }
+.sn-case .ic { flex: none; margin-top: 1px; }
+.sn-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.sn-list li { margin: 0; }
+.sn-list a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; color: var(--ink-2); text-decoration: none; font-size: 15px; }
+.sn-list a .ic { color: var(--teal); flex: none; }
+.sn-list a:hover { background: var(--surface-2); color: var(--ink); }
+.sn-list a.on { background: var(--surface-2); color: var(--ink); box-shadow: inset 3px 0 0 var(--orange); }
+.sn-list a.off { color: #A3ACAE; } .sn-list a.off .ic { color: #B8C0C2; }
+.sn-t { flex: 1; }
+.tick { color: var(--good); display: inline-flex; }
+.sn-other { display: flex; gap: 8px; align-items: center; margin: 18px 10px 0; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-3); text-decoration: none; }
+.sn-other:hover { color: var(--deep); }
+.sn-open { position: fixed; left: 14px; top: 14px; z-index: 39; border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); border-radius: 10px; padding: 8px; cursor: pointer; display: none; box-shadow: 0 4px 14px rgba(20,40,45,.08); }
+body.has-side .wrap { margin-left: 264px; max-width: 1080px; transition: margin .2s; }
+body.has-side.side-closed .side-nav { transform: translateX(-100%); }
+body.has-side.side-closed .sn-open { display: inline-flex; }
+body.has-side.side-closed .wrap { margin-left: auto; }
+@media (max-width: 900px) { body.has-side .wrap { margin-left: auto; } .side-nav { box-shadow: 0 0 40px rgba(0,0,0,.2); } }
+@media print { .side-nav, .sn-open { display: none !important; } body.has-side .wrap { margin-left: auto; } }
+
+.loaded { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; background: #E7F3EC; border: 1px solid #B9DCC6; color: #1F5E38; font-size: 16.5px; margin: 12px 0; }
+.loaded .ic { flex: none; }
+.loaded b { color: #184a2c; }

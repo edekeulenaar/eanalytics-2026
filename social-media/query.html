@@ -42,8 +42,8 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
     <p>Open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> and log in with an account you may use for work. Keep that tab open and come back here.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>Perfect this query</h2></header><div class="body">
-    <p>Each colour is a group of terms used by, or about, one set of voices. Untick a group to rule those voices out of your query; tick it again to bring them back.</p>
+  <section class="step"><header><span class="n">2</span><h2>Edit your query</h2></header><div class="body">
+    <p>Each colour is one part of the query. Untick a part to leave it out; tick it again to bring it back. Hover over a part to see what it does.</p>
     <div class="colored" id="colored"></div>
     <div class="legend" id="legend"></div>
     <div class="types">
@@ -58,8 +58,7 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
       <span class="tk op">OR</span><span class="small muted">either term</span>
       <span class="tk op and">AND</span><span class="small muted">both parts</span>
     </div>
-    <p class="small muted" id="linksNote" style="margin-top:10px"></p>
-
+    
     <label class="f" for="qtext" style="margin-top:20px">Edit the query here</label>
     <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
     <ul class="checks" id="checks"></ul>
@@ -68,17 +67,14 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
       <button type="button" class="btn small" id="reset">Go back to the starting query</button>
       <span class="msg" id="len"></span>
     </div>
-    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Do you see posts from every group of voices? Is there noise? Change the query and test again.</p>
-  </div></section>
-
-  <section class="step"><header><span class="n">3</span><h2>Confirm your query</h2></header><div class="body">
-    <p>When the results look right, confirm your query. It appears in step 4, where you collect the posts.</p>
+    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Are they about your case? Is there noise? Change the query and test again. When the results look right, confirm it.</p>
     <div class="acts"><button type="button" class="btn primary" id="confirm">Confirm my query</button><span class="msg" id="msg"></span></div>
   </div></section>
 
   <nav class="next" data-next="Collect your data"></nav>
 </main>
 <script src="cases.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
@@ -139,8 +135,8 @@ function colorize(q, chk) {
     if (t === "(" || t === ")") h = `<span class="tk op">${esc(t)}</span>`;
     else if (t === "OR") h = `<span class="tk op">OR</span>`;
     else if (t === "AND") h = `<span class="tk op and">AND</span>`;
-    else if (FILTER.test(t)) h = `<span class="tk filter" title="Filter">${esc(t)}</span>`;
-    else if (TIME.test(t)) h = `<span class="tk time" title="Timeframe">${esc(t)}</span>`;
+    else if (FILTER.test(t)) h = `<span class="tk filter" title="${esc(t === "-filter:links" ? LINKS_TIP : t.startsWith("lang:") ? "Only posts in this language" : "Filter")}">${esc(t)}</span>`;
+    else if (TIME.test(t)) h = `<span class="tk time" title="${esc((c && c.timeTip) || "Timeframe")}">${esc(t)}</span>`;
     else if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); h = `<span class="tk user${m[1] ? " excl" : ""}" title="${m[2] === "from:" ? "Posts by this account" : m[2] === "to:" ? "Replies to this account" : "Posts mentioning this account"}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
     else if (t.startsWith("-")) h = `<span class="tk excl" title="Left out">${esc(t)}</span>`;
     else { const gi = VOC.get(bare(t)); h = gi === undefined ? `<span class="tk new" title="Search term you added">${esc(t)}</span>` : `<span class="tk" style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[gi % EDGE.length]}" title="${esc(GROUPS[gi].label)}">${esc(t)}</span>`; }
@@ -150,7 +146,7 @@ function colorize(q, chk) {
   }).join(" ");
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const KEY = "master2:" + (c ? c.id : "none");
+const KEY = "master3:" + (c ? c.id : "none");
 const ta = $("#qtext");
 function present(gi, q) { const have = new Set(tokens(q).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
 function refresh() {
@@ -159,8 +155,8 @@ function refresh() {
   $("#checks").innerHTML = chk.problems.length ? chk.problems.map(p => `<li>${esc(p)}</li>`).join("") : (q ? `<li class="ok">✓ The brackets, quotation marks, ORs and ANDs look complete.</li>` : "");
   if (q) $("#go").href = xURL(q); else $("#go").removeAttribute("href");
   const n = q.length; $("#len").className = "msg" + (n > 500 ? " err" : ""); $("#len").textContent = `${n} characters` + (n > 500 ? ". X may not run very long queries: remove the terms you need least." : "");
-  $$("#legend input").forEach(cb => { const on = present(+cb.dataset.g, q); cb.checked = on; cb.closest("label").classList.toggle("off", !on); });
-  $("#linksNote").innerHTML = /-filter:links/.test(q) ? "<b>Why is <code>-filter:links</code> there?</b> It leaves out posts that contain a link. Most of those are news articles being shared, so removing them keeps what people write in their own words. It may also drop some posts with images or videos: test the query with and without it." : "";
+  $$("#legend input[data-g]").forEach(cb => { const on = present(+cb.dataset.g, q); cb.checked = on; cb.closest("label").classList.toggle("off", !on); });
+  const tl = $("#tTime"), fl = $("#tLinks"); if (tl) { tl.checked = /\b(since|until):/.test(q); tl.closest("label").classList.toggle("off", !tl.checked); } if (fl) { fl.checked = /-filter:links/.test(q); fl.closest("label").classList.toggle("off", !fl.checked); }
   store.set(KEY, ta.value);
 }
 
@@ -184,20 +180,40 @@ function removeGroup(q, gi) {
   return T.join(" ").replace(/\( /g, "(").replace(/ \)/g, ")");
 }
 function addGroup(q, gi) {
-  const terms = GROUPS[gi].terms.map(t => /\s/.test(t) ? `"${t}"` : t);
+  const g = GROUPS[gi], terms = g.terms.map(t => /\s/.test(t) && !/^(from:|to:|@)/.test(t) ? `"${t}"` : t);
   const m = q.match(/(\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+))+$/), tail = m ? m[0] : "", body = m ? q.slice(0, -tail.length) : q;
-  if (GROUPS[gi].anchor) return `${body} AND (${terms.join(" OR ")})${tail}`.trim();
+  if (g.anchor || g.optional) return `${body} AND (${terms.join(" OR ")})${tail}`.trim();
+  /* put the terms back into the bracket of their home group, if it is still there */
+  const home = g.home ? GROUPS.find(x => x.label === g.home) : null;
+  if (home) {
+    const T = tokens(body), hb = new Set(home.terms.map(bare)), at = T.findIndex(t => hb.has(bare(t)));
+    if (at >= 0) { const close = T.findIndex((t, k) => k > at && t === ")"); if (close > 0) { T.splice(close, 0, ...terms.flatMap(t => ["OR", t])); return (T.join(" ").replace(/\( /g, "(").replace(/ \)/g, ")") + tail).trim(); } }
+  }
   const i = body.indexOf(")");
   if (body.startsWith("(") && i > 0) return body.slice(0, i) + " OR " + terms.join(" OR ") + body.slice(i) + tail;
   return `(${terms.join(" OR ")})${body ? " " + body : ""}${tail}`.trim();
 }
+const LINKS_TIP = "Leaves out posts that contain a link. Most of those are news articles being shared, so removing them keeps what people write in their own words. It may also drop some posts with images or videos.";
+const defaultTime = () => { const m = startingQuery().match(/(since|until):\S+/g); return m ? m.join(" ") : ""; };
 function renderLegend() {
-  $("#legend").innerHTML = GROUPS.map((g, i) => `<label><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[i % EDGE.length]}"></i><span>${esc(g.label)}</span></label>`).join("");
-  $$("#legend input").forEach(cb => cb.addEventListener("change", () => {
+  $("#legend").innerHTML = GROUPS.map((g, i) => `<label title="${esc(g.optional ? "Optional: tick to keep only posts by these accounts" : g.anchor ? "Keeps the posts about this place. Always keep at least one place." : "Tick or untick this part")}"><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[i % EDGE.length]}"></i><span>${esc(g.label)}</span></label>`).join("") +
+    `<label title="${esc((c && c.timeTip) || "Only posts from a period")}"><input type="checkbox" id="tTime"><i class="tk time" style="padding:0"></i><span>Timeframe <span class="small muted">${esc((c && c.timeTip) || "")}</span></span></label>` +
+    `<label title="${esc(LINKS_TIP)}"><input type="checkbox" id="tLinks"><i style="background:var(--slate)"></i><span>Leave out posts with links <span class="small muted">(removes most news articles, keeps what people write themselves)</span></span></label>`;
+  $$("#legend input[data-g]").forEach(cb => cb.addEventListener("change", () => {
     const gi = +cb.dataset.g;
     ta.value = cb.checked ? addGroup(ta.value.trim(), gi) : removeGroup(ta.value.trim(), gi);
     refresh();
   }));
+  $("#tTime").addEventListener("change", e => {
+    let q = ta.value.replace(/\s*(since|until):\S+/g, "").trim();
+    if (e.target.checked) { const d = defaultTime() || ("since:" + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)); q = (q + " " + d).trim(); }
+    ta.value = q; refresh();
+  });
+  $("#tLinks").addEventListener("change", e => {
+    let q = ta.value.replace(/\s*-filter:links/g, "").trim();
+    if (e.target.checked) q += " -filter:links";
+    ta.value = q; refresh();
+  });
 }
 
 ta.value = store.get(KEY, null) ?? startingQuery();
@@ -209,6 +225,7 @@ $("#confirm").onclick = () => {
   const others = store.get("confirmed", []).filter(x => c && x.caseId && x.caseId !== c.id);
   store.set("confirmed", [...others, { caseId: c ? c.id : "", actor: "All actors", query: q }]);
   store.set("master:" + (c ? c.id : "none"), q);
+  LAB.done("query.html");
   $("#msg").className = "msg ok"; $("#msg").textContent = check(q).problems.length ? "Confirmed, but check the warnings above first." : "Confirmed. You will find it in step 4.";
 };
 renderLegend(); refresh();

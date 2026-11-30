@@ -80,6 +80,7 @@
 </main>
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="cases.js"></script>
+<script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
 "use strict";
@@ -103,7 +104,8 @@ async function convert(files) {
     await LAB.saveDataset(posts, name);
     const ds = await LAB.dataset();
     LAB.download(name, LAB.toCSV(ds.rows, ds.cols), "text/csv");
-    $("#msg").className = "msg ok"; $("#msg").textContent = `Done: ${posts.length.toLocaleString("en-US")} posts. "${name}" is in your Downloads folder.`;
+    LAB.done("collect.html");
+    $("#msg").className = "msg ok"; $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 22)}<span><b>Your CSV is loaded: ${posts.length.toLocaleString("en-US")} posts.</b> A tidy copy, "${LAB.esc(name)}", is in your Downloads folder.</span></span>`;
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message + " Ask a facilitator for help."; }
 }
 LAB.dropZone($("#drop"), $("#file"), convert);
