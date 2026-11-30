@@ -179,9 +179,9 @@ function colorize(q, chk) {
   }).join(" ");
 }
 const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
-const KEY = "master5:" + (c ? c.id : "none");
+const KEY = "master6:" + (c ? c.id : "none");
 const ta = $("#qtext");
-function present(gi, q) { const have = new Set(tokens(q).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
+function present(gi, q) { const have = new Set(tokens(q).filter(t => !t.startsWith("-")).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
 function refresh() {
   const q = ta.value.trim(), chk = check(q);
   $("#colored").innerHTML = q ? colorize(q, chk) : '<span class="muted">Your query is empty.</span>';
@@ -196,7 +196,7 @@ function refresh() {
 /* ---------- rule out or bring back a group of voices ---------- */
 function removeGroup(q, gi) {
   const drop = new Set(GROUPS[gi].terms.map(bare));
-  let T = tokens(q).filter(t => (["(", ")", "OR", "AND"].includes(t) || FILTER.test(t) || TIME.test(t)) ? true : !drop.has(bare(t)));
+  let T = tokens(q).filter(t => (["(", ")", "OR", "AND"].includes(t) || FILTER.test(t) || TIME.test(t) || t.startsWith("-")) ? true : !drop.has(bare(t)));
   let changed = true;
   while (changed) {
     changed = false;

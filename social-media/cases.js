@@ -353,11 +353,11 @@ const CASE_UPDATES = {
   },
   "colombia-un": {
     rq: "How do Colombian citizens evaluate the UN Verification mission in Colombia?",
-    master: `("Misión de Verificación" OR "Misión de la ONU" OR "ONU en Colombia" OR to:MisionONUCol) place_country:CO since:2026-03-01`,
+    /* Emillie's query (30 Nov): the Mission's own posts are left out with -from:MisionONUCol */
+    master: `("Misión de Verificación" OR "Misión de la ONU" OR "ONU en Colombia" OR to:MisionONUCol) -from:MisionONUCol since:2026-03-01`,
     colorGroups: [
       { label: "The topic: the UN Verification Mission", terms: ["Misión de Verificación", "Misión de la ONU", "ONU en Colombia"] },
-      { label: "Replies to the Mission's account", terms: ["to:MisionONUCol"], home: "The topic: the UN Verification Mission" },
-      { label: "Location: Colombia", terms: ["place_country:CO"], anchor: true }
+      { label: "Replies to the Mission's account", terms: ["to:MisionONUCol"], home: "The topic: the UN Verification Mission" }
     ],
     timeTip: "Posts from 1 March 2026, so you see the months before and after the elections of 31 May. Change it if you need another period.",
     actorHint: GENERIC_ACTORS,
