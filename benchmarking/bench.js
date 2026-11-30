@@ -17,8 +17,8 @@ const B = (() => {
   const MODELS = [
     ["openai", "OpenAI", [["gpt-6-astra", "GPT-6 Astra"], ["gpt-6.1-sol", "GPT-6.1 Sol"], ["gpt-6.1-terra", "GPT-6.1 Terra"], ["gpt-6-luna", "GPT-6 Luna"]],
       [["gpt-5.2", "GPT-5.2"], ["gpt-5", "GPT-5"], ["gpt-4.1", "GPT-4.1"], ["gpt-4o", "GPT-4o"], ["gpt-4o-mini", "GPT-4o mini"]]],
-    ["google", "Google", [["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.5-flash-lite-preview", "Gemini 3.5 Flash Lite"]],
-      [["gemini-3-flash-preview", "Gemini 3 Flash"], ["gemini-2.5-pro", "Gemini 2.5 Pro"], ["gemini-2.5-flash", "Gemini 2.5 Flash"], ["gemini-2.0-flash", "Gemini 2.0 Flash"]]],
+    ["google", "Google", [["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite"]],
+      [["gemini-3.1-pro-preview", "Gemini 3.1 Pro"], ["gemini-3-flash-preview", "Gemini 3 Flash"], ["gemini-2.5-flash", "Gemini 2.5 Flash"]]],
     ["anthropic", "Anthropic", [["claude-fable-5-2", "Claude Fable 5.2"], ["claude-opus-5-5", "Claude Opus 5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["claude-haiku-5-5", "Claude Haiku 5.5"]],
       [["claude-opus-4-6", "Claude Opus 4.6"], ["claude-sonnet-4-5", "Claude Sonnet 4.5"]]],
     ["xai", "xAI (Grok)", [["grok-4.7", "Grok 4.7"], ["grok-4.6", "Grok 4.6"], ["grok-4.5", "Grok 4.5"], ["grok-4.20-0309-non-reasoning", "Grok 4.20"], ["grok-4.20-0309-reasoning", "Grok 4.20 (reasoning)"]],

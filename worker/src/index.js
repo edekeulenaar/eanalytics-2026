@@ -9,8 +9,8 @@
 const MODELS = {
   "gpt-6-astra": "openai", "gpt-6.1-sol": "openai", "gpt-6.1-terra": "openai", "gpt-6-luna": "openai",
   "gpt-5.2": "openai", "gpt-5": "openai", "gpt-4.1": "openai", "gpt-4o": "openai", "gpt-4o-mini": "openai",
-  "gemini-4-carbon": "google", "gemini-4-argon": "google", "gemini-3.8-flash": "google", "gemini-3.5-flash-lite-preview": "google",
-  "gemini-3-flash-preview": "google", "gemini-2.5-pro": "google", "gemini-2.5-flash": "google", "gemini-2.0-flash": "google",
+  "gemini-4-carbon": "google", "gemini-4-argon": "google", "gemini-3.8-flash": "google", "gemini-3.5-flash-lite": "google", "gemini-3.1-pro-preview": "google",
+  "gemini-3-flash-preview": "google", "gemini-2.5-flash": "google",
   "claude-fable-5-2": "anthropic", "claude-opus-5-5": "anthropic", "claude-sonnet-5-5": "anthropic", "claude-haiku-5-5": "anthropic",
   "claude-opus-4-6": "anthropic", "claude-sonnet-4-5": "anthropic",
   "mistral-large-4": "mistral", "mistral-small-2603": "mistral", "mistral-large-2512": "mistral", "mistral-medium-latest": "mistral", "open-mistral-nemo": "mistral",
