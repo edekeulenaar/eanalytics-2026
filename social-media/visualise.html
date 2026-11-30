@@ -23,7 +23,6 @@
       <label class="btn primary"><input type="file" id="file" accept=".csv,.xlsx,.txt" hidden>Choose your file</label>
       <span>or drag it here: the file from the chatbot, with the columns <b>Actor</b> and <b>Position</b>.</span>
     </div>
-    <p class="small muted" style="margin-top:10px">No file yet? <button type="button" class="btn small" id="demo">Use practice data</button> (invented posts).</p>
     <p class="msg" id="msg"></p>
     <div class="ctrl"><span><span class="lab">Colours</span><select id="palette"><option value="un">UN slides</option><option value="cb">Colour-blind safe</option><option value="soft">Soft</option></select></span>
       <span class="small muted">Click any colour in a chart's key to change it.</span></div>
@@ -35,8 +34,8 @@
       <span><span class="lab">Left side</span><span class="seg" data-opt="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></span>
       <span><span class="lab">Band size</span><span class="seg" data-opt="alSize"><button type="button" data-v="posts" aria-pressed="true">Number of posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span>
     </div>
-    <div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
-    <div class="key" id="key-alluvial"></div>
+    <div class="chartrow"><div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-alluvial"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button></div>
     <p class="srcs">Alluvial diagram by <a href="https://www.rawgraphs.io/learning/how-to-make-an-alluvial-diagram" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/alluvialdiagram" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
@@ -44,19 +43,19 @@
   <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
     <p>Each small circle is an account, sized by the engagement its posts received (likes, reposts, replies, quotes and views), and grouped by actor type or by position. Which actors and positions get the most attention?</p>
     <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span></div>
-    <div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
-    <div class="key" id="key-packing"></div>
+    <div class="chartrow"><div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-packing"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button></div>
     <p class="srcs">Circle packing by <a href="https://www.rawgraphs.io/learning/how-to-make-a-circle-packing" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/circlepacking" target="_blank" rel="noopener">code on GitHub</a></p>
   </div></section>
 
-  <section class="step"><header><span class="n">4</span><h2>Bump chart: positions over time</h2></header><div class="body">
-    <p>Each stream is a position. Its thickness is the number of posts in that period; the order shows which position led. Do positions shift around key events?</p>
-    <div class="ctrl"><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="month" aria-pressed="false">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span></div>
-    <div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
-    <div class="key" id="key-bump"></div>
+  <section class="step"><header><span class="n">4</span><h2>Time-based graphs: positions over time</h2></header><div class="body">
+    <p>How many posts take each position over time? Do positions shift around key events? Choose the kind of graph that shows it best.</p>
+    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="month" aria-pressed="false">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span></div>
+    <div class="chartrow"><div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-bump"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button></div>
-    <p class="srcs">Bump chart by <a href="https://www.rawgraphs.io/learning/how-to-make-a-bump-chart" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/bumpchart" target="_blank" rel="noopener">code on GitHub</a></p>
+    <p class="srcs" id="tSrc"></p>
   </div></section>
 
   <section class="step"><header><span class="n">5</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
@@ -74,7 +73,6 @@
 <script src="../assets/vendor/rawgraphs-core-1.0.0.umd.js"></script>
 <script src="../assets/vendor/rawgraphs-charts-1.1.0.umd.js"></script>
 <script src="cases.js"></script>
-<script src="demo.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
@@ -85,7 +83,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "day", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "day", tType: "bump", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -116,18 +114,11 @@ async function open(files) {
     if (/\.xlsx?$/i.test(file.name)) { const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); }
     else rows = Papa.parse(await file.text(), { header: true, skipEmptyLines: true }).data;
     ROWS = normalise(rows);
-    $("#msg").className = "msg ok"; $("#msg").textContent = `${ROWS.length.toLocaleString("en-US")} posts opened.`;
+    LAB.done("visualise.html"); $("#msg").className = "msg"; $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${ROWS.length.toLocaleString("en-US")} posts</b> from ${esc(file.name)}.</span></span>`;
     drawAll();
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
 }
 LAB.dropZone($("#drop"), $("#file"), open);
-$("#demo").onclick = () => {
-  const types = { northland_mfa: "Government", unity_party_n: "Politician", daily_north_news: "Media", journalist_k: "Media", fact_desk_region: "Media", southland_voice: "Media", peace_now_south: "Activist", womens_dialogue_ns: "Activist", southland_youth: "Activist", diaspora_south_eu: "Diaspora", north_veterans: "Activist" };
-  const pos = t => /martyr|forget|accountable|invaders/i.test(t) ? "The other side is to blame" : /dialogue|families|women|prices|commission/i.test(t) ? "Peace brings benefits" : /fake/i.test(t) ? "Disinformation must be corrected" : /foreign|without asking/i.test(t) ? "The deal ignores us" : "Other";
-  ROWS = normalise(makeDemoData().map(p => ({ author: p.author, Actor: types[p.author] || "Anonymous", Position: pos(p.text), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views })));
-  $("#msg").className = "msg ok"; $("#msg").textContent = "Practice data opened (invented posts).";
-  drawAll();
-};
 
 /* ---------- colours ---------- */
 const uniq = (rows, k) => { const c = new Map(); rows.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]); };
@@ -168,15 +159,28 @@ function drawPacking() {
     { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true });
   key("packing", cmap);
 }
+const TSRC = {
+  bump: ["Bump chart", "https://www.rawgraphs.io/learning/how-to-make-a-bump-chart", "bumpchart"],
+  line: ["Line graph", "https://www.rawgraphs.io/learning/how-to-make-a-line-chart", "linechart"],
+  bar: ["Bar chart", "https://www.rawgraphs.io/learning/how-to-make-a-barchart", "barchart"],
+  beeswarm: ["Beeswarm", "https://www.rawgraphs.io/learning/how-to-make-a-beeswarm-plot", "beeswarm"],
+};
 function drawBump() {
-  const k = opt.bcPeriod;
+  const k = opt.bcPeriod, T = opt.tType, src = TSRC[T];
+  $("#tSrc").innerHTML = `${src[0]} by <a href="${src[1]}" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/${src[2]}" target="_blank" rel="noopener">code on GitHub</a>`;
   const rows = ROWS.filter(r => r[k]).map(r => ({ period: r[k], position: r.position, posts: 1 }));
-  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this chart cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
+  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this graph cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
   if (new Set(rows.map(r => r.period)).size < 2) { $("#bump").innerHTML = `<p class="msg err">All your posts fall in one ${k}. Choose a shorter period to see change over time.</p>`; $("#key-bump").innerHTML = ""; return; }
   const N = uniq(rows, "position"), cmap = colourMap(N);
-  render("bump", rawcharts.bumpchart, rows, { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", posts: "number" },
-    { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } },
-    { colorScale: scale(N, cmap), showLegend: false, streamsPadding: 2 });
+  /* one row per period and position, with the number of posts */
+  const agg = new Map(); rows.forEach(r => { const key = r.period + "|" + r.position; agg.set(key, (agg.get(key) || 0) + 1); });
+  const A = [...agg.entries()].map(([key, n]) => { const [period, position] = key.split("|"); return { period, position, posts: n }; });
+  const types = { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", posts: "number" };
+  const vo = { colorScale: scale(N, cmap), showLegend: false };
+  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } }, { ...vo, streamsPadding: 2 });
+  else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: "posts", config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
+  else if (T === "bar") render("bump", rawcharts.barchart, A, types, { bars: { value: "period" }, size: { value: "posts", config: { aggregation: "sum" } }, color: { value: "position", config: { aggregation: "csvDistinct" } }, series: { value: "position" } }, vo);
+  else render("bump", rawcharts.beeswarm, A, types, { xValue: { value: "period" }, size: { value: "posts" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
   key("bump", cmap);
 }
 function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); }

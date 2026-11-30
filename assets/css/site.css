@@ -349,3 +349,13 @@ body.has-side.side-closed .wrap { margin-left: auto; }
 .loaded { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; background: #E7F3EC; border: 1px solid #B9DCC6; color: #1F5E38; font-size: 16.5px; margin: 12px 0; }
 .loaded .ic { flex: none; }
 .loaded b { color: #184a2c; }
+
+.codetable tr.irrel td { background: #F3F3F1; color: var(--ink-3); }
+.codetable tr.irrel td.txt { text-decoration: line-through; }
+.codetable .rel[aria-pressed="true"] { background: #FBEAEA; border-color: #E7B4B0; color: var(--bad); }
+
+.chartrow { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; align-items: start; margin-top: 12px; }
+.chartrow .chartbox { margin-top: 0; }
+.key.side { flex-direction: column; flex-wrap: nowrap; gap: 8px; margin-top: 0; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); max-height: 520px; overflow-y: auto; }
+.key.side:empty { display: none; }
+@media (max-width: 900px) { .chartrow { grid-template-columns: 1fr; } }

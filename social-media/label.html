@@ -66,7 +66,6 @@
 <script src="../assets/vendor/papaparse-5.4.1.min.js"></script>
 <script src="../assets/vendor/xlsx-0.18.5.full.min.js"></script>
 <script src="cases.js"></script>
-<script src="demo.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
 <script>
@@ -83,17 +82,13 @@ $("#fname2").textContent = LAB.fileName("all posts tagged");
 function showData() {
   const P = LAB.posts();
   $("#data").innerHTML = P.length
-    ? `<div class="see" style="margin-bottom:6px"><b>Using ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}.</div>`
+    ? `<div class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}.</span></div>`
     : `<div class="callout warm"><b>No file yet?</b> Go back to <a href="collect.html">4 Collect</a> and prepare your file in step 8, or use a sample dataset:
-        <div class="acts" style="margin-top:10px"><button type="button" class="btn small" disabled title="To be added">Sample dataset <span class="tbc">to come</span></button>
-        <button type="button" class="btn small" id="demo">Practice data (invented posts)</button></div></div>`;
+        <div class="acts" style="margin-top:10px"><button type="button" class="btn small" disabled title="To be added">Sample dataset <span class="tbc">to come</span></button></div></div>`;
   $("#data").innerHTML += `<details class="more"><summary>Use another file</summary><div class="drop" id="drop" style="margin-top:8px">
       <label class="btn small"><input type="file" id="file" accept=".csv,.ndjson,.json,.xlsx,.txt" hidden>Choose a file</label>
       <span class="small">Your prepared CSV from step 4, or a coded CSV you downloaded earlier (your codes come back).</span></div><p class="msg" id="msg"></p></details>`;
-  const d = $("#demo"); if (d) d.onclick = async () => {
-    const rows = makeDemoData().map(p => ({ id: p.id, author: p.author, body: p.text, timestamp: p.date, like_count: p.likes, retweet_count: p.reposts, reply_count: p.replies, quote_count: p.quotes, impression_count: p.views, author_followers: 1000 + (p.author.length * 3517) % 90000, link: `https://x.com/${p.author}/status/${p.id}` }));
-    await LAB.saveDataset(await LAB.readFiles([new File([Papa.unparse(rows)], "practice.csv")]), "practice data (invented)"); location.reload();
-  };
+
   LAB.dropZone($("#drop"), $("#file"), async files => {
     $("#msg").className = "msg"; $("#msg").textContent = "Opening…";
     try { await LAB.saveDataset(await LAB.readFiles(files), files[0].name); location.reload(); }
@@ -147,14 +142,20 @@ function renderCoding() {
   const vals = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
   $("#coding").innerHTML = `<datalist id="dlA">${vals("Actor").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
     <datalist id="dlP">${vals("Position").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
-    <div class="tw tall" style="max-height:640px"><table class="codetable"><thead><tr><th>#</th><th>Post</th><th class="num">Engagement</th><th style="width:20%">Actor</th><th style="width:28%">Position</th></tr></thead><tbody>
+    <div class="tw tall" style="max-height:640px"><table class="codetable"><thead><tr><th>#</th><th>Post</th><th class="num">Engagement</th><th style="width:20%">Actor</th><th style="width:28%">Position</th><th>Relevant?</th></tr></thead><tbody>
     ${S.map(([id, why], i) => { const p = byId.get(id); if (!p) return ""; const cd = codes[id] || {};
-      return `<tr data-id="${esc(id)}" class="${cd.Actor && cd.Position ? "coded" : ""}"><td class="muted">${i + 1}<div class="small">${esc(why)}</div></td>
+      return `<tr data-id="${esc(id)}" class="${cd.irrelevant ? "irrel" : cd.Actor && cd.Position ? "coded" : ""}"><td class="muted">${i + 1}<div class="small">${esc(why)}</div></td>
         <td class="txt" dir="auto"><div class="small muted">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">@${esc(p.author)}</a>` : "@" + esc(p.author)}</div>${esc(p.text)}</td>
         <td class="num">${nf(p.eng)}</td>
         <td><input type="text" list="dlA" data-c="Actor" value="${esc(cd.Actor || "")}" aria-label="Actor for post ${i + 1}"></td>
-        <td><input type="text" list="dlP" dir="auto" data-c="Position" value="${esc(cd.Position || "")}" aria-label="Position for post ${i + 1}"></td></tr>`; }).join("")}
+        <td><input type="text" list="dlP" dir="auto" data-c="Position" value="${esc(cd.Position || "")}" aria-label="Position for post ${i + 1}" ${cd.irrelevant ? "disabled" : ""}></td>
+        <td><button type="button" class="btn small rel" aria-pressed="${!!cd.irrelevant}" title="Mark this post as not about your case">${cd.irrelevant ? "Not relevant" : "Relevant"}</button></td></tr>`; }).join("")}
     </tbody></table></div><p class="small muted" id="count"></p>`;
+  $$("#coding .rel").forEach(b => b.onclick = () => {
+    const id = b.closest("tr").dataset.id, cd = codes[id] || {};
+    cd.irrelevant = !cd.irrelevant; codes[id] = cd; if (!cd.irrelevant && !cd.Actor && !cd.Position) delete codes[id];
+    saveCodes(); renderCoding(); updateB();
+  });
   $$("#coding input").forEach(inp => {
     inp.addEventListener("input", () => {
       const tr = inp.closest("tr"), id = tr.dataset.id;
@@ -174,7 +175,7 @@ function renderLists() {
   p.innerHTML = vals("Position").map(v => `<option value="${esc(v)}">`).join("");
   updateA(); updateB();
 }
-function count() { const S = store.get("sample", []); const n = S.filter(([id]) => codes[id] && codes[id].Actor && codes[id].Position).length; const el = $("#count"); if (el) el.textContent = `${n} of ${S.length} posts coded. Saved in this browser.`; }
+function count() { const S = store.get("sample", []); const n = S.filter(([id]) => codes[id] && (codes[id].irrelevant || (codes[id].Actor && codes[id].Position))).length, ir = S.filter(([id]) => codes[id] && codes[id].irrelevant).length; const el = $("#count"); if (el) el.textContent = `${n} of ${S.length} posts done${ir ? `, ${ir} marked not relevant` : ""}. Saved in this browser.`; }
 renderCoding();
 
 /* ---------- download all posts with codes ---------- */
@@ -182,8 +183,8 @@ $("#dl").onclick = async () => {
   const ds = await LAB.dataset();
   if (!ds) { $("#dmsg").className = "msg err"; $("#dmsg").textContent = "Prepare your file in step 4 first."; return; }
   const sampled = new Set(store.get("sample", []).map(x => x[0]));
-  const rows = ds.rows.map(r => ({ ...r, sampled: sampled.has(String(r.id)) ? "yes" : "", Actor: (codes[r.id] || {}).Actor || "", Position: (codes[r.id] || {}).Position || "" }));
-  const cols = [...ds.cols.filter(cn => !["sampled", "Actor", "Position"].includes(cn)), "sampled", "Actor", "Position"];
+  const rows = ds.rows.map(r => { const cd = codes[r.id] || {}; return { ...r, sampled: sampled.has(String(r.id)) ? "yes" : "", relevant: cd.irrelevant ? "no" : "", Actor: cd.irrelevant ? "" : (cd.Actor || ""), Position: cd.irrelevant ? "" : (cd.Position || "") }; });
+  const cols = [...ds.cols.filter(cn => !["sampled", "relevant", "Actor", "Position"].includes(cn)), "sampled", "relevant", "Actor", "Position"];
   LAB.download(LAB.fileName("sample tagged"), LAB.toCSV(rows, cols), "text/csv");
   const n = Object.keys(codes).length;
   LAB.done("label.html");
@@ -204,13 +205,19 @@ Then give me a final list of actor types and a final list of positions, combinin
 
 Use only the posts I attached. Do not invent posts, accounts or quotes. Translate quotes into English.`;
 }
+function irrelevantBlock() {
+  const byId = new Map(LAB.posts().map(p => [p.id, p]));
+  const ex = Object.entries(codes).filter(([, c]) => c.irrelevant).map(([id]) => byId.get(id)).filter(Boolean).slice(0, 8);
+  if (!ex.length) return "";
+  return `\n\nSome posts are not about my research question. I marked these as not relevant (column "relevant" = no):\n${ex.map(p => "- " + String(p.text).replace(/\s+/g, " ").slice(0, 200)).join("\n")}\nWrite "no" in the "relevant" column for every other post that is similar to these, and leave its Actor and Position empty.`;
+}
 function defaultB() {
   const L = $("#finalList").value.trim() || `ACTOR TYPES\n${codeList("Actor").map(x => "- " + x).join("\n") || "- (paste the checked list here)"}\n\nPOSITIONS\n${codeList("Position").map(x => "- " + x).join("\n") || "- (paste the checked list here)"}`;
   return `I checked your final list and edited it. Use only this list:
 
 ${L}
 
-Now classify every post in the spreadsheet I attached. Fill in the Actor and Position columns for all rows that are still empty, using only the list above. Use my coded rows as examples. If nothing fits, write "Other". Keep my own codes as they are, and keep all other columns and rows.
+Now classify every post in the spreadsheet I attached. Fill in the Actor and Position columns for all rows that are still empty, using only the list above. Use my coded rows as examples. If nothing fits, write "Other". Keep my own codes as they are, and keep all other columns and rows.${irrelevantBlock()}
 
 Give me the result as a downloadable CSV file called "${LAB.fileName("all posts tagged")}". Then show me a short table with the number of posts for each Actor and each Position.
 

@@ -136,7 +136,7 @@ const LAB = (() => {
     replies: ["reply_count", "replies", "comments", "comment_count"], quotes: ["quote_count", "quotes"], views: ["impression_count", "views", "view_count", "play_count"],
     url: ["post link", "link", "url", "permalink"], language: ["language_guess", "language", "lang"],
   };
-  const DERIVED = ["author link", "engagement", "unix_timestamp", "collected_from_url", "Actor", "Position", "sampled"];
+  const DERIVED = ["author link", "engagement", "unix_timestamp", "collected_from_url", "Actor", "Position", "sampled", "relevant"];
   function guess(cols, cands) {
     const low = cols.map(c => c.toLowerCase().trim());
     for (const c of cands) { const i = low.indexOf(c); if (i >= 0) return cols[i]; }
@@ -152,7 +152,7 @@ const LAB = (() => {
       return { id: String(m.id ? r[m.id] : i + 1), author: String(r[m.author] || "").replace(/^@/, ""), author_name: m.author_name ? r[m.author_name] : "", followers: num(r[m.followers]),
         text: String(r[m.text] || ""), date: iso(m.date ? r[m.date] : ""), language: m.language ? r[m.language] : "",
         likes: num(r[m.likes]), reposts: num(r[m.reposts]), replies: num(r[m.replies]), quotes: num(r[m.quotes]), views: num(r[m.views]),
-        url: m.url ? String(r[m.url] || "") : "", _raw: extra, _codes: { Actor: r.Actor || "", Position: r.Position || "" }, _sampled: String(r.sampled || "").toLowerCase() === "yes" };
+        url: m.url ? String(r[m.url] || "") : "", _raw: extra, _codes: { Actor: r.Actor || "", Position: r.Position || "", irrelevant: String(r.relevant || "").toLowerCase() === "no" }, _sampled: String(r.sampled || "").toLowerCase() === "yes" };
     });
   }
   async function readFiles(files) {
@@ -188,7 +188,7 @@ const LAB = (() => {
   /* Save a newly read file: full rows to IndexedDB, light posts to localStorage. */
   async function saveDataset(P, name) {
     const extraCols = [...new Set(P.flatMap(p => Object.keys(p._raw || {})))];
-    const codes = {}; P.forEach(p => { if (p._codes && (p._codes.Actor || p._codes.Position)) codes[p.id] = p._codes; });
+    const codes = {}; P.forEach(p => { if (p._codes && (p._codes.Actor || p._codes.Position || p._codes.irrelevant)) codes[p.id] = p._codes; });
     await idbSet("dataset", { name, cols: [...BASE_COLS, ...extraCols], rows: P.map(toRow) });
     const light = P.map(p => ({ id: p.id, author: p.author, text: String(p.text).slice(0, 600), date: p.date, likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views, eng: p.eng, followers: p.followers || 0, url: p.url }));
     let ok = store.set("posts", light);

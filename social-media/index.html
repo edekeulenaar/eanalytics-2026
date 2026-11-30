@@ -28,5 +28,6 @@
 </main>
 <script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
+<script>/* stepIcons */ ["map","layers","search","download","table","tag","chart","check"].forEach((n, i) => { const h = document.querySelectorAll("ol.steps h2 a")[i]; if (h) h.insertAdjacentHTML("afterbegin", UI.icon(n, 22)); });</script>
 </body>
 </html>
