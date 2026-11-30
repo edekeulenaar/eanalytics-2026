@@ -33,6 +33,7 @@ const POS = { "Former Yugoslavia": ["end", -8], "North Macedonia": ["end", 13], 
 function render() {
   $("#cases").innerHTML = BCASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === d.caseId}">
     <span class="k">${esc(c.region)}</span><span class="t">${esc(c.short)}</span><span class="d">${esc(c.languages.join(" · "))}</span></button>`).join("");
+  $$("#cases .case").forEach(b => { b.onmouseenter = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", p.dataset.c === b.dataset.c)); b.onmouseleave = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", false)); });
   $$("#cases .case").forEach(b => b.onclick = () => pick(b.dataset.c, true));
   const c = B.curCase();
   $$("#map .pin").forEach(p => p.classList.toggle("on", !!c && p.dataset.c === c.id));

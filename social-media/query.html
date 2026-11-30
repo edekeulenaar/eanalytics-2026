@@ -35,7 +35,7 @@
 .legend input { width: 18px; height: 18px; accent-color: var(--deep); flex: none; }
 .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; flex: none; }
 .legend label.off { color: var(--ink-3); text-decoration: line-through; }
-.types { margin-top: 18px; padding: 14px 18px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--surface-2); }
+.types .kg { margin-top: 10px; }
 .types .kt { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; font: 600 16px var(--display); color: var(--deep); margin-bottom: 10px; }
 .types .kg { display: grid; grid-template-columns: repeat(auto-fill, 200px minmax(190px, 1fr)); gap: 9px 14px; align-items: center; font-size: 14.5px; color: var(--ink-2); }
 .types .kg > .tk { justify-self: start; }
@@ -63,8 +63,7 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
     <p>Each colour is one part of the query. Untick a part to leave it out; tick it again to bring it back. Hover over a part to see what it does.</p>
     <div class="colored" id="colored"></div>
     <div class="legend" id="legend"></div>
-    <details class="types" id="keyBox" open>
-      <summary class="kt" id="keyTitle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>Key: what the styles in your query mean<span class="kfold">Hide</span></summary>
+    <details class="ops types" id="keyBox"><summary>Key: what the styles in your query mean</summary>
       <div class="kg">
         <span class="tk new">search term you added</span><span>a word you typed yourself</span>
         <span class="tk user"><span class="pre">@</span>username</span><span>posts that mention an account</span>
@@ -274,11 +273,6 @@ if (c && c.extraQueries) {
     <div class="acts" style="margin-top:10px;flex-direction:column;align-items:flex-start;gap:6px">${c.extraQueries.map((x, i) => `<button type="button" class="btn small" data-xq="${i}">${esc(x.name)}</button>`).join("")}</div></div>`;
   $$("#multi [data-xq]").forEach(b => b.onclick = () => { ta.value = c.extraQueries[+b.dataset.xq].query; refresh(); $$("#multi [data-xq]").forEach(x => x.classList.toggle("primary", x === b)); });
 }
-/* the key folds; the choice is remembered in this browser */
-(() => { const kb = $("#keyBox"), lab = kb.querySelector(".kfold"), K = "ea26-ui:keyOpen";
-  try { if (localStorage.getItem(K) === "no") kb.open = false; } catch {}
-  const paint = () => { lab.textContent = kb.open ? "Hide" : "Show"; };
-  paint(); kb.addEventListener("toggle", () => { paint(); try { localStorage.setItem(K, kb.open ? "yes" : "no"); } catch {} }); })();
 renderLegend(); refresh();
 </script>
 </body>

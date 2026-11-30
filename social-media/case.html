@@ -44,6 +44,7 @@ function renderCases() {
   $("#cases").innerHTML = CASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === cur}">
     <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("") +
     `<button type="button" class="case own" data-c="custom" aria-pressed="${cur === "custom"}"><span class="k">Your own case</span><span class="t">${own ? esc(own.short) : "+ Add your own case study"}</span><span class="d">${own ? esc(own.rq) : "Choose a conflict you know, and write your own research question and query."}</span></button>`;
+  $$("#cases .case").forEach(b => { b.onmouseenter = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", p.dataset.c === b.dataset.c)); b.onmouseleave = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", false)); });
   $$("#cases .case").forEach(b => b.onclick = () => b.dataset.c === "custom" ? openOwn() : pick(b.dataset.c, true));
 }
 function openOwn() {
@@ -86,7 +87,7 @@ async function drawMap() {
     const w = window.WORLD_110M;
     const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
     const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
-    const pos = { caucasus: ["end", -7], syria: ["end", 13], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], israel: ["start", 12], colombia: ["end", 10], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
+    const pos = { caucasus: ["end", -8], syria: ["start", -6], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], israel: ["end", 10], colombia: ["end", 12], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
     $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the case studies">
       ${land.features.map(f => `<path class="land" data-id="${f.id}" d="${path(f)}"></path>`).join("")}
       ${CASES.map(c => { const [x, y] = proj(c.lonlat), [a, dy] = pos[c.id] || ["start", 4];
