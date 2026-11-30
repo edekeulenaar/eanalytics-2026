@@ -326,15 +326,10 @@ const TALIBAN_ACCOUNTS = ["Zabehulah_M33", "MoFA_Afg", "moiafghanistan", "afghan
 const CASE_UPDATES = {
   syria: {
     rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future violence?",
-    /* Four short searches, run one after another (Zeeschuimer adds them to one collection).
+    /* One query: the main government accounts (posts by, replies to and mentions of them) on Alawites and the coast,
+       OR Alawite profiles on the government. Other supporter accounts can be added by hand.
        No location filter by default: it only keeps geotagged posts, and government accounts rarely geotag. */
-    master: `(العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة OR بانياس) (${SYRIA_ACCOUNTS.slice(0, 9).map(a => "from:" + a).join(" OR ")}) since:2025-03-01`,
-    extraQueries: [
-      { name: "1. The government and its supporters on Alawites and the coast (accounts 1 to 9)", query: null },
-      { name: "2. The same, accounts 10 to 18", query: `(العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة OR بانياس) (${SYRIA_ACCOUNTS.slice(9).map(a => "from:" + a).join(" OR ")}) since:2025-03-01` },
-      { name: "3. Alawite profiles on the government", query: `(bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite OR bio:الساحل OR bio_location:اللاذقية OR bio_location:طرطوس OR bio_location:جبلة OR bio_location:Latakia OR bio_location:Tartus) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR "السلطة الجديدة" OR الدولة) since:2025-03-01` },
-      { name: "4. Replies to and mentions of the government about Alawites and the coast", query: `(العلويين OR العلويون OR الساحل OR فلول OR اللاذقية OR طرطوس) (to:SyPresidency OR to:syriagovernment OR @SyPresidency OR @syriagovernment OR to:NAMS_SY OR @NAMS_SY) since:2025-03-01` }
-    ],
+    master: `(((العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة) (from:SyPresidency OR from:syriagovernment OR from:NAMS_SY OR to:SyPresidency OR to:syriagovernment OR @SyPresidency OR @syriagovernment)) OR ((bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR الدولة))) since:2025-03-01`,
     colorGroups: [
       { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا", "فلول"] },
       { label: "Words for the Syrian coast", terms: ["الساحل", "اللاذقية", "طرطوس", "جبلة", "بانياس"] },
