@@ -326,17 +326,14 @@ const TALIBAN_ACCOUNTS = ["Zabehulah_M33", "MoFA_Afg", "moiafghanistan", "afghan
 const CASE_UPDATES = {
   syria: {
     rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future violence?",
-    /* One query: the main government accounts (posts by, replies to and mentions of them) on Alawites and the coast,
-       OR Alawite profiles on the government. Other supporter accounts can be added by hand.
-       No location filter by default: it only keeps geotagged posts, and government accounts rarely geotag. */
-    master: `(((العلويين OR العلويون OR "الطائفة العلوية" OR فلول OR الساحل OR اللاذقية OR طرطوس OR جبلة) (from:SyPresidency OR from:syriagovernment OR from:NAMS_SY OR to:SyPresidency OR to:syriagovernment OR @SyPresidency OR @syriagovernment)) OR ((bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite) (الحكومة OR الشرع OR الجولاني OR "الأمن العام" OR الدولة))) since:2025-03-01`,
+    /* One query, two halves only: government accounts talking about Alawites, OR Alawite profiles talking about the government.
+       14 of the 18 accounts fit within 500 characters (the last four are left out but coloured if participants add them). */
+    master: `(((العلويين OR العلويون OR "الطائفة العلوية" OR نصيريون OR بقايا) (${SYRIA_ACCOUNTS.slice(0, 14).map(a => "from:" + a).join(" OR ")})) OR ((bio:علوي OR bio_name:علوي OR bio:alawite OR bio_name:alawite) (الحكومة OR الشرع OR الجولاني OR "الأمن العام"))) since:2025-03-01`,
     colorGroups: [
-      { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا", "فلول"] },
-      { label: "Words for the Syrian coast", terms: ["الساحل", "اللاذقية", "طرطوس", "جبلة", "بانياس"] },
-      { label: "The Syrian government and its supporters (accounts)", terms: [...SYRIA_ACCOUNTS.map(a => "from:" + a), ...["SyPresidency", "syriagovernment", "NAMS_SY"].flatMap(a => ["to:" + a, "@" + a])] },
-      { label: "Alawite communities (words in the profile)", terms: ["bio:علوي", "bio_name:علوي", "bio:alawite", "bio_name:alawite", "bio:الساحل", "bio_location:اللاذقية", "bio_location:طرطوس", "bio_location:جبلة", "bio_location:Latakia", "bio_location:Tartus"] },
-      { label: "Words for the government and its forces", terms: ["الحكومة", "الشرع", "الجولاني", "الأمن العام", "السلطة الجديدة", "الدولة"] },
-      { label: "Optional: only posts tagged in Syria (few posts carry a location tag)", terms: ["place_country:SY"], optional: true }
+      { label: "Words for the Alawite community", terms: ["العلويين", "العلويون", "الطائفة العلوية", "نصيريون", "بقايا"] },
+      { label: "Government and government-supporting accounts", terms: SYRIA_ACCOUNTS.map(a => "from:" + a) },
+      { label: "Alawite communities (words in the profile)", terms: ["bio:علوي", "bio_name:علوي", "bio:alawite", "bio_name:alawite"] },
+      { label: "Words for the government and its forces", terms: ["الحكومة", "الشرع", "الجولاني", "الأمن العام"] }
     ],
     timeTip: "Posts from 1 March 2025, just before the coastal violence. Change the date to compare periods.",
     actorHint: "Government or government supporter; Alawite community member; other.",
