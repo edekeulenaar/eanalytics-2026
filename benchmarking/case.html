@@ -46,7 +46,7 @@ function render() {
 function pick(id, scroll) {
   if (d.caseId && d.caseId !== id && (d.prompts.length || Object.keys(d.results || {}).length) && !confirm("Change case? Your prompts and answers for the current case will be replaced.")) return;
   if (d.caseId !== id) { d.caseId = id; d.prompts = []; d.results = {}; d.translations = {}; d.grades = {}; d.summary = null; }
-  B.saveDraft(d); B.done("case.html"); UI.setCase(esc(B.curCase().short));
+  B.saveDraft(d); B.done("case.html"); UI.setCase(esc(B.curCase().region), B.caseFlags(B.curCase()));
   render(); if (scroll) $("#chosen").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function drawMap() {

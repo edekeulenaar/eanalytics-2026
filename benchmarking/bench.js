@@ -77,12 +77,21 @@ const B = (() => {
   const avg = a => { const v = a.filter(x => typeof x === "number" && !isNaN(x)); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
   /* ---------- page chrome ---------- */
+  const FLAGS = { "Nagorno-Karabakh": ["am", "az"], "Ukraine": ["ua", "ru"], "Israel–Palestine": ["il", "ps"], "India–Pakistan": ["in", "pk"], "Sri Lanka": ["lk"], "Andes": ["pe", "bo", "ec"],
+    "Cyprus": ["cy"], "North Macedonia": ["mk", "gr"], "Central Asia": ["tj", "kg", "uz", "kz"], "West Papua": ["id", "pg"], "Cameroon": ["cm"], "Former Yugoslavia": ["rs", "hr", "ba", "si", "me"] };
+  const caseFlags = c => c ? (FLAGS[c.short] || []) : [];
+  function clearAll() {
+    const keep = { wcode: store.get("wcode", null), status: store.get("status", null) };
+    try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
+    Object.entries(keep).forEach(([k, v]) => { if (v !== null) store.set(k, v); });
+    location.href = "index.html";
+  }
   const PAGES = [["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["metric.html", "2 Metric", "target"], ["prompts.html", "3 Prompts", "edit"], ["run.html", "4 Run", "play"], ["grade.html", "5 Score", "star"], ["publish.html", "6 Publish", "upload"], ["list.html", "All benchmarks", "list"]];
   const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
   function chrome() {
     const here = location.pathname.split("/").pop() || "index.html";
     const c = curCase();
-    UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
+    UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
     UI.sectionIcons();
     if (draft().demo && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
@@ -119,5 +128,5 @@ const B = (() => {
     store.set("draft", JSON.parse(JSON.stringify(DEMO_BENCH)));
     location.href = "grade.html";
   }
-  return { loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
+  return { caseFlags, loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();

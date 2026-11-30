@@ -428,3 +428,11 @@ body.has-side.side-closed .wrap { margin-left: auto; }
 .ggrid tr.mrow td span { position: sticky; left: 14px; }
 
 .sn-sound { width: calc(100% - 20px); border: 0; border-top: 1px solid var(--rule); background: none; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+
+.sn-case { align-items: center; }
+.sn-fl { flex: none; font-size: 16px; line-height: 1; letter-spacing: 1px; }
+.sn-cl { flex: 1; min-width: 0; }
+.sn-clear { flex: none; border: 1px solid var(--rule-2); background: var(--surface); color: var(--ink-3); border-radius: 7px; font: 500 12px var(--body); padding: 3px 8px; cursor: pointer; }
+.sn-clear:hover { color: var(--bad); border-color: var(--bad); }
+.btn.go-ok { background: var(--good); border-color: var(--good); color: #fff; }
+.btn.go-ok:hover { background: #276A43; border-color: #276A43; }

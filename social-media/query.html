@@ -91,13 +91,14 @@ textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
     <div id="multi"></div>
     <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
     <ul class="checks" id="checks"></ul>
+    <p class="small" style="margin-top:12px">Click <b>See results on X</b> and read the first 20 or 30 posts. Are they about your case? Is there noise? Change the query and test again. When the results look right, confirm it.</p>
     <div class="acts">
       <a class="btn primary" id="go" target="_blank" rel="noopener">See results on X</a>
-      <button type="button" class="btn small" id="reset">Go back to the starting query</button>
+      <button type="button" class="btn" id="reset">Reset query</button>
+      <button type="button" class="btn go-ok" id="confirm">Confirm my query</button>
       <span class="msg" id="len"></span>
     </div>
-    <p class="small" style="margin-top:12px">Read the first 20 or 30 posts. Are they about your case? Is there noise? Change the query and test again. When the results look right, confirm it.</p>
-    <div class="acts"><button type="button" class="btn primary" id="confirm">Confirm my query</button><span class="msg" id="msg"></span></div>
+    <p class="msg" id="msg" style="margin-top:6px"></p>
   </div></section>
 
   <nav class="next" data-next="Collect your data"></nav>
@@ -261,7 +262,7 @@ $("#confirm").onclick = () => {
   const xq = c && c.extraQueries ? c.extraQueries.find(x => x.query === q) : null;
   store.set("confirmed", [...others, ...mine, { caseId: c ? c.id : "", actor: xq ? xq.name : "All actors", query: q }]);
   store.set("master:" + (c ? c.id : "none"), q);
-  LAB.done("query.html");
+  LAB.done("query.html"); if (window.SFX) window.SFX.success();
   $("#msg").className = "msg ok"; $("#msg").textContent = check(q).problems.length ? "Confirmed, but check the warnings above first." : "Confirmed. You will find it in step 4.";
 };
 /* cases that work best as several short searches */

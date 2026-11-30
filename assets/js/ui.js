@@ -55,19 +55,27 @@ const UI = (() => {
 
   /* ---------- sidebar ---------- */
   const SKEY = "ea26-ui:side";
-  function sidebar({ title, sub, pages, here, base = "", caseLabel = "", isDone = () => false, other }) {
+  /* emoji flags from two-letter country codes; a pin for cases without a country */
+  const flag = cc => String(cc || "").toUpperCase().replace(/[A-Z]/g, ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65));
+  const flags = codes => (codes && codes.length) ? codes.map(flag).join(" ") : "📍";
+  let clearFn = null;
+  const caseHTML = (label, codes) => `<span class="sn-fl" aria-hidden="true">${flags(codes)}</span><span class="sn-cl">${label}</span>${clearFn ? '<button type="button" class="sn-clear" title="Clear everything you chose and start again">Clear</button>' : ""}`;
+  function wireClear(el) { const b = el.querySelector(".sn-clear"); if (b) b.onclick = () => { if (confirm("Clear everything you chose on this exercise (your case, query, codes, data and answers) and start again? This cannot be undone.")) clearFn(); }; }
+  function sidebar({ title, sub, pages, here, base = "", caseLabel = "", caseFlags = [], onClear = null, isDone = () => false, other }) {
+    clearFn = onClear;
     const collapsed = (() => { try { return localStorage.getItem(SKEY) === "closed"; } catch { return false; } })();
     const nav = document.createElement("aside");
     nav.className = "side-nav"; nav.setAttribute("aria-label", "Steps");
     nav.innerHTML = `<div class="sn-head"><a class="sn-brand" href="${base}../">eAnalytics 2026</a><span class="sn-sub">${title}</span>
         <button type="button" class="sn-x" aria-label="Hide the menu">${icon("close", 18)}</button></div>
-      ${caseLabel ? `<div class="sn-case">${icon("map", 16)}<span>${caseLabel}</span></div>` : ""}
+      ${caseLabel ? `<div class="sn-case">${caseHTML(caseLabel, caseFlags)}</div>` : ""}
       <ol class="sn-list">${pages.map(([h, t, ic, off]) => `<li><a href="${base}${h}" class="${h === here ? "on" : ""}${off ? " off" : ""}"${h === here ? ' aria-current="page"' : ""}>
         ${icon(ic, 18)}<span class="sn-t">${t}</span>${isDone(h) ? `<span class="tick" title="Done">${icon("check", 16)}</span>` : ""}</a></li>`).join("")}</ol>
       ${other ? `<a class="sn-other" href="${other[0]}">${icon(other[2], 16)}<span>${other[1]}</span></a>` : ""}`;
     const open = document.createElement("button");
     open.type = "button"; open.className = "sn-open"; open.setAttribute("aria-label", "Show the menu"); open.innerHTML = icon("menu", 20);
     document.body.prepend(open); document.body.prepend(nav);
+    const ce = nav.querySelector(".sn-case"); if (ce) wireClear(ce);
     document.body.classList.add("has-side");
     const set = closed => { document.body.classList.toggle("side-closed", closed); try { localStorage.setItem(SKEY, closed ? "closed" : "open"); } catch {} };
     set(collapsed || window.innerWidth < 900);
@@ -80,12 +88,12 @@ const UI = (() => {
     if (a && !a.querySelector(".tick")) { a.insertAdjacentHTML("beforeend", `<span class="tick" title="Done">${icon("check", 16)}</span>`); if (window.SFX) window.SFX.play("done"); }
   }
 
-  function setCase(label) {
+  function setCase(label, codes) {
     let el = document.querySelector(".sn-case");
     if (!el) { el = document.createElement("div"); el.className = "sn-case"; document.querySelector(".sn-head").after(el); }
-    el.innerHTML = `${icon("map", 16)}<span>${label}</span>`;
+    el.innerHTML = caseHTML(label, codes); wireClear(el);
   }
-  return { icon, sidebar, tick, sectionIcons, setCase };
+  return { icon, sidebar, tick, sectionIcons, setCase, flags };
 })();
 /* interface sounds live in sounds.js next to this file */
 (() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js"); document.head.appendChild(s); })();

@@ -41,7 +41,7 @@ const LAB = (() => {
     const here = inLab ? (location.pathname.split("/").pop() || "index.html") : "resources.html";
     const c = curCase();
     if (typeof UI !== "undefined") {
-      UI.sidebar({ title: "Social media lab", pages: PAGES, here, base, caseLabel: c ? esc(c.short) : "", isDone: h => store.get("done:" + h, false),
+      UI.sidebar({ title: "Social media lab", pages: PAGES, here, base, caseLabel: c ? esc(c.short) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + h, false),
         other: [base + "../benchmarking/", "Go to the benchmarking exercise", "scale"] });
       UI.sectionIcons();
     }
@@ -76,6 +76,13 @@ const LAB = (() => {
   const toCSV = (rows, cols) => "﻿" + [cols.map(cell).join(","), ...rows.map(r => cols.map(c => cell(r[c])).join(","))].join("\r\n");
 
   /* ---------- case ---------- */
+  const caseFlags = c => c && c.cc ? c.cc.map(x => x[0]) : [];
+  /* "Clear" in the sidebar: forget everything this participant chose in the lab */
+  function clearAll() {
+    try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
+    try { indexedDB.deleteDatabase("ea26-sm"); } catch {}
+    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
+  }
   /* a participant's own case study, saved in this browser */
   const customCase = () => {
     const u = store.get("customCase", null); if (!u || !u.name) return null;
@@ -229,5 +236,5 @@ const LAB = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  return { caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

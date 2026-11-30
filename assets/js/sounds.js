@@ -28,7 +28,9 @@ function play(name) {
   if (_buf[name]) { go(_buf[name]); return; }
   try { c.decodeAudioData(bytes(SND_B64[name]), b => { _buf[name] = b; go(b); }, () => {}); } catch {}
 }
-window.SFX = { play };
+/* a short, cheerful two-note "yes" for confirming something */
+function success() { play("add"); setTimeout(() => play("done"), 110); setTimeout(() => { _lastSound = Date.now(); }, 0); }
+window.SFX = { play, success };
 document.addEventListener("click", e => {
   if (Date.now() - _lastSound < 160) return;
   const t = e.target.closest && e.target.closest("button,[role=button],a,label,summary,select,input[type=checkbox],input[type=radio],.case,.pin");

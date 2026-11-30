@@ -60,7 +60,7 @@ $("#saveOwn").onclick = () => {
 };
 function pick(id, scroll) {
   store.set("case", id);
-  LAB.done("case.html"); if (typeof UI !== "undefined") UI.setCase(esc(LAB.curCase().short));
+  LAB.done("case.html"); if (typeof UI !== "undefined") UI.setCase(esc(LAB.curCase().short), LAB.caseFlags(LAB.curCase()));
   renderCases(); renderChosen(); markMap();
   if (scroll) $("#chosen").scrollIntoView({ behavior: "smooth", block: "start" });
 }
