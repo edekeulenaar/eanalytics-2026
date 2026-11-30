@@ -30,6 +30,7 @@
     </div>
     <p class="small muted" style="margin-top:10px">Scores 2 to 4 sit in between. If others chose the same case, agree on the wording together before you score.</p>
   </div></section>
+  <div class="acts"><button type="button" class="btn primary" id="ok">Confirm my metric</button><span class="msg" id="msg"></span></div>
   <nav class="next" data-next="Edit the prompts"></nav>
 </main>
 <script src="config.js"></script>
@@ -43,8 +44,12 @@ const d = B.draft();
 B.needCase($("#need"));
 ["name", "pass", "fail", "passEx", "failEx"].forEach(k => {
   const el = $("#" + k); el.value = d.metric[k] || "";
-  el.addEventListener("input", () => { const x = B.draft(); x.metric[k] = el.value; B.saveDraft(x); if (x.metric.name && x.metric.pass && x.metric.fail) B.done("metric.html"); });
+  el.addEventListener("input", () => { const x = B.draft(); x.metric[k] = el.value; B.saveDraft(x); });
 });
+$("#ok").onclick = () => {
+  if (!$("#name").value.trim()) { $("#msg").className = "msg err"; $("#msg").textContent = "Give your metric a name first."; $("#name").focus(); return; }
+  B.done("metric.html"); $("#msg").className = "msg ok"; $("#msg").textContent = "Confirmed. The examples are optional.";
+};
 </script>
 </body>
 </html>
