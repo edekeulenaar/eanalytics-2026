@@ -9,7 +9,8 @@ const LAB = (() => {
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const NS = "ea26-sm:";
+  const FAC = new URLSearchParams(location.search).has("facilitator");
+  const NS = FAC ? "ea26f-sm:" : "ea26-sm:";
   const store = {
     get(k, d) { try { const v = localStorage.getItem(NS + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -17,7 +18,7 @@ const LAB = (() => {
   };
 
   /* ---------- IndexedDB for the full dataset ---------- */
-  const DB = "ea26-sm", OS = "kv";
+  const DB = FAC ? "ea26f-sm" : "ea26-sm", OS = "kv";
   function idb() {
     return new Promise((res, rej) => {
       const r = indexedDB.open(DB, 1);
@@ -45,6 +46,7 @@ const LAB = (() => {
         other: [base + "../benchmarking/", "Go to the benchmarking exercise", "scale"] });
       UI.sectionIcons();
     }
+    if (!FAC && store.get("demo", false)) { leaveDemo(); return; }
     if (store.get("demo", false)) {
       const n = document.createElement("div"); n.className = "callout warm demo-bar";
       n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} <button type="button" class="btn small">Leave the demo</button>`;
@@ -90,8 +92,8 @@ const LAB = (() => {
   /* "Clear" in the sidebar: forget everything this participant chose in the lab */
   function clearAll() {
     try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
-    try { indexedDB.deleteDatabase("ea26-sm"); } catch {}
-    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
+    try { indexedDB.deleteDatabase(DB); } catch {}
+    location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html");
   }
   /* a participant's own case study, saved in this browser */
   const customCase = () => {
@@ -248,9 +250,9 @@ const LAB = (() => {
   document.addEventListener("DOMContentLoaded", chrome);
   async function leaveDemo() {
     try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
-    try { const keep = JSON.parse(localStorage.getItem("ea26-demo:labBackup") || "{}"); Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem("ea26-demo:labBackup"); } catch {}
+    try { const keep = JSON.parse(localStorage.getItem(NS + "demoBackup") || localStorage.getItem("ea26-demo:labBackup") || "{}"); Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem(NS + "demoBackup"); localStorage.removeItem("ea26-demo:labBackup"); } catch {}
     try { const ds = await idbGet("datasetBackup"); await idbSet("dataset", ds || null); await idbSet("datasetBackup", null); const cl = await idbGet("classifiedBackup"); await idbSet("classified", cl || null); await idbSet("classifiedBackup", null); } catch {}
-    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
+    location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html");
   }
   /* save everything this browser holds for the lab (choices, codes, data, charts) as one file */
   async function exportWork() {
@@ -265,14 +267,14 @@ const LAB = (() => {
     if (!d || !d.storage) throw new Error("This is not a saved work file.");
     if (!store.get("demo", false)) {
       const keep = {}; Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => keep[k] = localStorage.getItem(k));
-      try { localStorage.setItem("ea26-demo:labBackup", JSON.stringify(keep)); } catch {}
+      try { localStorage.setItem(NS + "demoBackup", JSON.stringify(keep)); } catch {}
       try { const ds = await idbGet("dataset"); if (ds) await idbSet("datasetBackup", ds); const cl = await idbGet("classified"); if (cl) await idbSet("classifiedBackup", cl); } catch {}
     }
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
     Object.entries(d.storage).forEach(([k, v]) => { if (k.startsWith(NS)) try { localStorage.setItem(k, v); } catch {} });
     try { await idbSet("dataset", d.dataset || null); await idbSet("classified", d.classified || null); } catch {}
     store.set("demo", true); store.set("demoLabel", label || `Opened from a saved work file (${file.name}).`);
-    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html";
+    location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html");
   }
   return { importWork, exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

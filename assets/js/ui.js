@@ -96,13 +96,17 @@ const UI = (() => {
     el.innerHTML = caseHTML(label, codes); wireClear(el);
   }
   /* facilitator mode: open any page once with ?facilitator to see the demo tools; ?participant hides them again */
-  const facilitator = (() => { try {
-    const q = new URLSearchParams(location.search);
-    if (q.has("facilitator")) localStorage.setItem("ea26-ui:facilitator", "1");
-    if (q.has("participant")) localStorage.removeItem("ea26-ui:facilitator");
-    return localStorage.getItem("ea26-ui:facilitator") === "1"; } catch { return false; } })();
+  const facilitator = new URLSearchParams(location.search).has("facilitator");
+  try { localStorage.removeItem("ea26-ui:facilitator"); } catch {}
   document.documentElement.classList.toggle("facilitator", facilitator);
-  return { icon, sidebar, tick, sectionIcons, setCase, flags, facilitator };
+  /* keep ?facilitator on every link and page change inside the site */
+  const url = path => { if (!facilitator) return path; const u = new URL(path, location.href); u.searchParams.set("facilitator", ""); return u.href.replace("facilitator=", "facilitator"); };
+  if (facilitator) document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target) return;
+    const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.searchParams.has("facilitator")) return;
+    a.href = url(a.href);
+  }, true);
+  return { icon, sidebar, tick, sectionIcons, setCase, flags, facilitator, url };
 })();
 /* interface sounds live in sounds.js next to this file */
 (() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js?v=202611301944"); document.head.appendChild(s); })();

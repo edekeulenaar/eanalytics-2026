@@ -46,7 +46,7 @@ const LAB_DEMO = (() => {
   /* the "classified" file the chatbot would return: every post with Actor and Position */
   const classified = () => posts().map(p => ({ author: p.author, body: p.text, date: p.date.slice(0, 10), likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views, followers: p.followers, "reply to": p.reply_to, Actor: p._actor, Position: p._position }));
 
-  const NS = "ea26-sm:", BK = "ea26-demo:labBackup";
+  const NS = new URLSearchParams(location.search).has("facilitator") ? "ea26f-sm:" : "ea26-sm:", BK = NS + "demoBackup";
   /* the Demo button opens Emillie's run of the Israel case (real posts from X; smaller accounts anonymised) */
   async function open() {
     const r = await fetch((location.pathname.includes("/social-media/") ? "" : "social-media/") + "demo/israel.json");
@@ -71,7 +71,7 @@ const LAB_DEMO = (() => {
     await LAB.saveDataset(P, "eAnalytics - Venezuela - X - all posts (demo).csv");
     LAB.store.set("sampleMethod", "Most engaged posts");
     ["case.html", "query.html", "collect.html", "label.html"].forEach(h => LAB.store.set("done:" + h, true));
-    location.href = (location.pathname.includes("/social-media/") ? "" : "social-media/") + "case.html";
+    location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "social-media/") + "case.html");
   }
   const leave = () => LAB.leaveDemo();
   return { posts, classified, open, openVenezuela, leave };

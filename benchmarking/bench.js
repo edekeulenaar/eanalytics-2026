@@ -6,7 +6,7 @@ const B = (() => {
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const NS = "ea26-bm:";
+  const NS = new URLSearchParams(location.search).has("facilitator") ? "ea26f-bm:" : "ea26-bm:";
   const store = {
     get(k, d) { try { const v = localStorage.getItem(NS + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch { return false; } },
@@ -84,7 +84,7 @@ const B = (() => {
     const keep = { wcode: store.get("wcode", null), status: store.get("status", null) };
     try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
     Object.entries(keep).forEach(([k, v]) => { if (v !== null) store.set(k, v); });
-    location.href = "index.html";
+    location.href = UI.url("index.html");
   }
   const PAGES = [["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["metric.html", "2 Metric", "target"], ["prompts.html", "3 Prompts", "edit"], ["run.html", "4 Run", "play"], ["grade.html", "5 Score", "star"], ["publish.html", "6 Publish", "upload"], ["list.html", "All benchmarks", "list"]];
   const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
@@ -93,11 +93,12 @@ const B = (() => {
     const c = curCase();
     UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
     UI.sectionIcons();
+    if (!new URLSearchParams(location.search).has("facilitator") && draft().demo) { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const kd = store.get("doneBackup", []); PAGES.forEach(([h]) => kd.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.reload(); return; }
     if (draft().demo && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
       n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="saveDemo" style="margin-left:8px">Save as a file</button><button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
-      n.querySelector("#saveDemo").onclick = exportDraft; n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = "index.html"; };
+      n.querySelector("#saveDemo").onclick = exportDraft; n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = UI.url("index.html"); };
     }
     if (practice() && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
@@ -134,7 +135,7 @@ const B = (() => {
     const demo = JSON.parse(JSON.stringify(DEMO_BENCH));
     ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
     /* add the latest jury scores, if the server can be reached */
-    const go = () => { store.set("draft", demo); location.href = "case.html"; };
+    const go = () => { store.set("draft", demo); location.href = UI.url("case.html"); };
     if (practice()) return go();
     Promise.race([api("/groups/demo-macedonia"), new Promise((_, no) => setTimeout(no, 4000))])
       .then(g => { if (g && g.grades) { demo.grades = { ...demo.grades, ...g.grades }; demo.juryNotes = { ...(demo.juryNotes || {}), ...(g.juryNotes || {}) }; } })
