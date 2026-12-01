@@ -75,7 +75,10 @@
 function hintList(k) {
   const hc = typeof LAB !== "undefined" ? LAB.curCase() : null; if (!hc) return [];
   if (k === "Position") return hc.positionHints || [];
-  return /^Type of actor/.test(hc.actorHint || "") ? ["Politician", "User", "News media", "Government", "Civil society", "Influencer"] : String(hc.actorHint || "").replace(/\.$/, "").split(/;\s*/).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  const STD = ["Politician", "User", "News media", "Government", "Civil society", "Influencer"];
+  return String(hc.actorHint || "").replace(/\.$/, "").split(/;\s*/).filter(Boolean)
+    .flatMap(x => /type of actor/i.test(x) ? STD : x.split(/\s+or\s+/i))
+    .map(x => x.trim()).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
 }
 function renderHints() {
   const hc = LAB.curCase(), el = document.querySelector("#hints"); if (!hc || !el) return;
