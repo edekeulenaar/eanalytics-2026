@@ -29,6 +29,7 @@ const UI = (() => {
     file: '<path d="M6 3h8l5 5v13H6V3z"/><path d="M14 3v5h5"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    bookmark: '<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.5L6 21V4.5a1 1 0 0 1 1-1z"/>',
     puzzle: '<path d="M10 3h4v3a2 2 0 104 0V3h3v7h-3a2 2 0 100 4h3v7h-7v-3a2 2 0 10-4 0v3H3v-7h3a2 2 0 100-4H3V3h7z"/>',
     sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
@@ -70,7 +71,8 @@ const UI = (() => {
         <button type="button" class="sn-x" aria-label="Hide the menu">${icon("close", 18)}</button></div>
       ${caseLabel ? `<div class="sn-case">${caseHTML(caseLabel, caseFlags)}</div>` : ""}
       <ol class="sn-list">${pages.map(([h, t, ic, off]) => `<li><a href="${base}${h}" class="${h === here ? "on" : ""}${off ? " off" : ""}"${h === here ? ' aria-current="page"' : ""}>
-        ${icon(ic, 18)}<span class="sn-t">${t}</span>${isDone(h) ? `<span class="tick" title="Done">${icon("check", 16)}</span>` : ""}</a></li>`).join("")}</ol>
+        ${icon(ic, 18)}<span class="sn-t">${t}</span>${off ? `<span class="sn-later" title="For later or individual use: useful, but not needed in this workshop" aria-label="For later or individual use: useful, but not needed in this workshop">${icon("bookmark", 15)}</span>` : ""}${isDone(h) ? `<span class="tick" title="Done">${icon("check", 16)}</span>` : ""}</a></li>`).join("")}</ol>
+      ${pages.some(p => p[3]) ? `<p class="sn-legend"><span class="sn-later" aria-hidden="true">${icon("bookmark", 14)}</span>For later or individual use, not needed in this workshop</p>` : ""}
       ${other ? `<a class="sn-other" href="${other[0]}">${icon(other[2], 16)}<span>${other[1]}</span></a>` : ""}`;
     const open = document.createElement("button");
     open.type = "button"; open.className = "sn-open"; open.setAttribute("aria-label", "Show the menu"); open.innerHTML = icon("menu", 20);
