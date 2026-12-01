@@ -107,7 +107,7 @@ const UI = (() => {
     document.addEventListener("DOMContentLoaded", fixLinks); let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; fixLinks(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   }
   if (facilitator) document.addEventListener("click", e => {
-    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target) return;
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download") || !/^https?:/.test(a.href)) return;
     const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.searchParams.has("facilitator")) return;
     a.href = url(a.href);
   }, true);
