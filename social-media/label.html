@@ -46,11 +46,16 @@
 
   <section class="step"><header><span class="n">5</span><h2>Check the final list, then classify all posts</h2></header><div class="body">
     <ol>
-      <li>Read the chatbot's suggestions and its final list. Check each one against the posts. Delete or reword what is wrong in the message below.</li>
+      <li>Paste the final list your chatbot gave you in the box on the left. The message on the right updates.</li>
+      <li>Check each actor type and position against the posts. Delete or reword what is wrong.</li>
       <li>Copy the message and send it in <b>the same chat</b>. Download the file it gives you.</li>
     </ol>
-    <label class="f" for="askB">Message to classify all posts (you can edit it)</label>
-    <textarea class="promptedit" id="askB" style="min-height:240px"></textarea>
+    <div class="pair">
+      <div><label class="f" for="chatList">The list from your chatbot</label>
+        <textarea id="chatList" data-save="chatList" placeholder="Paste the chatbot's final list of actor types and positions here." style="min-height:240px"></textarea></div>
+      <div><label class="f" for="askB">Message to classify all posts (you can edit it)</label>
+        <textarea class="promptedit" id="askB" style="min-height:240px"></textarea></div>
+    </div>
     <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div>
     <div class="see"><b>You should get</b> a CSV with every post filled in, named <span id="fname2"></span>. Open it, read a few rows, then upload it in step 7.</div>
   </div></section>
@@ -226,7 +231,8 @@ function irrelevantBlock() {
   return `\n\nSome posts are not about my research question. I marked these as not relevant (column "relevant" = no):\n${ex.map(p => "- " + String(p.text).replace(/\s+/g, " ").slice(0, 200)).join("\n")}\nWrite "no" in the "relevant" column for every other post that is similar to these, and leave its Actor and Position empty.`;
 }
 function defaultB() {
-  const L = `ACTOR TYPES\n${codeList("Actor").map(x => "- " + x).join("\n") || "- (write the checked list here)"}\n\nPOSITIONS\n${codeList("Position").map(x => "- " + x).join("\n") || "- (write the checked list here)"}`;
+  const pasted = (store.get("f:chatList", "") || "").trim();
+  const L = pasted || `ACTOR TYPES\n${codeList("Actor").map(x => "- " + x).join("\n") || "- (write the checked list here)"}\n\nPOSITIONS\n${codeList("Position").map(x => "- " + x).join("\n") || "- (write the checked list here)"}`;
   return `I checked your final list and edited it. Use only this list:
 
 ${L}
@@ -247,6 +253,7 @@ const A = editable("askA", "promptA", defaultA), B = editable("askB", "promptB",
 function updateA() { A.update(); } function updateB() { B.update(); }
 
 $("#resetA").onclick = () => A.reset(); $("#resetB").onclick = () => B.reset();
+$("#chatList").addEventListener("input", () => { store.set("f:chatList", $("#chatList").value); B.reset(); });
 $("#copyA").onclick = () => copy($("#askA").value, "Message copied");
 $("#copyB").onclick = () => copy($("#askB").value, "Message copied");
 </script>
