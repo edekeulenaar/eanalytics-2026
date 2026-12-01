@@ -473,3 +473,4 @@ mark.attach .ic { color: #8A6400; flex: none; transform: translateY(3px); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
 .pair textarea { width: 100%; }
 @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
+.chartrow:has(> .key.side:empty) { grid-template-columns: minmax(0, 1fr); }
