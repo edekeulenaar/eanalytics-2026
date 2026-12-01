@@ -95,7 +95,8 @@ const B = (() => {
     UI.sectionIcons();
     if (!new URLSearchParams(location.search).has("facilitator") && draft().demo) { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const kd = store.get("doneBackup", []); PAGES.forEach(([h]) => kd.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.reload(); return; }
     /* the facilitator copy always opens with the Macedonia demo loaded */
-    if (UI.facilitator && !draft().demo) {
+    const DEMO_CASE = "balkans-the-macedonia-name-dispute-english-macedonian";
+    if (UI.facilitator && (!draft().demo || draft().caseId !== DEMO_CASE || !(draft().prompts || []).length)) {
       if (typeof DEMO_BENCH !== "undefined") loadDemo(true);
       else { const s = document.createElement("script"); s.src = "demo.js?v=" + Date.now(); s.onload = () => loadDemo(true); document.head.appendChild(s); }
       return;
@@ -137,7 +138,7 @@ const B = (() => {
   }
   function loadDemo(stay) {
     if (typeof DEMO_BENCH === "undefined") return;
-    const cur = draft(); if (!cur.demo) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
+    const cur = draft(); if (!cur.demo && !UI.facilitator) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
     const demo = JSON.parse(JSON.stringify(DEMO_BENCH));
     ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
     /* add the latest jury scores, if the server can be reached */

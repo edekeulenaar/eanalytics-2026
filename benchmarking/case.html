@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1 Case · Benchmarking · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261201h">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261201i">
 </head>
 <body>
 <main class="wrap">
@@ -16,14 +16,14 @@
   <div id="chosen"></div>
   <nav class="next" data-next="Design your metric"></nav>
 </main>
-<script src="../assets/vendor/d3-array-3.2.4.min.js?v=20261201h"></script>
-<script src="../assets/vendor/d3-geo-3.1.1.min.js?v=20261201h"></script>
-<script src="../assets/vendor/topojson-client-3.1.0.min.js?v=20261201h"></script>
-<script src="../assets/vendor/world-atlas-110m.js?v=20261201h"></script>
-<script src="config.js?v=20261201h"></script>
-<script src="prompts.js?v=20261201h"></script>
-<script src="../assets/js/ui.js?v=20261201h"></script>
-<script src="bench.js?v=20261201h"></script>
+<script src="../assets/vendor/d3-array-3.2.4.min.js?v=20261201i"></script>
+<script src="../assets/vendor/d3-geo-3.1.1.min.js?v=20261201i"></script>
+<script src="../assets/vendor/topojson-client-3.1.0.min.js?v=20261201i"></script>
+<script src="../assets/vendor/world-atlas-110m.js?v=20261201i"></script>
+<script src="config.js?v=20261201i"></script>
+<script src="prompts.js?v=20261201i"></script>
+<script src="../assets/js/ui.js?v=20261201i"></script>
+<script src="bench.js?v=20261201i"></script>
 <script>
 "use strict";
 const { $, $$, esc } = B;
@@ -55,6 +55,7 @@ function hoverCase(id) {
   $$("#map .land").forEach(p => p.classList.toggle("hov", !!hc && (COUNTRIES[hc.short] || []).includes(p.dataset.id)));
 }
 function pick(id, scroll) {
+  if (d.demo && d.caseId !== id) { B.toast("The demo stays on the Macedonia case."); return; }
   if (d.caseId && d.caseId !== id && (d.prompts.length || Object.keys(d.results || {}).length) && !confirm("Change case? Your prompts and answers for the current case will be replaced.")) return;
   if (d.caseId !== id) { d.caseId = id; d.prompts = []; d.results = {}; d.translations = {}; d.grades = {}; d.summary = null; }
   B.saveDraft(d); B.done("case.html"); UI.setCase(esc(B.curCase().region), B.caseFlags(B.curCase()));
