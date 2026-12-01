@@ -239,16 +239,17 @@ $("#juryGo").onclick = async () => {
   const jobs = []; R().forEach(r => r.outputs.forEach((o, k) => { if (!isErr(o)) jurors.forEach(j => jobs.push([r, k, j])); }));
   if (jobs.length > 400) { $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = `That is ${jobs.length} scores: choose fewer jurors.`; return; }
   jstop = false; $("#juryGo").disabled = true; $("#juryStop").hidden = false;
-  let done = 0, fails = 0; const q = [...jobs];
+  $("#juryMsg").className = "msg"; $("#juryMsg").textContent = `Scoring ${jobs.length} answers… The first scores take a few seconds.`;
+  let done = 0, fails = 0, lastErr = ""; const q = [...jobs];
   async function worker() {
     while (q.length && !jstop) {
       const [r, k, j] = q.shift(), key = gkey(r, k), g = "Jury: " + B.modelName(j);
       try {
         const out = (await B.run(j, judgePrompt(r, k), 1))[0] || "";
         const sc = +((out.match(/Score:\s*([1-5])/i) || [])[1] || 0), why = ((out.match(/Reason:\s*(.+)/i) || [])[1] || "").trim();
-        if (sc) { d.grades[g] = d.grades[g] || {}; d.grades[g][key] = sc; d.juryNotes[key] = { ...(d.juryNotes[key] || {}), [g]: why }; } else fails++;
-      } catch { fails++; }
-      done++; $("#juryProg").style.width = (100 * done / jobs.length) + "%"; $("#juryMsg").className = "msg"; $("#juryMsg").textContent = `${done} of ${jobs.length} scores…`;
+        if (sc) { d.grades[g] = d.grades[g] || {}; d.grades[g][key] = sc; d.juryNotes[key] = { ...(d.juryNotes[key] || {}), [g]: why }; } else { fails++; lastErr = "a juror replied without a score"; }
+      } catch (err) { fails++; lastErr = err.message || String(err); if (/workshop code/i.test(lastErr)) { jstop = true; } }
+      done++; $("#juryProg").style.width = (100 * done / jobs.length) + "%"; $("#juryMsg").className = "msg"; $("#juryMsg").textContent = `${done} of ${jobs.length} scores…${fails ? ` (${fails} failed: ${lastErr})` : ""}`; if (done % 10 === 0) { B.saveDraft(d); renderResults(); }
     }
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
@@ -257,7 +258,7 @@ $("#juryGo").onclick = async () => {
   if (d.code && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/" + d.code, "PUT", { grades: gj, juryNotes: d.juryNotes }).catch(() => {}); }
   $("#juryGo").disabled = false; $("#juryStop").hidden = true;
   $("#juryMsg").className = fails ? "msg err" : "msg ok";
-  $("#juryMsg").textContent = jstop ? `Stopped after ${done} scores.` : `Done.${fails ? ` ${fails} scores could not be read.` : ""} See the results below.`;
+  $("#juryMsg").textContent = /workshop code/i.test(lastErr) ? "The workshop code is wrong or missing. Enter it on 4 Run, then try again." : jstop ? `Stopped after ${done} scores.` : `Done.${fails ? ` ${fails} scores failed (${lastErr}).` : ""} See the results below.`;
 };
 drawJurors(); B.status().then(st => { JST = st || {}; drawJurors(); });
 
