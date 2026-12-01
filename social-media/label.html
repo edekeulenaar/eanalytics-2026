@@ -57,7 +57,6 @@
         <textarea class="promptedit" id="askB" style="min-height:240px"></textarea></div>
     </div>
     <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div>
-    <div class="see"><b>You should get</b> a CSV with every post filled in, named <span id="fname2"></span>. Open it, read a few rows, then upload it in step 7.</div>
   </div></section>
 
   <nav class="next" data-next="Visualise"></nav>
@@ -95,7 +94,7 @@ const nf = n => (+n || 0).toLocaleString("en-US");
 const c = LAB.curCase();
 if (c) $("#question").innerHTML = `<div class="callout"><b>Research question:</b> ${esc(c.rq)}</div>`;
 $("#fname").textContent = LAB.fileName("sample tagged");
-$("#fname2").textContent = LAB.fileName("all posts tagged");
+
 
 /* ---------- data status ---------- */
 function showData() {
