@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8 Report · Social media lab</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261201o">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261201q">
 <style id="qcss"></style>
 <style>
 .rep textarea, .rep input { font-family: var(--display); font-size: 17px; line-height: 1.5; }
@@ -113,10 +113,10 @@
   <nav class="next"></nav>
 </main>
 <div id="printdoc"></div>
-<script src="cases.js?v=20261201o"></script>
-<script src="../assets/js/ui.js?v=20261201o"></script>
-<script src="lab.js?v=20261201o"></script>
-<script src="../assets/js/qcolor.js?v=20261201o"></script>
+<script src="cases.js?v=20261201q"></script>
+<script src="../assets/js/ui.js?v=20261201q"></script>
+<script src="lab.js?v=20261201q"></script>
+<script src="../assets/js/qcolor.js?v=20261201q"></script>
 <script>
 "use strict";
 const { $, $$, esc, store } = LAB;
@@ -257,7 +257,7 @@ document.addEventListener("scroll", () => { tipEl.style.display = "none"; }, tru
 $("#html").onclick = () => {
   const SITE = new URL("../", location.href).href;
   const css = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch { return []; } })
-    .filter(r => r.media && r.media.mediaText === "print").flatMap(r => [...r.cssRules]).filter(r => !(r instanceof CSSPageRule)).map(r => r.cssText).join("\n");
+    .filter(r => r.media && r.media.mediaText === "print").flatMap(r => [...r.cssRules]).filter(r => !(r instanceof CSSPageRule) && !/^(html|body)\b/.test(r.selectorText || "")).map(r => r.cssText).join("\n");
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(v("rt") || "Social media analysis report")}</title>
 <style>body{margin:0;background:#F6F7F6}${css.replace(/#printdoc/g, "#doc")}
