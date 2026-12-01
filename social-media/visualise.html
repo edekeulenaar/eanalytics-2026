@@ -35,6 +35,8 @@
     <div class="ctrl">
       <span><span class="lab">Left side</span><span class="seg" data-opt="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></span>
       <span><span class="lab">Band size</span><span class="seg" data-opt="alSize"><button type="button" data-v="posts" aria-pressed="true">Number of posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span>
+      <span><span class="lab">Spacing</span><span class="seg" data-opt="alGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span><span class="lab">Numbers</span><span class="seg" data-opt="alNums"><button type="button" data-v="off" aria-pressed="true">Hide</button><button type="button" data-v="on" aria-pressed="false">Show</button></span></span>
     </div>
     <div class="chartrow"><div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-alluvial"></div></div>
@@ -99,7 +101,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", alNums: "off", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -176,15 +178,21 @@ function tidyLabels(boxId, ranked, mode) {
   });
 }
 function drawAlluvial() {
-  const top = topAccounts(12);
-  const rows = ROWS.map(r => ({ left: opt.alLeft === "author" ? (top.has(r.author) ? "@" + r.author : "Other accounts") : r.actor_type, position: r.position, engagement: r.engagement }));
-  const L = uniq(rows, "left"), N = uniq(rows, "position");
+  /* Like RAWGraphs: room for every label. The chart grows taller with the number of categories,
+     long labels are shortened (the key shows them in full), nodes are sorted by size. */
+  const top = topAccounts(12), cut = t => t.length > 58 ? t.slice(0, 56).trim() + "…" : t;
+  const LK = opt.alLeft === "author" ? "Account" : "Type of actor", PK = "Position";
+  const rows = ROWS.map(r => ({ [LK]: cut(opt.alLeft === "author" ? (top.has(r.author) ? "@" + r.author : "Other accounts") : r.actor_type), [PK]: cut(r.position), engagement: r.engagement }));
+  const L = uniq(rows, LK), N = uniq(rows, PK);
   const cmap = colourMap([...new Set([...L, ...N])]);
-  const mapping = { steps: { value: ["left", "position"] } };
+  const mapping = { steps: { value: [LK, PK] } };
   if (opt.alSize === "engagement") mapping.size = { value: "engagement", config: { aggregation: "sum" } };
-  render("alluvial", rawcharts.alluvialdiagram, rows, { left: "string", position: "string", engagement: "number" }, mapping,
-    { colorScale: { scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: [...L.map(v => ({ domain: "left - " + v, range: cmap[v] })), ...N.map(v => ({ domain: "position - " + v, range: cmap[v] }))] },
-      showValues: true, linksOpacity: 0.6, nodesWidth: 8, nodesPadding: 8, marginLeft: 4, marginRight: 4 });
+  const nums = opt.alNums === "on", lineH = nums ? 30 : 16, gap = { compact: lineH, comfortable: lineH + 8, roomy: lineH + 20 }[opt.alGap] || lineH + 8;
+  const most = Math.max(L.length, N.length), H = Math.max(440, Math.round(most * gap * 1.35 + 80));
+  render("alluvial", rawcharts.alluvialdiagram, rows, { [LK]: "string", [PK]: "string", engagement: "number" }, mapping,
+    { colorScale: { scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: [...L.map(v => ({ domain: LK + " - " + v, range: cmap[v] })), ...N.map(v => ({ domain: PK + " - " + v, range: cmap[v] }))] },
+      height: H, showValues: nums, linksOpacity: 0.45, linksBlendMode: "multiply", nodesWidth: 10, nodesPadding: gap, sortNodesBy: "sizeDescending", verticalAlignment: "Top",
+      marginTop: 28, marginBottom: 12, marginLeft: 46, marginRight: 34 });
   key("alluvial", cmap);
 }
 function drawPacking() {
