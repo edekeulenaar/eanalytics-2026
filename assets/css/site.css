@@ -107,9 +107,9 @@ li { margin-bottom: 5px; }
 .step .body > :last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .step { padding: 20px 18px; } .step .body { padding-left: 0; } }
 
-.see { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--cyan); background: var(--tint); border-radius: 0 8px 8px 0; color: var(--ink-2); font-size: 19px; }
+.see { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--cyan); background: var(--tint); border-radius: 0 8px 8px 0; color: var(--ink-2); font-size: 17px; }
 .see b:first-child { color: var(--ink); }
-.callout { margin: 14px 0; padding: 12px 16px; border-left: 3px solid var(--rule-2); background: var(--surface-2); border-radius: 0 8px 8px 0; color: var(--ink-2); font-size: 19px; }
+.callout { margin: 14px 0; padding: 12px 16px; border-left: 3px solid var(--rule-2); background: var(--surface-2); border-radius: 0 8px 8px 0; color: var(--ink-2); font-size: 17px; }
 .callout.warm { border-color: var(--orange); background: #FDF1EC; }
 .callout.talk { border-color: var(--magenta); background: #F8EFF4; }
 .callout b:first-child { color: var(--ink); }
@@ -201,7 +201,7 @@ details.more[open] > summary { margin-bottom: 8px; }
 .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--slate), var(--teal) 70%, var(--cyan)); }
 .card .k { font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); }
 .card h2 { margin: 0; }
-.card p { color: var(--ink-2); font-size: 19px; margin: 0; flex: 1; }
+.card p { color: var(--ink-2); font-size: 17px; margin: 0; flex: 1; }
 .card .go { color: var(--deep); font-size: 15px; }
 
 ol.steps { list-style: none; padding: 0; margin: 22px 0 0; counter-reset: s; display: grid; gap: 12px; }
@@ -210,7 +210,7 @@ ol.steps > li::before { content: counter(s); position: absolute; left: 20px; top
 ol.steps h2 { font-size: 1.25rem; margin: 0 0 3px; }
 ol.steps h2 a { color: var(--ink); text-decoration: none; }
 ol.steps h2 a:hover { color: var(--deep); text-decoration: underline; }
-ol.steps p { margin: 0; color: var(--ink-2); font-size: 19px; }
+ol.steps p { margin: 0; color: var(--ink-2); font-size: 17px; }
 
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--slate); color: #fff; font-size: 15px; padding: 10px 18px; border-radius: 9px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
 .toast.show { opacity: 1; }
@@ -240,7 +240,7 @@ figure.half img { max-width: 520px; }
 figcaption { font-family: var(--display); font-size: 15px; color: var(--ink-3); margin-top: 8px; }
 
 /* greyed-out, hypothetical section */
-.hypo-note { display: flex; gap: 12px; align-items: baseline; padding: 14px 18px; border: 1px dashed var(--rule-2); border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 19px; margin: 18px 0 6px; }
+.hypo-note { display: flex; gap: 12px; align-items: baseline; padding: 14px 18px; border: 1px dashed var(--rule-2); border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 17px; margin: 18px 0 6px; }
 .hypo-note > b { font-family: var(--display); white-space: nowrap; color: var(--ink); }
 
 
