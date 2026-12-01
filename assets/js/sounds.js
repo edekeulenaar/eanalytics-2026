@@ -18,12 +18,19 @@ const SND_B64 = {
 };
 const SND_GAIN = { type: 0.07, tab: 0.5, open: 0.5, due: 0.6, undone: 0.6, remove: 0.6, sort: 0.6, done: 0.75, add: 0.7 };
 const _buf = {};
-function ac() { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; _ac = new C(); } if (_ac.state === "suspended") _ac.resume(); return _ac; }
+/* Browsers only allow sound after the person has clicked or typed. The audio engine is started on the
+   first gesture (never before), and if it is still not running, a plain audio element plays instead. */
+let _gesture = false;
+function ac() { if (!_gesture) return null; try { if (!_ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; _ac = new C(); } if (_ac.state === "suspended") _ac.resume(); } catch { return null; } return _ac; }
+function unlock() { if (_gesture) return; _gesture = true; const c = ac(); if (c) Object.keys(SND_B64).forEach(n => { try { c.decodeAudioData(bytes(SND_B64[n]), b => { _buf[n] = b; }, () => {}); } catch {} }); }
+["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, unlock, { capture: true, passive: true }));
+function fallback(name) { try { const a = new Audio("data:audio/wav;base64," + SND_B64[name]); a.volume = Math.min(1, SND_GAIN[name] == null ? .6 : SND_GAIN[name]); a.play().catch(() => {}); } catch {} }
 function bytes(b64) { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; }
 function play(name) {
   if (!soundOn()) return;
-  const c = ac(); if (!c || !SND_B64[name]) return;
+  if (!SND_B64[name] || !_gesture) return;
   _lastSound = Date.now();
+  const c = ac(); if (!c || c.state !== "running") { if (c) c.resume().catch(() => {}); fallback(name); return; }
   const go = buf => { const s = c.createBufferSource(); s.buffer = buf; const g = c.createGain(); g.gain.value = SND_GAIN[name] == null ? .6 : SND_GAIN[name]; s.connect(g); g.connect(c.destination); s.start(); };
   if (_buf[name]) { go(_buf[name]); return; }
   try { c.decodeAudioData(bytes(SND_B64[name]), b => { _buf[name] = b; go(b); }, () => {}); } catch {}
