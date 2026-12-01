@@ -121,7 +121,7 @@ li { margin-bottom: 5px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.primary { background: var(--deep); border-color: var(--deep); color: #fff; }
 .btn.primary:hover:not(:disabled) { background: var(--slate); border-color: var(--slate); color: #fff; }
-.btn.small { font-size: 15px; padding: 6px 12px; }
+.btn.small { font-size: 15px; padding: 10px 18px; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 14px; }
 .msg { font-size: 15px; color: var(--ink-3); }
 .msg.ok { color: var(--good); } .msg.err { color: var(--bad); }

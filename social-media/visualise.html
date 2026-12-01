@@ -411,7 +411,20 @@ $$("[data-opt]").forEach(seg => {
 });
 $("#palette").onchange = () => { opt.palette = $("#palette").value; store.set("vizPalette", opt.palette); drawAll(); };
 $$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", clean(s), "image/svg+xml"); });
-const clean = s => { const c = s.cloneNode(true); c.querySelectorAll("text.lab-hidden").forEach(t => t.remove()); c.querySelectorAll("text").forEach(t => t.setAttribute("font-family", "National Book, National, sans-serif")); return new XMLSerializer().serializeToString(c); };
+/* describe what a chart shape stands for, from the data the chart attached to it (for tooltips in exported reports) */
+function describe(d) {
+  if (!d || typeof d !== "object") return "";
+  const num = x => typeof x === "number" ? Math.round(x).toLocaleString("en-US") : x;
+  if (d.source && d.target) return `${d.source.name ?? d.source.id ?? ""} → ${d.target.name ?? d.target.id ?? ""}: ${num(d.value)}`;
+  if (d.data && d.data.data !== undefined) { const path = d.ancestors ? d.ancestors().map(a => a.data && a.data[0]).filter(x => typeof x === "string").reverse().join(" › ") : ""; return `${path || ""}${d.value != null ? ": " + num(d.value) : ""}`; }
+  if (d.name !== undefined) return `${d.name}${d.value != null ? ": " + num(d.value) : ""}`;
+  const parts = Object.entries(d.data && typeof d.data === "object" ? d.data : d).filter(([k, x]) => ["string", "number"].includes(typeof x) && !/^(x|y|x0|x1|y0|y1|index|depth|height|r|vx|vy)$/.test(k)).slice(0, 4).map(([k, x]) => `${k}: ${x instanceof Date ? x.toISOString().slice(0, 10) : num(x)}`);
+  return parts.join(" · ");
+}
+const clean = s => { const c = s.cloneNode(true);
+  const O = [...s.querySelectorAll("path,rect,circle,line")], C = [...c.querySelectorAll("path,rect,circle,line")];
+  O.forEach((el, i) => { if (!C[i] || C[i].querySelector("title")) return; const t = describe(el.__data__); if (t) { const tt = document.createElementNS("http://www.w3.org/2000/svg", "title"); tt.textContent = t; C[i].appendChild(tt); } });
+  c.querySelectorAll("text.lab-hidden").forEach(t => t.remove()); c.querySelectorAll("text").forEach(t => t.setAttribute("font-family", "National Book, National, sans-serif")); return new XMLSerializer().serializeToString(c); };
 const REP_TITLES = { network: () => `Who talks to whom (network, coloured by ${opt.nwColor === "position" ? "position" : "type of actor"})`, alluvial: () => "Actor types and positions (alluvial diagram)", packing: () => `Engagement by ${opt.cpGroup === "position" ? "position" : "type of actor"} (circle packing)`, bump: () => `Positions over time, per ${opt.bcPeriod} (${TSRC[opt.tType][0].toLowerCase()})` };
 $$("[data-rep]").forEach(b => b.onclick = () => {
   const id = b.dataset.rep, s = $("#" + id + " svg"); if (!s) return LAB.toast("Upload your file first.");
