@@ -110,7 +110,7 @@ const CASES = [
     timeTip: "Posts since 3 January 2026, the day Maduro was captured. Change it if you need another period.", region: "South America", short: "Venezuela",
     title: "Venezuela: legitimacy of the US-led democratic transition",
     lonlat: [-66.9, 10.5], countries: ["862"],
-    cc: [["ve", "Venezuela", "venezuela"]],
+    cc: [["ve", "Venezuela", "venezuela"], ["us", "United States", "united-states"]],
     summary: "Maduro was captured in a US operation on 3 January 2026, and Delcy Rodríguez was sworn in as interim president on 5 January. This case follows how Venezuelans at home and abroad judge the transition and the US role in it.",
     rq: "How do Venezuelan citizens and diasporas evaluate the US-led democratic transition process?",
     platforms: [
@@ -273,7 +273,7 @@ const CASES = [
     ],
     title: "Bougainville: the independence process",
     lonlat: [155.4, -6.2], countries: ["598"],
-    cc: [["pg", "Papua New Guinea", "papua-new-guinea"], ["au", "Australia", "australia"]],
+    cc: [["pg", "Papua New Guinea", "papua-new-guinea"], ["au", "Australia", "australia"], ["id", "Indonesia", "indonesia"]],
     summary: "Bougainville voted 97.7% for independence in 2019. The result was tabled in Papua New Guinea's Parliament on 27 August 2026; ratification needs 75% of MPs, and a vote was reported to begin on 24 November 2026. Check the outcome before collecting.",
     rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
     platforms: [
@@ -441,6 +441,9 @@ const CASE_UPDATES = {
     positionHints: []
   }
 };
+/* every country a case looks at, for the map highlight (ISO 3166-1 numeric) */
+const CASE_COUNTRIES = { venezuela: ["862", "840"], bougainville: ["598", "036", "360"], centralasia: ["417", "762"], caucasus: ["051", "031"] };
+CASES.forEach(c => { if (CASE_COUNTRIES[c.id]) c.countries = CASE_COUNTRIES[c.id]; });
 CASES.forEach(c => { if (CASE_UPDATES[c.id]) Object.assign(c, CASE_UPDATES[c.id]); (c.extraQueries || []).forEach(x => { if (!x.query) x.query = c.master; }); });
 CASES.push({
   id: "israel", region: "Middle East", short: "Israel: war crimes debate",
@@ -466,7 +469,7 @@ CASES.push({
 CASES.push({
   id: "minab", region: "North America", short: "US: Minab school attack",
   title: "US debates about the 2026 Minab school attack",
-  lonlat: [-98.5, 39.5], countries: ["840"],
+  lonlat: [-98.5, 39.5], countries: ["840", "364"],
   cc: [["us", "United States", "united-states"]],
   summary: "On 28 February 2026, a strike hit the Shajareh Tayyebeh elementary school in Minab, in Iran's Hormozgan province, killing more than 150 people, most of them children. Amnesty International and a UN fact-finding mission found the United States responsible. This case follows how people in the US talk about the attack.",
   rq: "How are US citizens talking about the 2026 Minab school attack?",

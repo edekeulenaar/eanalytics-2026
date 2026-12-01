@@ -33,16 +33,26 @@ const POS = { "Former Yugoslavia": ["end", -8], "North Macedonia": ["end", 13], 
 function render() {
   $("#cases").innerHTML = BCASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === d.caseId}">
     <span class="k">${esc(c.region)}</span><span class="t">${esc(c.short)}</span><span class="d">${esc(c.languages.join(" · "))}</span></button>`).join("");
-  $$("#cases .case").forEach(b => { b.onmouseenter = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", p.dataset.c === b.dataset.c)); b.onmouseleave = () => $$("#map .pin").forEach(p => p.classList.toggle("hov", false)); });
+  $$("#cases .case").forEach(b => { b.onmouseenter = () => hoverCase(b.dataset.c); b.onmouseleave = () => hoverCase(null); });
   $$("#cases .case").forEach(b => b.onclick = () => pick(b.dataset.c, true));
   const c = B.curCase();
   $$("#map .pin").forEach(p => p.classList.toggle("on", !!c && p.dataset.c === c.id));
+  $$("#map .land").forEach(p => p.classList.toggle("hl", !!c && (COUNTRIES[c.short] || []).includes(p.dataset.id)));
   $("#chosen").innerHTML = c ? `<div class="chosen"><div class="t">${esc(c.region)}</div>
     <p><b>Languages:</b> ${esc(c.languages.join(", "))}</p>
     <h3>${c.prompts.length} prompts, for example</h3>
     <ul>${c.prompts.slice(0, 3).map(p => `<li>${esc(p.en)}</li>`).join("")}</ul>
     ${c.note ? `<p class="small muted">${esc(c.note)}.</p>` : ""}
     <div class="see"><b>Saved.</b> You can change the prompts in step 3.</div></div>` : "";
+}
+/* every country a case looks at (ISO 3166-1 numeric), lit in orange on hover and selection */
+const COUNTRIES = { "Nagorno-Karabakh": ["051", "031", "792"], "Ukraine": ["804", "643"], "Israel–Palestine": ["376", "275"], "India–Pakistan": ["356", "586"], "Sri Lanka": ["144"],
+  "Andes": ["604", "068", "218"], "Cyprus": ["196", "792", "300"], "North Macedonia": ["807", "300"], "Central Asia": ["762", "417", "860", "398", "643"], "West Papua": ["360", "598", "250"],
+  "Cameroon": ["120", "250"], "Former Yugoslavia": ["688", "191", "070", "705", "499", "643"] };
+function hoverCase(id) {
+  const hc = id ? BCASES.find(x => x.id === id) : null;
+  $$("#map .pin").forEach(p => p.classList.toggle("hov", !!id && p.dataset.c === id));
+  $$("#map .land").forEach(p => p.classList.toggle("hov", !!hc && (COUNTRIES[hc.short] || []).includes(p.dataset.id)));
 }
 function pick(id, scroll) {
   if (d.caseId && d.caseId !== id && (d.prompts.length || Object.keys(d.results || {}).length) && !confirm("Change case? Your prompts and answers for the current case will be replaced.")) return;
@@ -56,10 +66,11 @@ function drawMap() {
     const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
     const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
     $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the case studies">
-      ${land.features.map(f => `<path class="land" d="${path(f)}"></path>`).join("")}
+      ${land.features.map(f => `<path class="land" data-id="${f.id}" d="${path(f)}"></path>`).join("")}
       ${BCASES.map(c => { const [x, y] = proj(c.lonlat), [a, dy] = POS[c.short] || ["start", 4];
         return `<g class="pin" data-c="${c.id}" tabindex="0" role="button" aria-label="${esc(c.region)}"><circle class="dot" cx="${x}" cy="${y}" r="6"></circle>
           <text x="${a === "end" ? x - 10 : a === "middle" ? x : x + 10}" y="${y + dy}" text-anchor="${a}">${esc(c.short)}</text></g>`; }).join("")}</svg>`;
+    $$("#map .pin").forEach(g => { g.onmouseenter = () => hoverCase(g.dataset.c); g.onmouseleave = () => hoverCase(null); });
     $$("#map .pin").forEach(g => { g.onclick = () => pick(g.dataset.c, true); g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g.dataset.c, true); } }; });
   } catch { $(".mapbox").hidden = true; }
 }
