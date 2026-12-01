@@ -285,7 +285,7 @@ textarea.promptedit { font-family: var(--mono); font-size: 15px; min-height: 260
 .chartbox { background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px; overflow-x: auto; margin-top: 12px; }
 .chartbox svg { max-width: 100%; height: auto; }
 .seg { display: inline-flex; border: 1px solid var(--rule-2); border-radius: 9px; overflow: hidden; flex-wrap: wrap; }
-.seg button { font: 500 15px var(--display); padding: 8px 14px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.seg button { font: 400 14px var(--body); letter-spacing: .01em; padding: 7px 13px; border: 0; background: var(--surface); color: var(--ink-2); cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--rule-2); }
 .seg button[aria-pressed="true"] { background: var(--deep); color: #fff; }
 
@@ -474,3 +474,5 @@ mark.attach .ic { color: #8A6400; flex: none; transform: translateY(3px); }
 .pair textarea { width: 100%; }
 @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
 .chartrow:has(> .key.side:empty) { grid-template-columns: minmax(0, 1fr); }
+
+.csel { width: auto; display: inline-block; font: 400 14px var(--body); padding: 6px 10px; border: 1px solid var(--rule-2); border-radius: 9px; background: var(--surface); }

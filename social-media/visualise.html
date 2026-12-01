@@ -51,7 +51,7 @@
 
   <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
     <p>Each small circle is an account, sized by the engagement its posts received (likes, reposts, replies, quotes and views), and grouped by actor type or by position. Which actors and positions get the most attention?</p>
-    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="cpLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span></div>
+    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="cpLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="cpGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span></div>
     <div class="chartrow"><div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-packing"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button><button type="button" class="btn small" data-rep="packing">Add it to my report</button></div>
@@ -60,7 +60,8 @@
 
   <section class="step"><header><span class="n">4</span><h2>Time-based graphs: positions over time</h2></header><div class="body">
     <p>How many posts take each position over time? Do positions shift around key events? Choose the kind of graph that shows it best.</p>
-    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span id="bsGroupCtl" hidden><span class="lab">Groups</span><span class="seg" data-opt="bsGroup"><button type="button" data-v="none" aria-pressed="true">None</button><button type="button" data-v="actor_type" aria-pressed="false">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span></div>
+    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span id="tSizeCtl"><span class="lab">Size</span><span class="seg" data-opt="tSize"><button type="button" data-v="posts" aria-pressed="true">Posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="tGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span id="bsCtl" hidden><span class="lab">Groups</span><select id="bsGroup" class="csel"></select> <span class="lab" style="margin-left:10px">Dot size</span><select id="bsSize" class="csel"></select></span></div>
     <div class="chartrow"><div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-bump"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button><button type="button" class="btn small" data-rep="bump">Add it to my report</button></div>
@@ -71,7 +72,7 @@
     <p>Each circle is an account. A line joins two accounts when one replies to or mentions the other. Which groups talk to each other, and which stay apart? Who sits in the middle?</p>
     <div class="ctrl">
       <span><span class="lab">Circle size</span><span class="seg" data-opt="nwSize"><button type="button" data-v="engagement" aria-pressed="true">Engagement</button><button type="button" data-v="followers" aria-pressed="false">Followers</button></span></span>
-      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span>
+      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button><button type="button" data-v="community" aria-pressed="false">Community</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="nwGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
       <span><span class="lab">Labels</span><span class="seg" data-opt="nwLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span>
     </div>
     <div class="chartrow"><div class="chartbox" id="network"><p class="muted small">Upload your file first.</p></div>
@@ -106,7 +107,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", cpGap: "comfortable", tGap: "comfortable", nwGap: "comfortable", tSize: "posts", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -127,7 +128,7 @@ function normalise(rows) {
       position: String(r[m.pos] || "Not coded").trim() || "Not coded",
       day: d ? `${d[1]}-${d[2]}-${d[3]}` : "", month: d ? `${d[1]}-${d[2]}-01` : "", year: d ? `${d[1]}-01-01` : "",
       body: m.body ? String(r[m.body] || "") : "", followers: m.fol ? num(r[m.fol]) : 0, reply_to: m.rto ? String(r[m.rto] || "").replace(/^@/, "") : "",
-      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]) + num(r[m.v]), posts: 1 };
+      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]) + num(r[m.v]), posts: 1, _raw: r };
   });
 }
 async function open(files) {
@@ -223,7 +224,7 @@ function drawPacking() {
   const G = uniq(rows, "group"), cmap = colourMap(G);
   render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", name: "string", engagement: "number" },
     { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["name"], config: { aggregation: ["csvDistinct"] } } },
-    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true, padding: 2, marginTop: 20, marginRight: 20, marginBottom: 20, marginLeft: 20 });
+    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true, padding: { compact: 1, comfortable: 3, roomy: 8 }[opt.cpGap], marginTop: 20, marginRight: 20, marginBottom: 20, marginLeft: 20 });
   key("packing", cmap);
   /* bring the group names (actor types or positions) to the front, larger and with a white halo */
   const svg = $("#packing svg");
@@ -263,53 +264,98 @@ const TSRC = {
   beeswarm: ["Beeswarm", "https://www.rawgraphs.io/learning/how-to-make-a-beeswarm-plot", "beeswarm"],
 };
 function drawBump() {
-  const k = opt.bcPeriod, T = opt.tType, src = TSRC[T];
+  const k = opt.bcPeriod, T = opt.tType, src = TSRC[T], M = opt.tSize === "engagement" ? "engagement" : "posts";
   $("#tSrc").innerHTML = `${src[0]} by <a href="${src[1]}" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/${src[2]}" target="_blank" rel="noopener">code on GitHub</a>`;
-  const rows = ROWS.filter(r => r[k]).map(r => ({ period: r[k], position: r.position, posts: 1 }));
-  if (!rows.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this graph cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
-  if (new Set(rows.map(r => r.period)).size < 2) { $("#bump").innerHTML = `<p class="msg err">All your posts fall in one ${k}. Choose a shorter period to see change over time.</p>`; $("#key-bump").innerHTML = ""; return; }
-  const N = uniq(rows, "position"), cmap = colourMap(N);
-  /* one row per period and position, with the number of posts */
-  const agg = new Map(); rows.forEach(r => { const key = r.period + "|" + r.position; agg.set(key, (agg.get(key) || 0) + 1); });
-  const A = [...agg.entries()].map(([key, n]) => { const [period, position] = key.split("|"); return { period, position, posts: n }; });
-  const types = { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", posts: "number" };
+  $("#bsCtl").hidden = T !== "beeswarm"; $("#tSizeCtl").hidden = T === "beeswarm";
+  const dated = ROWS.filter(r => r[k]);
+  if (!dated.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this graph cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
+  if (new Set(dated.map(r => r[k])).size < 2 && T !== "beeswarm") { $("#bump").innerHTML = `<p class="msg err">All your posts fall in one ${k}. Choose a shorter period to see change over time.</p>`; $("#key-bump").innerHTML = ""; return; }
+  const N = uniq(dated, "position"), cmap = colourMap(N), gap = opt.tGap;
+  const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
+  /* one row per period and position, with the number of posts or their engagement */
+  const agg = new Map(); dated.forEach(r => { const key = r[k] + "|" + r.position; agg.set(key, (agg.get(key) || 0) + (M === "engagement" ? r.engagement : 1)); });
+  const A = [...agg.entries()].map(([key, n]) => { const [period, position] = key.split("|"); return { period, position, [M]: n }; });
+  const types = { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", [M]: "number" };
   const vo = { colorScale: scale(N, cmap), showLegend: false };
-  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } }, { ...vo, streamsPadding: 1, interpolation: "curveBumpX", marginTop: 20, marginRight: 10, marginBottom: 20, marginLeft: 10 });
-  else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: "posts", config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
+  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: M, config: { aggregation: "sum" } } },
+    { ...vo, streamsPadding: { compact: 1, comfortable: 4, roomy: 10 }[gap], interpolation: "curveBumpX", marginTop: 20, marginRight: 10, marginBottom: 20, marginLeft: 10 });
+  else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: M, config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
   else if (T === "bar") {
     /* one stacked bar per period: each position is a slice of the bar */
-    const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
-    const W = new Map(); A.forEach(a => { const r = W.get(a.period) || Object.fromEntries([["period", lab(a.period)], ...N.map(n => [n, 0])]); r[a.position] = a.posts; W.set(a.period, r); });
+    const W = new Map(); A.forEach(a => { const r = W.get(a.period) || Object.fromEntries([["period", lab(a.period)], ...N.map(n => [n, 0])]); r[a.position] = a[M]; W.set(a.period, r); });
     const wide = [...W.keys()].sort().map(p => W.get(p));
     render("bump", rawcharts.barchartstacked, wide, { period: "string", ...Object.fromEntries(N.map(n => [n, "number"])) },
-      { stacks: { value: "period" }, bars: { value: N, config: { aggregation: N.map(() => "sum") } } }, { ...vo, SortXAxisBy: "Original", barsPadding: 0.15 });
+      { stacks: { value: "period" }, bars: { value: N, config: { aggregation: N.map(() => "sum") } } }, { ...vo, SortXAxisBy: "Original", barsPadding: { compact: 0.05, comfortable: 0.2, roomy: 0.4 }[gap] });
   }
   else {
-    /* one dot per period and position (and group), sized by posts; rows of dots per group */
-    const gk = opt.bsGroup, bag = new Map();
-    ROWS.filter(r => r[k]).forEach(r => { const g = gk === "none" ? "" : r[gk]; const key = [r[k], r.position, g].join("|"); bag.set(key, (bag.get(key) || 0) + 1); });
-    const BR = [...bag.entries()].map(([key, n]) => { const [period, position, group] = key.split("|"); return { period, position, group, posts: n }; });
-    const groups = gk === "none" ? 1 : new Set(BR.map(b => b.group)).size;
-    const map = { xValue: { value: "period" }, size: { value: "posts" }, color: { value: "position", config: { aggregation: "csvDistinct" } } };
-    if (gk !== "none") map.series = { value: "group" };
-    render("bump", rawcharts.beeswarm, BR, { ...types, group: "string" }, map,
-      { ...vo, height: Math.max(420, groups * 150 + 60), minDiameter: 1, maxDiameter: 20, nodePadding: 1, forceOnlyY: true, marginTop: 10, marginRight: 50, marginBottom: 50, marginLeft: 50 });
+    /* beeswarm, as in RAWGraphs: one dot per post, on its date; group by any column; size by any number */
+    const G = $("#bsGroup").value || "", S = $("#bsSize").value || "engagement";
+    const val = r => S === "engagement" ? r.engagement : S === "followers" ? (r.followers || 0) : (+String((r._raw || {})[S] ?? "").replace(/[, ]/g, "") || 0);
+    const grp = r => !G ? "" : G === "actor_type" ? r.actor_type : G === "position" ? r.position : String((r._raw || {})[G] ?? "").trim() || "(empty)";
+    const pts = dated.filter(r => r.day).map(r => ({ date: r.day, position: r.position, group: grp(r), size: val(r) })).sort((a, b) => b.size - a.size).slice(0, 2500);
+    const groups = G ? new Set(pts.map(b => b.group)).size : 1;
+    const map = { xValue: { value: "date" }, size: { value: "size" }, color: { value: "position", config: { aggregation: "csvDistinct" } } };
+    if (G) map.series = { value: "group" };
+    render("bump", rawcharts.beeswarm, pts, { date: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", group: "string", size: "number" }, map,
+      { ...vo, height: Math.max(420, groups * 150 + 60), minDiameter: 1, maxDiameter: 20, nodePadding: { compact: 0.5, comfortable: 1.5, roomy: 4 }[gap], forceOnlyY: true, marginTop: 10, marginRight: 50, marginBottom: 50, marginLeft: 50 });
+    key("bump", cmap);
+    const mx = Math.max(...pts.map(p => p.size), 0), sc = measure("bump"), name = $("#bsSize").selectedOptions[0]?.textContent.toLowerCase() || "engagement";
+    const refs = [nice(mx), nice(mx / 10)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    sizeKey("bump", "Dot size: " + name, refs.map(v => ({ r: Math.max(1, 10 * Math.sqrt(v / mx) * sc), label: fmt(v) })),
+      `Each dot is one post, placed on its date${G ? ", in rows by " + esc($("#bsGroup").selectedOptions[0].textContent.toLowerCase()) : ""}.${pts.length >= 2500 ? " Only the 2,500 biggest posts are shown." : ""}`);
+    return;
   }
   key("bump", cmap);
-  $("#bsGroupCtl").hidden = T !== "beeswarm";
-  { const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
-    const topA = A.reduce((a, b) => b.posts > a.posts ? b : a, A[0]);
-    if (T === "bump") sizeKey("bump", "Stream thickness: posts per " + k, [], `The thickest point is ${fmt(topA.posts)} posts: ${esc(topA.position)}, ${esc(lab(topA.period))}. Streams are ranked by size in each ${k}: the biggest is on top.`);
-    else if (T === "line" || T === "bar") sizeKey("bump", (T === "line" ? "Height of a line" : "Height of a slice") + ": posts per " + k, [], `The highest value is ${fmt(topA.posts)} posts: ${esc(topA.position)}, ${esc(lab(topA.period))}.`);
-    else {
-      const bag = new Map(); ROWS.filter(r => r[k]).forEach(r => { const key = [r[k], r.position, opt.bsGroup === "none" ? "" : r[opt.bsGroup]].join("|"); bag.set(key, (bag.get(key) || 0) + 1); });
-      const vals = [...bag.values()], mx = Math.max(...vals), sc = measure("bump");
-      const refs = [mx, nice(mx / 4)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
-      sizeKey("bump", "Dot size: posts", refs.map(v => ({ r: Math.max(1, 10 * Math.sqrt(v / mx) * sc), label: fmt(v) + (v === 1 ? " post" : " posts") })),
-        `Each dot is one position in one ${k}. The biggest dot is ${fmt(mx)} posts.`);
-    } }
+  const unit = M === "engagement" ? "engagement" : "posts";
+  const topA = A.reduce((a, b) => b[M] > a[M] ? b : a, A[0]);
+  if (T === "bump") sizeKey("bump", `Stream thickness: ${unit} per ${k}`, [], `The thickest point is ${fmt(topA[M])} ${unit}: ${esc(topA.position)}, ${esc(lab(topA.period))}. Streams are ranked by size in each ${k}: the biggest is on top.`);
+  else sizeKey("bump", `${T === "line" ? "Height of a line" : "Height of a slice"}: ${unit} per ${k}`, [], `The highest value is ${fmt(topA[M])} ${unit}: ${esc(topA.position)}, ${esc(lab(topA.period))}.`);
   if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
 }
+/* beeswarm menus: any column with a few distinct values can group the dots; any numeric column can size them */
+function fillBeeswarmMenus() {
+  const raw = ROWS.slice(0, 2000).map(r => r._raw || {}), cols = Object.keys(raw[0] || {});
+  const skip = /^(body|text|full_text|post link|author link|link|url|id|date|timestamp|created_at|actor|position)$/i;
+  const groupCols = cols.filter(c => !skip.test(c)).filter(c => { const n = new Set(raw.map(r => String(r[c] ?? "").trim()).filter(Boolean)).size; return n >= 2 && n <= 25; });
+  const numCols = cols.filter(c => !skip.test(c) && !/engagement|followers/i.test(c)).filter(c => raw.filter(r => String(r[c] ?? "").trim() !== "").every(r => !isNaN(+String(r[c]).replace(/[, ]/g, ""))) && raw.some(r => +r[c] > 0));
+  const g = $("#bsGroup"), sz = $("#bsSize"), gv = g.value, sv = sz.value;
+  g.innerHTML = `<option value="">None</option><option value="actor_type">Type of actor</option><option value="position">Position</option>` + groupCols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  sz.innerHTML = `<option value="engagement">Engagement</option><option value="followers">Followers</option>` + numCols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  if ([...g.options].some(o => o.value === gv)) g.value = gv; if ([...sz.options].some(o => o.value === sv)) sz.value = sv;
+}
+$("#bsGroup").onchange = () => drawBump(); $("#bsSize").onchange = () => drawBump();
+/* Louvain community detection (Blondel et al. 2008): move each node to the neighbouring community
+   that raises modularity most, then merge communities into single nodes and repeat. */
+function louvain(n, links) {
+  let comm = Array.from({ length: n }, (_, i) => i), nodesOf = comm.map(i => [i]);
+  let E = links.map(l => [l.s, l.t, l.w]), size = n;
+  for (let level = 0; level < 5; level++) {
+    const adj = Array.from({ length: size }, () => new Map()), deg = new Array(size).fill(0); let m2 = 0;
+    E.forEach(([a, b, w]) => { adj[a].set(b, (adj[a].get(b) || 0) + w); adj[b].set(a, (adj[b].get(a) || 0) + w); deg[a] += w; deg[b] += w; m2 += 2 * w; });
+    if (!m2) break;
+    const c = Array.from({ length: size }, (_, i) => i), tot = deg.slice();
+    let moved = true, any = false, pass = 0;
+    while (moved && pass++ < 20) {
+      moved = false;
+      for (let i = 0; i < size; i++) {
+        const ci = c[i], kin = new Map();
+        adj[i].forEach((w, j) => { if (j !== i) kin.set(c[j], (kin.get(c[j]) || 0) + w); });
+        tot[ci] -= deg[i];
+        let best = ci, gain = (kin.get(ci) || 0) - tot[ci] * deg[i] / m2;
+        kin.forEach((w, cj) => { const g = w - tot[cj] * deg[i] / m2; if (g > gain + 1e-12) { gain = g; best = cj; } });
+        tot[best] += deg[i]; if (best !== ci) { c[i] = best; moved = true; any = true; }
+      }
+    }
+    if (!any) break;
+    const ids = [...new Set(c)], re = new Map(ids.map((x, k) => [x, k]));
+    const next = ids.map(() => []); nodesOf.forEach((members, i) => next[re.get(c[i])].push(...members));
+    const EM = new Map(); E.forEach(([a, b, w]) => { const x = re.get(c[a]), y = re.get(c[b]); if (x === y) return; const key = x < y ? x + "|" + y : y + "|" + x; EM.set(key, (EM.get(key) || 0) + w); });
+    E = [...EM.entries()].map(([key, w]) => { const [x, y] = key.split("|").map(Number); return [x, y, w]; });
+    nodesOf = next; size = ids.length;
+  }
+  const out = new Array(n); nodesOf.forEach((members, k) => members.forEach(i => out[i] = k)); return out;
+}
+
 /* ---------- network: accounts linked by replies and mentions ---------- */
 function drawNetwork() {
   const box = $("#network"), mode = (a, k) => { const c = new Map(); a.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((x, y) => y[1] - x[1])[0][0]; };
@@ -321,6 +367,11 @@ function drawNetwork() {
   const N = [...keep].map(id => { const rs = by.get(id) || []; return { id, name: rs.length ? rs[0].author : id, cat: rs.length ? mode(rs, opt.nwColor) : "Not in your data", size: rs.length ? (opt.nwSize === "followers" ? Math.max(...rs.map(r => r.followers || 0)) : rs.reduce((s, r) => s + r.engagement, 0)) : 0 }; });
   const idx = new Map(N.map((n, i) => [n.id, i]));
   const L = [...E.entries()].map(([k, w]) => { const [a, b] = k.split("|"); return { s: idx.get(a), t: idx.get(b), w }; }).filter(l => l.s !== undefined && l.t !== undefined);
+  /* communities: number them by size, biggest first */
+  const cm = louvain(N.length, L), csize = new Map(); cm.forEach(x => csize.set(x, (csize.get(x) || 0) + 1));
+  const crank = new Map([...csize.entries()].sort((a, b) => b[1] - a[1]).map(([x], r) => [x, r]));
+  N.forEach((nd, i) => { nd.comm = crank.get(cm[i]); if (opt.nwColor === "community") nd.cat = "Community " + (nd.comm + 1); });
+  const rep0 = { compact: 600, comfortable: 900, roomy: 1700 }[opt.nwGap], len0 = { compact: 45, comfortable: 60, roomy: 85 }[opt.nwGap];
   /* simple force layout: repel all nodes, pull linked nodes together, keep everything near the centre */
   const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.round(W * 0.68), cx = W / 2, cy = H / 2;
   const maxS = Math.max(1, ...N.map(n => n.size)), rad = n => 3 + 17 * Math.sqrt(n.size / maxS);
@@ -330,11 +381,13 @@ function drawNetwork() {
     const a = 1 - it / 320;
     for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
       const p = N[i], q = N[j]; let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy + .01, d = Math.sqrt(d2);
-      const f = (900 / d2 + (d < p.r + q.r + 4 ? (p.r + q.r + 4 - d) * .5 : 0)) * a; dx /= d; dy /= d;
+      const f = ((p.comm === q.comm ? rep0 : rep0 * 1.8) / d2 + (d < p.r + q.r + 4 ? (p.r + q.r + 4 - d) * .5 : 0)) * a; dx /= d; dy /= d;
       p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
     }
-    L.forEach(l => { const p = N[l.s], q = N[l.t], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - 60) * .02 * a; p.x += dx / d * f; p.y += dy / d * f; q.x -= dx / d * f; q.y -= dy / d * f; });
+    L.forEach(l => { const p = N[l.s], q = N[l.t], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - len0) * .02 * a; p.x += dx / d * f; p.y += dy / d * f; q.x -= dx / d * f; q.y -= dy / d * f; });
     N.forEach(n => { n.x += (cx - n.x) * .012 * a; n.y += (cy - n.y) * .012 * a; });
+    if (opt.nwColor === "community") { const cen = new Map(); N.forEach(n => { const c = cen.get(n.comm) || { x: 0, y: 0, k: 0 }; c.x += n.x; c.y += n.y; c.k++; cen.set(n.comm, c); });
+      N.forEach(n => { const c = cen.get(n.comm); n.x += (c.x / c.k - n.x) * .03 * a; n.y += (c.y / c.k - n.y) * .03 * a; }); }
   }
   const xs = N.map(n => n.x), ys = N.map(n => n.y), pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const sc = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), X = x => pad + (x - x0) * sc + ((W - 2 * pad) - (x1 - x0) * sc) / 2, Y = y => pad + (y - y0) * sc + ((H - 2 * pad) - (y1 - y0) * sc) / 2;
@@ -351,7 +404,7 @@ function drawNetwork() {
       "Line thickness: how often two accounts reply to or mention each other."); }
   $("#nwNote").textContent = `${N.length} accounts and ${L.length} links${deg.size > N.length ? ` (the ${N.length} most connected of ${deg.size} accounts)` : ""}. Grey circles are accounts that were mentioned but did not post in your data.`;
 }
-function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); drawNetwork(); }
+function drawAll() { if (!ROWS.length) return; fillBeeswarmMenus(); drawAlluvial(); drawPacking(); drawBump(); drawNetwork(); }
 $$("[data-opt]").forEach(seg => {
   const name = seg.dataset.opt;
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { opt[name] = b.dataset.v; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
