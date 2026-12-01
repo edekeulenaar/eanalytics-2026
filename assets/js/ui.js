@@ -101,6 +101,11 @@ const UI = (() => {
   document.documentElement.classList.toggle("facilitator", facilitator);
   /* keep ?facilitator on every link and page change inside the site */
   const url = path => { if (!facilitator) return path; const u = new URL(path, location.href); u.searchParams.set("facilitator", ""); return u.href.replace("facilitator=", "facilitator"); };
+  if (facilitator) {
+    const fixLinks = () => document.querySelectorAll("a[href]").forEach(a => { const h = a.getAttribute("href"); if (!h || /^(#|blob:|data:|mailto:|javascript:)/.test(h) || a.hasAttribute("download")) return;
+      const u = new URL(h, location.href); if (u.origin !== location.origin || u.searchParams.has("facilitator")) return; a.href = url(u.href); });
+    document.addEventListener("DOMContentLoaded", fixLinks); let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; fixLinks(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
   if (facilitator) document.addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target) return;
     const u = new URL(a.href, location.href); if (u.origin !== location.origin || u.searchParams.has("facilitator")) return;

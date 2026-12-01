@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eAnalytics 2026 exercises</title>
 <meta name="description" content="Hands-on exercises for the UNHQ E-Analytics 2026 lab: social media analysis and LLM benchmarking.">
-<link rel="stylesheet" href="assets/css/site.css?v=20261201l">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201m">
 </head>
 <body>
 <div class="band"></div>
@@ -37,5 +37,11 @@
   </div>
   <footer class="foot"><span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span></footer>
 </main>
+<script>/* facilitator copy: every link inside the site keeps ?facilitator */
+(() => { if (!new URLSearchParams(location.search).has("facilitator")) return;
+  const fix = () => document.querySelectorAll("a[href]").forEach(a => { const u = new URL(a.getAttribute("href"), location.href);
+    if (u.origin !== location.origin || u.searchParams.has("facilitator") || a.hasAttribute("download") || /^(blob|data|mailto):/.test(a.href)) return;
+    u.searchParams.set("facilitator", ""); a.href = u.href.replace("facilitator=", "facilitator"); });
+  fix(); document.addEventListener("DOMContentLoaded", fix); new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); })();</script>
 </body>
 </html>
