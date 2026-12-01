@@ -55,7 +55,8 @@ const LAB_DEMO = (() => {
     }
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
     const c = CASES.find(x => x.id === "venezuela");
-    LAB.store.set("demo", true); LAB.store.set("case", "venezuela");
+    LAB.store.set("demo", true); LAB.store.set("demoKind", "venezuela"); LAB.store.set("case", "venezuela");
+    try { await LAB.idbSet("classified", null); } catch {}
     LAB.store.set("confirmed", [{ caseId: "venezuela", actor: "All actors", query: c.master }]);
     const P = posts();
     const S = [...P].sort((a, b) => b.eng - a.eng).slice(0, 10);

@@ -47,7 +47,7 @@ const LAB = (() => {
     }
     if (store.get("demo", false)) {
       const n = document.createElement("div"); n.className = "callout warm demo-bar";
-      n.innerHTML = `<b>Demo.</b> A ready-made run of the lab on the Venezuela case, with invented posts. <button type="button" class="btn small">Leave the demo</button>`;
+      n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} <button type="button" class="btn small">Leave the demo</button>`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
       n.querySelector("button").onclick = leaveDemo;
     }
@@ -249,15 +249,30 @@ const LAB = (() => {
   async function leaveDemo() {
     try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
     try { const keep = JSON.parse(localStorage.getItem("ea26-demo:labBackup") || "{}"); Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem("ea26-demo:labBackup"); } catch {}
-    try { const ds = await idbGet("datasetBackup"); await idbSet("dataset", ds || null); await idbSet("datasetBackup", null); } catch {}
+    try { const ds = await idbGet("datasetBackup"); await idbSet("dataset", ds || null); await idbSet("datasetBackup", null); const cl = await idbGet("classifiedBackup"); await idbSet("classified", cl || null); await idbSet("classifiedBackup", null); } catch {}
     location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
   }
   /* save everything this browser holds for the lab (choices, codes, data, charts) as one file */
   async function exportWork() {
     const keep = {}; Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => keep[k] = localStorage.getItem(k));
-    let ds = null; try { ds = await idbGet("dataset"); } catch {}
+    let ds = null, cl = null; try { ds = await idbGet("dataset"); cl = await idbGet("classified"); } catch {}
     const c = curCase();
-    download(`eAnalytics - ${c ? c.short.replace(/[\/\\?%*:|"<>]/g, "-") : "lab"} - my work.json`, JSON.stringify({ saved: new Date().toISOString(), storage: keep, dataset: ds }), "application/json");
+    download(`eAnalytics - ${c ? c.short.replace(/[\/\\?%*:|"<>]/g, "-") : "lab"} - my work.json`, JSON.stringify({ saved: new Date().toISOString(), storage: keep, dataset: ds, classified: cl }), "application/json");
   }
-  return { exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  /* open a saved work file as a demo: this browser's own work is kept and comes back on "Leave the demo" */
+  async function importWork(file) {
+    const d = JSON.parse(await file.text());
+    if (!d || !d.storage) throw new Error("This is not a saved work file.");
+    if (!store.get("demo", false)) {
+      const keep = {}; Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => keep[k] = localStorage.getItem(k));
+      try { localStorage.setItem("ea26-demo:labBackup", JSON.stringify(keep)); } catch {}
+      try { const ds = await idbGet("dataset"); if (ds) await idbSet("datasetBackup", ds); const cl = await idbGet("classified"); if (cl) await idbSet("classifiedBackup", cl); } catch {}
+    }
+    Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
+    Object.entries(d.storage).forEach(([k, v]) => { if (k.startsWith(NS)) try { localStorage.setItem(k, v); } catch {} });
+    try { await idbSet("dataset", d.dataset || null); await idbSet("classified", d.classified || null); } catch {}
+    store.set("demo", true); store.set("demoLabel", `Opened from a saved work file (${file.name}).`);
+    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html";
+  }
+  return { importWork, exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

@@ -140,6 +140,7 @@ async function open(files) {
     if (/\.xlsx?$/i.test(file.name)) { const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); }
     else rows = Papa.parse(await file.text(), { header: true, skipEmptyLines: true }).data;
     ROWS = normalise(rows);
+    try { await LAB.idbSet("classified", { name: file.name, rows }); } catch {}
     LAB.done("visualise.html"); $("#msg").className = "msg"; $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${ROWS.length.toLocaleString("en-US")} posts</b> from ${esc(file.name)}.</span></span>`;
     drawAll();
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
@@ -479,7 +480,12 @@ const VP = [
 ];
 $("#vp").value = VP[0];
 $$("#vpPick button").forEach(b => b.onclick = () => { $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[+b.dataset.v]; });
-if (store.get("demo", false) && !ROWS.length) {
+/* reopen the last classified file loaded in this browser (also kept in saved work files) */
+LAB.idbGet("classified").then(cl => {
+  if (!cl || !cl.rows || !cl.rows.length || ROWS.length) return;
+  try { ROWS = normalise(cl.rows); $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${ROWS.length.toLocaleString("en-US")} posts</b> from ${esc(cl.name || "your file")}.</span></span>`; drawAll(); } catch {}
+}).catch(() => {});
+if (store.get("demoKind", "") === "venezuela" && !ROWS.length) {
   ROWS = normalise(LAB_DEMO.classified());
   $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Demo file loaded: ${ROWS.length} classified posts</b> (invented, Venezuela case).</span></span>`;
   setTimeout(drawAll, 50);
