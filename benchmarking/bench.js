@@ -94,11 +94,17 @@ const B = (() => {
     UI.sidebar({ title: "Benchmarking", pages: PAGES, here, caseLabel: c ? esc(c.region) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + h, false), other: ["../social-media/", "Go to the social media lab", "chat"] });
     UI.sectionIcons();
     if (!new URLSearchParams(location.search).has("facilitator") && draft().demo) { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const kd = store.get("doneBackup", []); PAGES.forEach(([h]) => kd.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.reload(); return; }
+    /* the facilitator copy always opens with the Macedonia demo loaded */
+    if (UI.facilitator && !draft().demo) {
+      if (typeof DEMO_BENCH !== "undefined") loadDemo(true);
+      else { const s = document.createElement("script"); s.src = "demo.js?v=" + Date.now(); s.onload = () => loadDemo(true); document.head.appendChild(s); }
+      return;
+    }
     if (draft().demo && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
-      n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="saveDemo" style="margin-left:8px">Save as a file</button><button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
+      n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="saveDemo" style="margin-left:8px">Save as a file</button>${UI.facilitator ? "" : '<button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>'}`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
-      n.querySelector("#saveDemo").onclick = exportDraft; n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = UI.url("index.html"); };
+      n.querySelector("#saveDemo").onclick = exportDraft; if (!UI.facilitator) n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = UI.url("index.html"); };
     }
     if (practice() && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
@@ -129,13 +135,13 @@ const B = (() => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ saved: new Date().toISOString(), draft: d }, null, 1)], { type: "application/json" }));
     a.download = `eAnalytics benchmark - ${c ? c.short : "my benchmark"} - my work.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
   }
-  function loadDemo() {
+  function loadDemo(stay) {
     if (typeof DEMO_BENCH === "undefined") return;
     const cur = draft(); if (!cur.demo) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
     const demo = JSON.parse(JSON.stringify(DEMO_BENCH));
     ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
     /* add the latest jury scores, if the server can be reached */
-    const go = () => { store.set("draft", demo); location.href = UI.url("case.html"); };
+    const go = () => { store.set("draft", demo); if (stay) location.reload(); else location.href = UI.url("case.html"); };
     if (practice()) return go();
     Promise.race([api("/groups/demo-macedonia"), new Promise((_, no) => setTimeout(no, 4000))])
       .then(g => { if (g && g.grades) { demo.grades = { ...demo.grades, ...g.grades }; demo.juryNotes = { ...(demo.juryNotes || {}), ...(g.juryNotes || {}) }; } })

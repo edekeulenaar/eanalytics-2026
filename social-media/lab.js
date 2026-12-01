@@ -47,11 +47,16 @@ const LAB = (() => {
       UI.sectionIcons();
     }
     if (!FAC && store.get("demo", false)) { leaveDemo(); return; }
+    /* the facilitator copy always opens with the Israel demo loaded */
+    if (FAC && !store.get("demo", false)) {
+      fetch(base + "demo/israel.json", { cache: "no-cache" }).then(r => r.text()).then(t => importWork(new File([t], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.", true)).catch(() => {});
+      return;
+    }
     if (store.get("demo", false)) {
       const n = document.createElement("div"); n.className = "callout warm demo-bar";
-      n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} <button type="button" class="btn small">Leave the demo</button>`;
+      n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} ${FAC ? "" : '<button type="button" class="btn small">Leave the demo</button>'}`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
-      n.querySelector("button").onclick = leaveDemo;
+      if (!FAC) n.querySelector("button").onclick = leaveDemo;
     }
     const foot = document.createElement("footer");
     foot.className = "foot";
@@ -262,7 +267,7 @@ const LAB = (() => {
     download(`eAnalytics - ${c ? c.short.replace(/[\/\\?%*:|"<>]/g, "-") : "lab"} - my work.json`, JSON.stringify({ saved: new Date().toISOString(), storage: keep, dataset: ds, classified: cl }), "application/json");
   }
   /* open a saved work file as a demo: this browser's own work is kept and comes back on "Leave the demo" */
-  async function importWork(file, label) {
+  async function importWork(file, label, stay) {
     const d = JSON.parse(await file.text());
     if (!d || !d.storage) throw new Error("This is not a saved work file.");
     if (!store.get("demo", false)) {
@@ -271,9 +276,10 @@ const LAB = (() => {
       try { const ds = await idbGet("dataset"); if (ds) await idbSet("datasetBackup", ds); const cl = await idbGet("classified"); if (cl) await idbSet("classifiedBackup", cl); } catch {}
     }
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
-    Object.entries(d.storage).forEach(([k, v]) => { if (k.startsWith(NS)) try { localStorage.setItem(k, v); } catch {} });
+    Object.entries(d.storage).forEach(([k, v]) => { const m = k.match(/^ea26f?-sm:(.*)$/); if (m) try { localStorage.setItem(NS + m[1], v); } catch {} });
     try { await idbSet("dataset", d.dataset || null); await idbSet("classified", d.classified || null); } catch {}
     store.set("demo", true); store.set("demoLabel", label || `Opened from a saved work file (${file.name}).`);
+    if (stay) return location.reload();
     location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html");
   }
   return { importWork, exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
