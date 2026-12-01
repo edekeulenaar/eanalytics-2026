@@ -52,7 +52,11 @@ const LAB = (() => {
     const i = PAGES.findIndex(([h]) => h === here);
     const nx = $(".next");
     if (nx && i >= 0) {
-      const prev = PAGES[i - 1], next = PAGES[i + 1];
+      /* the optional pages (Platform, Read) are skipped by Next and Back, unless you are on one of them */
+      const main = p => !p[3];
+      let prev = null, next = null;
+      for (let k = i - 1; k >= 0; k--) if (main(PAGES[k])) { prev = PAGES[k]; break; }
+      for (let k = i + 1; k < PAGES.length; k++) if (main(PAGES[k])) { next = PAGES[k]; break; }
       nx.innerHTML = (prev ? `<a class="back" href="${prev[0]}">← ${prev[1].replace(/^\d /, "")}</a>` : "<span></span>") +
         (next && next[0] !== "resources.html" ? `<a class="go" href="${next[0]}"><span>Next</span>${esc(nx.dataset.next || next[1].replace(/^\d /, ""))} →</a>` : "");
     }

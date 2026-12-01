@@ -98,4 +98,4 @@ const UI = (() => {
   return { icon, sidebar, tick, sectionIcons, setCase, flags };
 })();
 /* interface sounds live in sounds.js next to this file */
-(() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js"); document.head.appendChild(s); })();
+(() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js?v=202611301927"); document.head.appendChild(s); })();

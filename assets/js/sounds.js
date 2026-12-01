@@ -65,6 +65,18 @@ function addSwitch() {
   paint();
   b.addEventListener("click", () => { try { localStorage.setItem(SND_KEY, soundOn() ? "off" : "on"); } catch {} paint(); if (soundOn()) play("tab"); });
   nav.appendChild(b);
+  /* "Test the sound": plays a click both ways and says what the browser reports */
+  const t = document.createElement("button"); t.type = "button"; t.className = "sn-test"; t.textContent = "Test the sound";
+  const info = document.createElement("p"); info.className = "sn-sndinfo"; info.setAttribute("aria-live", "polite");
+  t.addEventListener("click", () => {
+    _gesture = true;
+    const c = ac(), st = c ? c.state : "no audio engine", muted = !soundOn();
+    try { const a = new Audio("data:audio/wav;base64," + SND_B64.add); a.volume = 1; a.play().then(() => {}, err => { info.textContent += " Audio element: " + err.name + "."; }); } catch (err) { info.textContent += " Audio element: " + err.name + "."; }
+    if (c) { c.resume().then(() => { const s = c.createBufferSource(); const n = c.createOscillator(), g = c.createGain(); g.gain.value = .08; n.frequency.value = 660; n.connect(g); g.connect(c.destination); n.start(); n.stop(c.currentTime + .12); }).catch(() => {}); }
+    info.textContent = muted ? "Sounds are switched off: click the switch above to turn them on." : `You should hear a click and a short beep. Audio engine: ${st}.`;
+    console.log("[sounds] engine:", st, "muted:", muted, "stored:", (() => { try { return localStorage.getItem(SND_KEY); } catch { return "unavailable"; } })());
+  });
+  nav.appendChild(t); nav.appendChild(info);
 }
 const go = () => setTimeout(addSwitch, 60); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
