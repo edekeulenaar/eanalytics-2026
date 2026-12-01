@@ -30,6 +30,7 @@ const B = (() => {
   const modelName = id => (MODELS.flatMap(m => [...m[2], ...m[3]]).find(x => x[0] === id) || [id, id])[1];
 
   /* ---------- state: one benchmark draft per browser ---------- */
+  if (new URLSearchParams(location.search).has("facilitator")) store.set("me", "Emillie");
   const draft = () => store.get("draft", { caseId: "", group: "", code: "", members: "", metric: { name: "", description: "", pass: "", fail: "" }, prompts: [], run: null, results: {}, translations: {} });
   const saveDraft = d => { if (d.demo) { d.code = ""; store.set("draft", d); return; } if (d.caseId) d.code = d.caseId.slice(0, 40).replace(/-+$/, ""); store.set("draft", d); };
   const curCase = () => (typeof BCASES !== "undefined" ? BCASES.find(c => c.id === draft().caseId) : null) || null;
