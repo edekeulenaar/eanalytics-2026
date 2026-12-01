@@ -50,7 +50,7 @@ const LAB = (() => {
     /* the facilitator copy always opens with the Israel demo loaded */
     const loadIsrael = () => fetch(base + "demo/israel.json", { cache: "no-cache" }).then(r => r.text()).then(t => importWork(new File([t], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.", true)).catch(() => {});
     if (FAC && (!store.get("demo", false) || store.get("case", "") !== "israel" || !store.get("posts", []).length)) { loadIsrael(); return; }
-    if (FAC) idbGet("dataset").then(ds => { if (!ds || !(ds.rows || []).length) loadIsrael(); }).catch(() => {});
+    if (FAC) Promise.all([idbGet("dataset"), idbGet("classified")]).then(([ds, cl]) => { if (!ds || !(ds.rows || []).length || !cl || !(cl.rows || []).length) loadIsrael(); }).catch(() => {});
     if (store.get("demo", false)) {
       const n = document.createElement("div"); n.className = "callout warm demo-bar";
       n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} ${FAC ? "" : '<button type="button" class="btn small">Leave the demo</button>'}`;

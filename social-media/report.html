@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8 Report · Social media lab</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261201n">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261201o">
 <style id="qcss"></style>
 <style>
 .rep textarea, .rep input { font-family: var(--display); font-size: 17px; line-height: 1.5; }
@@ -43,6 +43,14 @@
   #printdoc figcaption b { color: #1B2326; }
   #printdoc .fkey { display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 8pt; color: #364145; margin-top: 2mm; }
   #printdoc .fkey i { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: -.3mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printdoc .ctab { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 1mm 0 4mm; }
+  #printdoc .ctab th { text-align: left; font-weight: 600; color: #2F555D; border-bottom: 1px solid #4D97A4; padding: 1.2mm 2mm; }
+  #printdoc .ctab td { border-bottom: .5px solid #DADFDF; padding: 1.2mm 2mm; vertical-align: top; }
+  #printdoc .ctab tr { break-inside: avoid; }
+  #printdoc .ctab td:first-child { white-space: nowrap; font-weight: 600; color: #1B2326; }
+  #printdoc .figrow { margin: 4mm 0 7mm; break-inside: avoid; }
+  #printdoc .figrow figure { margin: 0 0 2mm; }
+  #printdoc .finding { font-size: 10.5pt; }
   #printdoc .foot { margin-top: 12mm; padding-top: 3mm; border-top: 1px solid #DADFDF; font-size: 8.5pt; color: #566166; }
 }
 .rep textarea, .rep input, .rep select { font-family: var(--display) !important; font-weight: 300; font-size: 17px; line-height: 1.5; }
@@ -105,10 +113,10 @@
   <nav class="next"></nav>
 </main>
 <div id="printdoc"></div>
-<script src="cases.js?v=20261201n"></script>
-<script src="../assets/js/ui.js?v=20261201n"></script>
-<script src="lab.js?v=20261201n"></script>
-<script src="../assets/js/qcolor.js?v=20261201n"></script>
+<script src="cases.js?v=20261201o"></script>
+<script src="../assets/js/ui.js?v=20261201o"></script>
+<script src="lab.js?v=20261201o"></script>
+<script src="../assets/js/qcolor.js?v=20261201o"></script>
 <script>
 "use strict";
 const { $, $$, esc, store } = LAB;
@@ -191,19 +199,41 @@ function rich(s) {
   });
   return out.map(x => Array.isArray(x) ? `<ul>${x.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : x).join("");
 }
+/* the classification as tables: types of actor, then positions grouped by theme */
+function classTables(s) {
+  if (!s) return rich("");
+  const intro = [], actors = [], pos = []; let theme = "", inList = false;
+  const lines = s.split("\n").map(l => l.trim());
+  lines.forEach((l, i) => {
+    if (!l) return;
+    if (/^final list|^actor types:?$|^positions:?$|^types of actor:?$/i.test(l)) { inList = true; return; }
+    const m = l.replace(/^[-•*]\s+/, "").match(/^(P\d+)[.:)]?\s+(.*)$/);
+    if (m) { pos.push([m[1], m[2], theme]); return; }
+    const nextIsP = (lines.slice(i + 1).find(x => x) || "").match(/^[-•*]?\s*P\d+\b/);
+    if (inList && nextIsP && !pos.length || inList && nextIsP && /^[A-Z][.)]\s|:$/.test(l)) { theme = l.replace(/^[A-Z][.)]\s*/, "").replace(/:$/, ""); return; }
+    if (!inList) { intro.push(l); return; }
+    const a = l.replace(/^[-•*]\s+/, "").match(/^([^(]+?)\s*(?:\((.*)\))?$/);
+    actors.push([a ? a[1] : l, a && a[2] ? a[2] : ""]);
+  });
+  if (!actors.length && !pos.length) return rich(s);
+  const tb = (head, rows) => `<table class="ctab"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return rich(intro.join("\n")) +
+    (actors.length ? `<h3>Types of actor</h3>` + tb(["Type of actor", "Notes"], actors) : "") +
+    (pos.length ? `<h3>Positions</h3>` + tb(pos.some(p => p[2]) ? ["Code", "Position", "Theme"] : ["Code", "Position"], pos.map(p => p[2] ? p : p.slice(0, 2))) : "");
+}
 function body() {
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  const sec = (i, html) => `<h2><span class="n">${i}</span>${esc(titles[i - 1])}</h2>${html}`;
-  const figs = charts().map((f, i) => `<figure>${f.svg}
-      ${f.key && f.key.length ? `<div class="fkey">${f.key.map(k => `<span><i style="background:${esc(k.c)}"></i>${esc(k.t)}</span>`).join("")}</div>` : ""}
-      <figcaption><b>Figure ${i + 1}. ${esc(f.title)}.</b> ${esc(f.note || "")}</figcaption></figure>`).join("") || `<p style="color:#8A9A9E">No figures.</p>`;
+  const sec = (i, html) => `<h2 id="s${i}"><span class="n">${i}</span>${esc(titles[i - 1])}</h2>${html}`;
+  const figs = charts().map((f, i) => `<div class="figrow" id="fig${i + 1}"><figure>${f.svg}
+      <figcaption><b>Figure ${i + 1}. ${esc(f.title)}.</b></figcaption></figure>
+      <div class="finding">${f.note ? rich(f.note) : `<p style="color:#8A9A9E">No findings written for this figure.</p>`}</div></div>`).join("") || `<p style="color:#8A9A9E">No figures.</p>`;
   return `<div class="band"></div>
     <div class="kick">UNHQ E-Analytics 2026 · Social media analysis</div>
     <h1>${esc(v("rt") || "Social media analysis report")}</h1>
     <div class="meta">${c ? esc(c.title) + " · " : ""}${date}</div>
     ${sec(1, rich(v("r1")))}${sec(2, rich(v("r2")))}${sec(3, rich(platText()))}
     ${sec(4, v("r4") ? QCOLOR.colorize(v("r4"), (c && c.colorGroups) || []) : rich(""))}
-    ${sec(5, rich(v("r5")))}${sec(6, rich(v("r6")))}${sec(7, figs)}${sec(8, rich(v("fb")))}
+    ${sec(5, rich(v("r5")))}${sec(6, classTables(v("r6")))}${sec(7, figs)}${sec(8, rich(v("fb")))}
     <div class="foot">Made in the social media lab of the UNHQ E-Analytics 2026 workshop, New York, 1–4 December 2026.</div>`;
 }
 function text() {
@@ -213,6 +243,16 @@ function text() {
 }
 $("#copy").onclick = () => { LAB.copy(text(), "Report copied"); LAB.done("report.html"); };
 $("#pdf").onclick = () => { $("#printdoc").innerHTML = body(); LAB.done("report.html"); setTimeout(() => window.print(), 150); };
+/* hover details on the figures, as on Visualise */
+const tipEl = document.createElement("div"); tipEl.id = "chartTip"; document.body.appendChild(tipEl);
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest && e.target.closest("#figs svg path, #figs svg rect, #figs svg circle");
+  const ti = el && el.querySelector("title"), txt = el ? (el.getAttribute("data-tip") || (ti && ti.textContent) || "") : "";
+  if (!txt) { tipEl.style.display = "none"; return; }
+  tipEl.textContent = txt; tipEl.style.display = "block";
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; tipEl.style.top = (e.clientY + 14) + "px";
+});
+document.addEventListener("scroll", () => { tipEl.style.display = "none"; }, true);
 /* a standalone web page: same report, with tooltips on the figures */
 $("#html").onclick = () => {
   const SITE = new URL("../", location.href).href;
@@ -232,13 +272,26 @@ $("#html").onclick = () => {
 #doc h1,#doc h2,#doc h3,#doc figcaption b{font-family:"ABC Otto","New Spirit",Georgia,serif}
 #doc figure svg text{font-family:"National Book","National","Helvetica Neue",Arial,sans-serif!important}
 
-#doc{display:block;max-width:820px;margin:40px auto;padding:40px 48px;background:#fff;border-radius:12px;font-size:16px}
+#doc{display:block;max-width:980px;margin:40px auto;padding:40px 48px;background:#fff;border-radius:12px;font-size:16px;flex:1;min-width:0}
+.layout{display:flex;gap:28px;align-items:flex-start;max-width:1320px;margin:0 auto;padding:0 20px}
+#toc{position:sticky;top:40px;margin-top:40px;width:230px;flex:none;font-family:"National Book","National",-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.35}
+#toc b{display:block;font-family:"ABC Otto","New Spirit",Georgia,serif;font-size:15px;color:#1B2326;margin-bottom:10px}
+#toc a{display:block;color:#364145;text-decoration:none;padding:5px 8px;border-left:2px solid #DADFDF}
+#toc a:hover,#toc a.on{color:#2F555D;border-left-color:#4D97A4;background:#EEF2F2}
+#toc a.sub{padding-left:20px;font-size:13px;color:#566166}
+#toc .n{color:#4D97A4;margin-right:6px}
+@media (max-width:900px){.layout{display:block}#toc{display:none}}
+#doc .figrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start;margin:22px 0 30px}
+#doc .finding{font-size:16px;padding-top:4px}
+@media (max-width:1100px){#doc .figrow{display:block}}
+#doc .ctab{font-size:14px}
 #doc h1{font-size:34px}#doc h2{font-size:21px}#doc figure svg{max-height:none}#doc ul{columns:2}
 ${QCOLOR.CSS}
-#tip{position:fixed;pointer-events:none;background:#1B2326;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:6px 10px;border-radius:6px;max-width:320px;display:none;z-index:9}
+#tip{position:fixed;pointer-events:none;background:#1B2326;color:#fff;font:14px/1.4 "National Book","National",system-ui,sans-serif;padding:7px 10px;border-radius:7px;max-width:340px;display:none;z-index:9;white-space:pre-line}
 #doc figure svg [data-tip]:hover{opacity:.75;cursor:default}</style></head>
-<body><div id="doc">${body()}</div><div id="tip"></div>
-<script>(function(){var tip=document.getElementById("tip");document.querySelectorAll("#doc figure svg title").forEach(function(t){var p=t.parentNode;p.setAttribute("data-tip",t.textContent);t.remove();});
+<body><div class="layout"><nav id="toc"><b>Contents</b>${titles.map((t, i) => `<a href="#s${i + 1}"><span class="n">${i + 1}</span>${esc(t)}</a>` + (i === 6 ? charts().map((f, j) => `<a class="sub" href="#fig${j + 1}">Figure ${j + 1}</a>`).join("") : "")).join("")}</nav><div id="doc">${body()}</div></div><div id="tip"></div>
+<script>(function(){var tip=document.getElementById("tip");document.querySelectorAll("#doc figure svg title").forEach(function(t){var p=t.parentNode;if(!p.hasAttribute("data-tip"))p.setAttribute("data-tip",t.textContent);t.remove();});
+var L=[].slice.call(document.querySelectorAll("#toc a"));function onScroll(){var cur=null;L.forEach(function(a){var t=document.querySelector(a.getAttribute("href"));if(t&&t.getBoundingClientRect().top<120)cur=a;});L.forEach(function(a){a.classList.toggle("on",a===cur);});}document.addEventListener("scroll",onScroll);onScroll();
 document.addEventListener("mousemove",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tip.style.display="none";return;}tip.textContent=el.getAttribute("data-tip");tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-340)+"px";tip.style.top=(e.clientY+14)+"px";});})();<\/script></body></html>`;
   LAB.download((v("rt") || "Social media analysis report").replace(/[\/\\?%*:|"<>]/g, "-") + ".html", page, "text/html");
   LAB.done("report.html");

@@ -20,22 +20,22 @@ const QCOLOR = (() => {
 .qkey i{display:inline-block;width:12px;height:12px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
   function colorize(q, groups = []) {
     const voc = new Map(); groups.forEach((g, i) => g.terms.forEach(t => { const k = bare(t); if (!voc.has(k)) voc.set(k, i); }));
-    const used = new Set();
+    const used = new Set(), kinds = new Set();
     const html = tokens(q).map(t => {
       if (t === "(" || t === ")") return `<span class="tk op">${esc(t)}</span>`;
       if (t === "OR") return `<span class="tk op">OR</span>`;
       if (t === "AND") return `<span class="tk op and">AND</span>`;
-      if (FILTER.test(t)) return `<span class="tk filter">${esc(t)}</span>`;
-      if (TIME.test(t)) return `<span class="tk time">${esc(t)}</span>`;
+      if (FILTER.test(t)) { kinds.add("filter"); return `<span class="tk filter">${esc(t)}</span>`; }
+      if (TIME.test(t)) { kinds.add("time"); return `<span class="tk time">${esc(t)}</span>`; }
       if (LOC.test(t) || BIO.test(t)) { const gi = voc.get(bare(t)); if (gi !== undefined) used.add(gi); return `<span class="tk ${LOC.test(t) ? "loc" : "bio"}"${gi !== undefined ? ` style="background:${COLORS[gi % COLORS.length]}"` : ""}><span class="pre">${esc(t.slice(0, t.indexOf(":") + 1))}</span>${esc(t.slice(t.indexOf(":") + 1))}</span>`; }
-      if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); return `<span class="tk user${m[1] ? " excl" : ""}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
-      if (t.startsWith("-")) return `<span class="tk excl">${esc(t)}</span>`;
+      if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); kinds.add("user"); if (m[1]) kinds.add("excl"); return `<span class="tk user${m[1] ? " excl" : ""}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
+      if (t.startsWith("-")) { kinds.add("excl"); return `<span class="tk excl">${esc(t)}</span>`; }
       const gi = voc.get(bare(t));
-      if (gi === undefined) return `<span class="tk new">${esc(t)}</span>`;
+      if (gi === undefined) { kinds.add("new"); return `<span class="tk new">${esc(t)}</span>`; }
       used.add(gi); return `<span class="tk" style="background:${COLORS[gi % COLORS.length]}">${esc(t)}</span>`;
     }).join(" ");
     const key = [...used].sort((a, b) => a - b).map(i => `<span><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(groups[i].label)}</span>`).join("") +
-      `<span><span class="tk user"><span class="pre">from:</span>…</span>account</span><span><span class="tk excl">word</span>left out</span><span><span class="tk filter">filter</span>rule</span><span><span class="tk time">since:</span>dates</span><span><span class="tk new">word</span>added by you</span>`;
+      [["user", `<span><span class="tk user"><span class="pre">from:</span>…</span>account</span>`], ["excl", `<span><span class="tk excl">word</span>left out</span>`], ["filter", `<span><span class="tk filter">filter</span>rule</span>`], ["time", `<span><span class="tk time">since:</span>dates</span>`], ["new", `<span><span class="tk new">word</span>added by you</span>`]].filter(([k]) => kinds.has(k)).map(([, h]) => h).join("");
     return `<div class="qcol">${html}</div><div class="qkey">${key}</div>`;
   }
   return { colorize, CSS };
