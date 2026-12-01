@@ -31,7 +31,8 @@
 .ops td:last-child code { background: none; padding: 0; color: var(--ink-3); }
 .miss { color: var(--bad); font-weight: 700; padding: 0 3px; }
 .legend { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 22px; }
-.legend label { display: flex; align-items: center; gap: 10px; font-size: 15.5px; cursor: pointer; }
+.legend label { display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; line-height: 1.4; cursor: pointer; }
+.legend label > input, .legend label > i { margin-top: 2px; }
 .legend input { width: 18px; height: 18px; accent-color: var(--deep); flex: none; }
 .legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; flex: none; }
 .legend label.off { color: var(--ink-3); text-decoration: line-through; }
@@ -173,10 +174,10 @@ function colorize(q, chk) {
     else if (FILTER.test(t)) h = `<span class="tk filter" title="${esc(t === "-filter:links" ? LINKS_TIP : t.startsWith("lang:") ? "Only posts in this language" : "Filter")}">${esc(t)}</span>`;
     else if (TIME.test(t)) h = `<span class="tk time" title="${esc((c && c.timeTip) || "Timeframe")}">${esc(t)}</span>`;
     else if (LOC.test(t) || BIO.test(t)) { const gi = VOC.get(bare(t)), loc = LOC.test(t);
-      h = `<span class="tk ${loc ? "loc" : "bio"}"${gi !== undefined ? ` style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[gi % EDGE.length]}"` : ""} title="${esc(loc ? LOC_TIP : "Words in the profile of the account (name, bio or location)")}"><span class="pre">${esc(t.slice(0, t.indexOf(":") + 1))}</span>${esc(t.slice(t.indexOf(":") + 1))}</span>`; }
+      h = `<span class="tk ${loc ? "loc" : "bio"}"${gi !== undefined ? ` style="background:${COLORS[gi % COLORS.length]}"` : ""} title="${esc(loc ? LOC_TIP : "Words in the profile of the account (name, bio or location)")}"><span class="pre">${esc(t.slice(0, t.indexOf(":") + 1))}</span>${esc(t.slice(t.indexOf(":") + 1))}</span>`; }
     else if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); h = `<span class="tk user${m[1] ? " excl" : ""}" title="${m[2] === "from:" ? "Posts by this account" : m[2] === "to:" ? "Replies to this account" : "Posts mentioning this account"}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
     else if (t.startsWith("-")) h = `<span class="tk excl" title="Left out">${esc(t)}</span>`;
-    else { const gi = VOC.get(bare(t)); h = gi === undefined ? `<span class="tk new" title="Search term you added">${esc(t)}</span>` : `<span class="tk" style="background:${COLORS[gi % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[gi % EDGE.length]}" title="${esc(GROUPS[gi].label)}">${esc(t)}</span>`; }
+    else { const gi = VOC.get(bare(t)); h = gi === undefined ? `<span class="tk new" title="Search term you added">${esc(t)}</span>` : `<span class="tk" style="background:${COLORS[gi % COLORS.length]}" title="${esc(GROUPS[gi].label)}">${esc(t)}</span>`; }
     if (chk.bad.has(i)) h = h.replace('class="tk', 'class="tk bad');
     if (chk.missAfter.has(i)) h += ` <span class="miss" title="OR missing here?">?OR</span>`;
     return h;
@@ -234,7 +235,7 @@ const LOC_TIP = "Only posts tagged with this place or country. Few people tag th
 const LINKS_TIP = "Leaves out posts that contain a link. Most of those are news articles being shared, so removing them keeps what people write in their own words. It may also drop some posts with images or videos.";
 const defaultTime = () => { const m = startingQuery().match(/(since|until):\S+/g); return m ? m.join(" ") : ""; };
 function renderLegend() {
-  $("#legend").innerHTML = GROUPS.map((g, i) => `<label title="${esc(g.optional ? "Optional: tick to keep only posts by these accounts" : g.anchor ? "Keeps the posts about this place. Always keep at least one place." : "Tick or untick this part")}"><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]};box-shadow:inset 0 -2px 0 ${EDGE[i % EDGE.length]}"></i><span>${esc(g.label)}</span></label>`).join("") +
+  $("#legend").innerHTML = GROUPS.map((g, i) => `<label title="${esc(g.optional ? "Optional: tick to keep only posts by these accounts" : g.anchor ? "Keeps the posts about this place. Always keep at least one place." : "Tick or untick this part")}"><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]}"></i><span>${esc(g.label)}</span></label>`).join("") +
     `<label title="${esc((c && c.timeTip) || "Only posts from a period")}"><input type="checkbox" id="tTime"><i class="tk time" style="padding:0"></i><span>Timeframe <span class="small muted">${esc((c && c.timeTip) || "")}</span></span></label>` +
     `<label title="${esc(LINKS_TIP)}"><input type="checkbox" id="tLinks"><i style="background:var(--slate)"></i><span>Leave out posts with links <span class="small muted">(removes most news articles, keeps what people write themselves)</span></span></label>`;
   $$("#legend input[data-g]").forEach(cb => cb.addEventListener("change", () => {
