@@ -440,3 +440,6 @@ body.has-side.side-closed .wrap { margin-left: auto; }
 #map .pin .dot { transition: fill .15s; }
 #map .pin:hover .dot, #map .pin:focus .dot, #map .pin.hov .dot { fill: var(--orange); }
 #map .pin:hover text, #map .pin.hov text { fill: var(--ink); }
+
+#map .land { transition: fill .15s; }
+#map .land.hl, #map .land.hov { fill: var(--orange); fill-opacity: .45; }

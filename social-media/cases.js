@@ -460,3 +460,25 @@ CASES.push({
   platforms: [{ name: "X", why: "Used by Israeli politicians, journalists and citizens." }],
   gap: "", periods: [], groups: [], extra: ""
 });
+
+/* The 2026 Minab school attack (added 30 Nov). Event: a strike on the Shajareh Tayyebeh elementary school in Minab,
+   Hormozgan province, Iran, on 28 February 2026 (Amnesty International, 16 March 2026; Airwars, USIR260228a). */
+CASES.push({
+  id: "minab", region: "North America", short: "US: Minab school attack",
+  title: "US debates about the 2026 Minab school attack",
+  lonlat: [-98.5, 39.5], countries: ["840"],
+  cc: [["us", "United States", "united-states"]],
+  summary: "On 28 February 2026, a strike hit the Shajareh Tayyebeh elementary school in Minab, in Iran's Hormozgan province, killing more than 150 people, most of them children. Amnesty International and a UN fact-finding mission found the United States responsible. This case follows how people in the US talk about the attack.",
+  rq: "How are US citizens talking about the 2026 Minab school attack?",
+  master: `(Minab OR "Shajareh Tayyebeh" OR (Iran (school OR schoolgirls OR schoolchildren) (strike OR bombing OR bombed OR Tomahawk OR missile))) lang:en place_country:US since:2026-02-28`,
+  colorGroups: [
+    { label: "The event: the school and the town", terms: ["Minab", "Shajareh Tayyebeh"] },
+    { label: "Describing the attack: Iran, a school, a strike", terms: ["Iran", "school", "schoolgirls", "schoolchildren", "strike", "bombing", "bombed", "Tomahawk", "missile"] },
+    { label: "Location: the United States", terms: ["place_country:US"], anchor: true }
+  ],
+  timeTip: "Posts since 28 February 2026, the day of the attack. Change it to look at a later moment, for example the UN report in September 2026.",
+  actorHint: "Type of actor: politician, user, news media, government, civil society, influencer, etc.",
+  positionHints: ["The attack was a war crime and those responsible must be held accountable", "The attack was a tragic mistake caused by outdated intelligence", "Iran is to blame for placing a school next to a military site"],
+  platforms: [{ name: "X", why: "Used by US politicians, journalists, veterans and activists." }],
+  gap: "", periods: [], groups: [], extra: ""
+});
