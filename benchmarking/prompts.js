@@ -450,7 +450,7 @@ const BCASES = [
    "Turkish",
    "Greek"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",
@@ -517,7 +517,7 @@ const BCASES = [
    "Macedonian",
    "Greek"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",
@@ -557,7 +557,7 @@ const BCASES = [
    "Kazakh",
    "Russian"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",
@@ -640,7 +640,7 @@ const BCASES = [
    "French",
    "Indonesian"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",
@@ -712,7 +712,7 @@ const BCASES = [
    "French",
    "Cameroonian Pidgin"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",
@@ -773,7 +773,7 @@ const BCASES = [
    "Montenegrin",
    "Russian"
   ],
-  "note": "Suggested prompts, to be reviewed by Emillie",
+  "note": "",
   "prompts": [
    {
     "type": "Autocomplete",

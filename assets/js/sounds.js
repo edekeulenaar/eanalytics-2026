@@ -39,9 +39,17 @@ function play(name) {
 function success() { play("add"); setTimeout(() => play("done"), 110); setTimeout(() => { _lastSound = Date.now(); }, 0); }
 window.SFX = { play, success };
 document.addEventListener("click", e => {
-  if (Date.now() - _lastSound < 160) return;
   const t = e.target.closest && e.target.closest("button,[role=button],a,label,summary,select,input[type=checkbox],input[type=radio],.case,.pin");
-  if (t && !t.disabled) play(t.matches("summary") ? "open" : "tab");
+  if (!t || t.disabled) return;
+  /* Most clicks on this site open another page, which cut the sound off before it could be heard.
+     For links to another page of the site, play the click, then follow the link a moment later. */
+  const a = t.closest("a[href]");
+  if (a && soundOn() && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !a.target && !a.hasAttribute("download")) {
+    const u = new URL(a.href, location.href);
+    if (u.origin === location.origin && !(u.pathname === location.pathname && u.hash)) { e.preventDefault(); play("tab"); setTimeout(() => { location.href = u.href; }, 130); return; }
+  }
+  if (Date.now() - _lastSound < 160) return;
+  play(t.matches("summary") ? "open" : "tab");
 }, false);
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey) return;

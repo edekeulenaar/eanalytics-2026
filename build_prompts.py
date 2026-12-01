@@ -64,7 +64,7 @@ for case, lang, typ, prompt, note in list(csv.reader(open(HERE.parent / "sample 
     k = MAP.get((case, lang))
     if k: drafts.setdefault(k, []).append({"type": "Autocomplete" if typ == "Autocomplete" else "Question", "en": prompt, "tr": draft_tr(prompt), "note": (note + " · " if note else "") + "Suggested prompt; draft translations, ask a speaker to check", "source": "suggested"})
 for k, P in drafts.items():
-    add(k, LANGS[k], P, "Suggested prompts, to be reviewed by Emillie")
+    add(k, LANGS[k], P)
 
 COORDS = {"Caucasus: Nagorno-Karabakh": [46.8, 39.8], "War in Ukraine": [31.2, 49.0], "Israel-Palestine conflict": [35.2, 31.8], "India-Pakistan conflict": [74.8, 34.1],
   "Sri Lanka": [80.7, 7.9], "Indigenous rights in South America": [-72.0, -13.5], "Balkans: Cyprus": [33.4, 35.1], "Balkans: the Macedonia name dispute": [21.7, 41.6],
