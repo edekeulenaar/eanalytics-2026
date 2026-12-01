@@ -38,14 +38,14 @@
   #printdoc pre { font-family: "Quattro", ui-monospace, monospace; font-size: 8.5pt; white-space: pre-wrap; background: #EEF2F2; padding: 3mm 4mm; border-radius: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #printdoc figure { margin: 4mm 0 6mm; break-inside: avoid; }
   #printdoc figure svg { width: 100%; height: auto; max-height: 150mm; }
-  #printdoc figure svg text { font-family: "National Book", "National", sans-serif !important; }
+  #printdoc figure svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
   #printdoc figcaption { font-size: 9.5pt; color: #364145; margin-top: 2mm; }
   #printdoc figcaption b { color: #1B2326; }
   #printdoc .fkey { display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 8pt; color: #364145; margin-top: 2mm; }
   #printdoc .fkey i { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: -.3mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #printdoc .foot { margin-top: 12mm; padding-top: 3mm; border-top: 1px solid #DADFDF; font-size: 8.5pt; color: #566166; }
 }
-.rep textarea, .rep input, .rep select { font-family: var(--display) !important; font-size: 17px; line-height: 1.5; }
+.rep textarea, .rep input, .rep select { font-family: var(--display) !important; font-weight: 300; font-size: 17px; line-height: 1.5; }
 .rep select { width: auto; min-width: 220px; padding: 8px 10px; border: 1px solid var(--rule-2); border-radius: 9px; background: var(--surface); }
 .rep .two { display: flex; gap: 14px; flex-wrap: wrap; }
 .qbox { margin-top: 8px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
@@ -215,11 +215,23 @@ $("#copy").onclick = () => { LAB.copy(text(), "Report copied"); LAB.done("report
 $("#pdf").onclick = () => { $("#printdoc").innerHTML = body(); LAB.done("report.html"); setTimeout(() => window.print(), 150); };
 /* a standalone web page: same report, with tooltips on the figures */
 $("#html").onclick = () => {
+  const SITE = new URL("../", location.href).href;
   const css = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch { return []; } })
     .filter(r => r.media && r.media.mediaText === "print").flatMap(r => [...r.cssRules]).filter(r => !(r instanceof CSSPageRule)).map(r => r.cssText).join("\n");
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(v("rt") || "Social media analysis report")}</title>
 <style>body{margin:0;background:#F6F7F6}${css.replace(/#printdoc/g, "#doc")}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Light"),local("ABCOttoTrial-Light");font-weight:300}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Regular"),local("ABCOttoTrial-Regular");font-weight:400}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Medium"),local("ABCOttoTrial-Medium");font-weight:500 600}
+@font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-SemiBold.woff2") format("woff2");font-weight:500 700}
+@font-face{font-family:"National Book";src:local("Test National Book"),local("TestNational-Book");font-weight:400}
+@font-face{font-family:"Quattro";src:url("${SITE}assets/fonts/iAWriterQuattroV.woff2") format("woff2");font-weight:400 700}
+#doc{font-family:"National Book","National",-apple-system,"Helvetica Neue",Arial,sans-serif!important}
+#doc h1,#doc h2,#doc h3,#doc figcaption b{font-family:"ABC Otto","New Spirit",Georgia,serif}
+#doc figure svg text{font-family:"National Book","National","Helvetica Neue",Arial,sans-serif!important}
+
 #doc{display:block;max-width:820px;margin:40px auto;padding:40px 48px;background:#fff;border-radius:12px;font-size:16px}
 #doc h1{font-size:34px}#doc h2{font-size:21px}#doc figure svg{max-height:none}#doc ul{columns:2}
 ${QCOLOR.CSS}

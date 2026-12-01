@@ -252,5 +252,12 @@ const LAB = (() => {
     try { const ds = await idbGet("datasetBackup"); await idbSet("dataset", ds || null); await idbSet("datasetBackup", null); } catch {}
     location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
   }
-  return { idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  /* save everything this browser holds for the lab (choices, codes, data, charts) as one file */
+  async function exportWork() {
+    const keep = {}; Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => keep[k] = localStorage.getItem(k));
+    let ds = null; try { ds = await idbGet("dataset"); } catch {}
+    const c = curCase();
+    download(`eAnalytics - ${c ? c.short.replace(/[\/\\?%*:|"<>]/g, "-") : "lab"} - my work.json`, JSON.stringify({ saved: new Date().toISOString(), storage: keep, dataset: ds }), "application/json");
+  }
+  return { exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();
