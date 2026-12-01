@@ -52,11 +52,11 @@
     </ol>
     <div class="pair">
       <div><label class="f" for="chatList">The list from your chatbot</label>
-        <textarea id="chatList" data-save="chatList" placeholder="Paste the chatbot's final list of actor types and positions here." style="min-height:240px"></textarea></div>
+        <textarea id="chatList" data-save="chatList" placeholder="Paste the chatbot's FINAL LIST here, from FINAL LIST to the last position." style="min-height:240px"></textarea></div>
       <div><label class="f" for="askB">Message to classify all posts (you can edit it)</label>
-        <textarea class="promptedit" id="askB" style="min-height:240px"></textarea></div>
+        <textarea class="promptedit" id="askB" style="min-height:240px"></textarea>
+        <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div></div>
     </div>
-    <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div>
   </div></section>
 
   <nav class="next" data-next="Visualise"></nav>
@@ -219,7 +219,15 @@ function defaultA() {
 1. Are there other types of actors in these posts that my codes do not cover? List them, with one example each.
 2. Are there other positions that my codes do not cover? List them as short statements, with one example each.
 
-Then give me a final list of actor types and a final list of positions, combining my codes and your suggestions, that I can use to classify all the posts.
+End your reply with a final list that combines my codes and your suggestions. Write it in exactly this format, with one item per line and no comments or examples inside the list:
+
+FINAL LIST
+ACTOR TYPES
+- (actor type)
+- (actor type)
+POSITIONS
+- (position, as a short statement)
+- (position, as a short statement)
 
 Use only the posts I attached. Do not invent posts, accounts or quotes. Translate quotes into English.`;
 }
