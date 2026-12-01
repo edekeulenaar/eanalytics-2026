@@ -49,7 +49,7 @@ const LAB = (() => {
     if (!FAC && store.get("demo", false)) { leaveDemo(); return; }
     /* the facilitator copy always opens with the Israel demo loaded */
     const loadIsrael = () => fetch(base + "demo/israel.json", { cache: "no-cache" }).then(r => r.text()).then(t => importWork(new File([t], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.", true)).catch(() => {});
-    const DEMO_V = "2026-12-01c";
+    const DEMO_V = "2026-12-01d";
     if (FAC && (store.get("demoV", "") !== DEMO_V || !store.get("demo", false) || store.get("case", "") !== "israel" || !store.get("posts", []).length)) { loadIsrael(); return; }
     if (FAC) Promise.all([idbGet("dataset"), idbGet("classified")]).then(([ds, cl]) => { if (!ds || !(ds.rows || []).length || !cl || !(cl.rows || []).length) loadIsrael(); }).catch(() => {});
     if (store.get("demo", false)) {
@@ -280,7 +280,7 @@ const LAB = (() => {
     Object.entries(d.storage).forEach(([k, v]) => { const m = k.match(/^ea26f?-sm:(.*)$/); if (m) try { localStorage.setItem(NS + m[1], v); } catch {} });
     try { await idbSet("dataset", d.dataset || null); await idbSet("classified", d.classified || null); } catch {}
     store.set("demo", true); store.set("demoLabel", label || `Opened from a saved work file (${file.name}).`);
-    if (stay) { store.set("demoV", "2026-12-01c"); return location.reload(); }
+    if (stay) { store.set("demoV", "2026-12-01d"); return location.reload(); }
     location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html");
   }
   return { importWork, exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
