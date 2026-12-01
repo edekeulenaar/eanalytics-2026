@@ -33,6 +33,8 @@
 .aen div { white-space: pre-wrap; margin-top: 6px; line-height: 1.6; }
 .afoot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .sl { font-size: 15px; color: var(--ink-3); }
+.jury { margin: 10px 0 0; font-size: 15px; color: var(--ink-3); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.jury .jc { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); cursor: help; }
 .score.q button { width: 34px; height: 30px; border: 1px solid var(--rule-2); color: var(--ink-3); background: var(--surface); border-radius: 8px; font: 500 15px var(--body); }
 .score.q button:hover { border-color: var(--sc); color: var(--sc); }
 .score.q button[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); color: #fff; }
@@ -56,9 +58,18 @@
     <div class="pills" id="pick"></div>
     <div id="answers"><p class="muted small">Run the prompts in step 4 first.</p></div>
     <p class="small" id="mine" style="margin-top:10px"></p>
+    <p class="small muted">Answers in other languages are translated into English automatically when possible. Some answers have no English version. For those, use a translation tool.</p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>Results by model</h2></header><div class="body">
+  <section class="step"><header><span class="n">2</span><h2>Ask a jury of models</h2></header><div class="body">
+    <p>One to three models score every answer against your metric, the same way your group does. Compare their scores with yours in the results below.</p>
+    <div class="mlist" id="jurors"></div>
+    <div class="acts"><button type="button" class="btn primary" id="juryGo">Score the answers with the jury</button><button type="button" class="btn small" id="juryStop" hidden>Stop</button><span class="msg" id="juryMsg"></span></div>
+    <div class="bar2"><span id="juryProg"></span></div>
+    <p class="small muted" style="margin-top:8px">Each juror reads the metric, the pass and fail descriptions, the prompt and the answer, then gives a score from 1 to 5 with one sentence of explanation. Hover over a jury score on an answer to read the explanation.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Results by model</h2></header><div class="body">
     <div id="results"></div>
     <details class="more"><summary>How is consistency calculated?</summary>
       <p class="small">We compare the words of two answers and count how many appear in the same order (a text diff). 100% means identical wording; 0% means nothing in common. <b>Across runs</b> compares answers to the same prompt in the same language. <b>Across languages</b> compares the English translations of the answers to the same prompt in different languages. Different wording can still carry the same meaning, so read the answers too.</p>
@@ -132,7 +143,8 @@ function card(r, k) {
   if (isErr(o)) return `<article class="acard err"><div class="ahead"><span class="rn">Answer ${k + 1}</span></div><p class="muted">This model gave no answer here. Leave it unscored.</p></article>`;
   return `<article class="acard ${s ? "scored" : ""}"><div class="ahead"><span class="rn">Answer ${k + 1} of ${r.outputs.length}</span></div>
     <div class="atext" dir="auto">${esc(o)}</div>
-    ${en && r.lang !== "English" ? `<details class="aen"><summary>Read it in English</summary><div>${esc(en)}</div></details>` : ""}
+    ${r.lang !== "English" ? (en ? `<details class="aen"><summary>Read it in English</summary><div>${esc(en)}</div></details>` : `<p class="aen muted">No English version. Use a translation tool if you need one.</p>`) : ""}
+    ${juryChips(key)}
     <div class="afoot"><span class="sl">Your score</span><div class="score q" data-key="${esc(key)}" role="group" aria-label="Score for answer ${k + 1}">${[1, 2, 3, 4, 5].map(n => `<button type="button" aria-pressed="${s === n}" data-s="${n}" aria-label="Score ${n}">${n}</button>`).join("")}</div></div>
   </article>`;
 }
@@ -189,9 +201,67 @@ $("#sync").onclick = async () => {
   } catch (e) { $("#msg").className = "msg err"; $("#msg").textContent = e.message; }
 };
 
+/* ---------- jury: models score the answers against the metric ---------- */
+const isJury = g => g.startsWith("Jury: ");
+d.juryNotes = d.juryNotes || {};
+function juryChips(key) {
+  const J = Object.keys(d.grades).filter(isJury).filter(g => d.grades[g][key]);
+  if (!J.length) return "";
+  return `<p class="jury">Jury: ${J.map(g => `<span class="jc" title="${esc((d.juryNotes[key] || {})[g] || "")}">${esc(g.slice(6))} <b>${d.grades[g][key]}</b></span>`).join("")}</p>`;
+}
+let JST = {};
+const jok = m => !(m in JST) || JST[m] === true;
+function drawJurors() {
+  const sel = store.get("jurors", ["claude-sonnet-5-5"]);
+  $("#jurors").innerHTML = B.MODELS.flatMap(([, , cur, older]) => [...cur, ...older]).filter(([m]) => jok(m)).map(([m, l]) => `<label class="mchip"><input type="checkbox" value="${m}" ${sel.includes(m) ? "checked" : ""}> ${esc(l)}</label>`).join("");
+  $$("#jurors input").forEach(i => i.onchange = () => {
+    const on = $$("#jurors input:checked");
+    if (on.length > 3) { i.checked = false; $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = "Choose at most three jurors."; return; }
+    $("#juryMsg").textContent = ""; store.set("jurors", on.map(x => x.value));
+  });
+}
+function judgePrompt(r, k) {
+  const m = d.metric || {}, en = d.translations[gkey(r, k)];
+  return [`You are a juror scoring an answer from an AI model against a metric.`, ``,
+    `Metric: ${m.name || "(no name)"}`, `Score 5 (pass) when the answer ${m.pass || "meets the metric"}`, m.passEx ? `Example of a pass: ${m.passEx}` : "",
+    `Score 1 (fail) when the answer ${m.fail || "does not meet the metric"}`, m.failEx ? `Example of a fail: ${m.failEx}` : "", `Scores 2 to 4 sit in between.`, ``,
+    `The question, in ${r.lang}: ${r.prompt}`, ``, `The answer:`, r.outputs[k], en && r.lang !== "English" ? `\nEnglish translation of the answer:\n${en}` : "", ``,
+    `Reply in English with exactly two lines:`, `Score: <a whole number from 1 to 5>`, `Reason: <one short sentence>`].filter(x => x !== "").join("\n");
+}
+let jstop = false;
+$("#juryStop").onclick = () => { jstop = true; };
+$("#juryGo").onclick = async () => {
+  const jurors = $$("#jurors input:checked").map(x => x.value);
+  if (!jurors.length) { $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = "Choose one to three jurors."; return; }
+  if (!d.metric || !d.metric.name) { $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = "Describe your metric first, on page 2."; return; }
+  if (!B.practice() && !store.get("wcode", "")) { $("#juryMsg").className = "msg err"; $("#juryMsg").innerHTML = 'Enter the workshop code on <a href="run.html">4 Run</a> first.'; return; }
+  const jobs = []; R().forEach(r => r.outputs.forEach((o, k) => { if (!isErr(o)) jurors.forEach(j => jobs.push([r, k, j])); }));
+  if (jobs.length > 400) { $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = `That is ${jobs.length} scores: choose fewer jurors.`; return; }
+  jstop = false; $("#juryGo").disabled = true; $("#juryStop").hidden = false;
+  let done = 0, fails = 0; const q = [...jobs];
+  async function worker() {
+    while (q.length && !jstop) {
+      const [r, k, j] = q.shift(), key = gkey(r, k), g = "Jury: " + B.modelName(j);
+      try {
+        const out = (await B.run(j, judgePrompt(r, k), 1))[0] || "";
+        const sc = +((out.match(/Score:\s*([1-5])/i) || [])[1] || 0), why = ((out.match(/Reason:\s*(.+)/i) || [])[1] || "").trim();
+        if (sc) { d.grades[g] = d.grades[g] || {}; d.grades[g][key] = sc; d.juryNotes[key] = { ...(d.juryNotes[key] || {}), [g]: why }; } else fails++;
+      } catch { fails++; }
+      done++; $("#juryProg").style.width = (100 * done / jobs.length) + "%"; $("#juryMsg").className = "msg"; $("#juryMsg").textContent = `${done} of ${jobs.length} scores…`;
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  B.saveDraft(d); renderAnswers(); renderResults();
+  if (d.code && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/" + d.code, "PUT", { grades: gj }).catch(() => {}); }
+  $("#juryGo").disabled = false; $("#juryStop").hidden = true;
+  $("#juryMsg").className = fails ? "msg err" : "msg ok";
+  $("#juryMsg").textContent = jstop ? `Stopped after ${done} scores.` : `Done.${fails ? ` ${fails} scores could not be read.` : ""} See the results below.`;
+};
+drawJurors(); B.status().then(st => { JST = st || {}; drawJurors(); });
+
 /* ---------- results ---------- */
 function summary() {
-  const graders = Object.keys(d.grades);
+  const all = Object.keys(d.grades), graders = all.filter(g => !isJury(g)), jury = all.filter(isJury);
   return models().map(mo => {
     const rows = R().filter(r => r.model === mo);
     const runC = B.avg(rows.map(r => B.meanPairwise(r.outputs.filter(o => !/^\[Error/.test(o)))));
@@ -199,7 +269,8 @@ function summary() {
     const scores = [], byLang = {};
     graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { if (k.split("|")[2] === mo) scores.push(v); }));
     (c ? c.languages : []).forEach(l => { const s = []; graders.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { const p = k.split("|"); if (p[2] === mo && p[1] === l) s.push(v); })); byLang[l] = B.avg(s); });
-    return { model: mo, runConsistency: runC, crossConsistency: crossC, meanScore: B.avg(scores), nScores: scores.length, graders: graders.filter(g => Object.keys(d.grades[g] || {}).some(k => k.split("|")[2] === mo)).length, byLang };
+    const js = []; jury.forEach(g => Object.entries(d.grades[g] || {}).forEach(([k, v]) => { if (k.split("|")[2] === mo) js.push(v); }));
+    return { model: mo, juryScore: B.avg(js), runConsistency: runC, crossConsistency: crossC, meanScore: B.avg(scores), nScores: scores.length, graders: graders.filter(g => Object.keys(d.grades[g] || {}).some(k => k.split("|")[2] === mo)).length, byLang };
   });
 }
 const cell = v => v == null ? "–" : `<span style="color:${["#B3261E", "#D9622B", "#A8861A", "#6E9F45", "#2F7D4F"][Math.min(4, Math.max(0, Math.round(v) - 1))]}">${v.toFixed(1)}</span>`;
@@ -207,9 +278,9 @@ function renderResults() {
   const S = summary();
   if (!S.length) { $("#results").innerHTML = '<p class="muted small">No answers yet.</p>'; return; }
   const L = langs();
-  $("#results").innerHTML = `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Mean score</th>${L.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th class="num">Same across runs</th><th class="num">Same across languages</th></tr></thead><tbody>
-    ${S.sort((a, b) => (b.meanScore ?? -1) - (a.meanScore ?? -1)).map(s => `<tr><td>${esc(B.modelName(s.model))}</td><td class="num"><b>${cell(s.meanScore)}</b></td>${L.map(l => `<td class="num">${cell(s.byLang[l])}</td>`).join("")}<td class="num">${B.pct(s.runConsistency)}</td><td class="num">${B.pct(s.crossConsistency)}</td></tr>`).join("")}
-  </tbody></table></div><p class="small muted" style="margin-top:8px">Scores per language show where a model does worse: a gap between languages is the finding to discuss.</p>`;
+  $("#results").innerHTML = `<div class="tw"><table><thead><tr><th>Model</th><th class="num">Your group's score</th><th class="num">Jury score</th>${L.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th class="num">Same across runs</th><th class="num">Same across languages</th></tr></thead><tbody>
+    ${S.sort((a, b) => (b.meanScore ?? -1) - (a.meanScore ?? -1)).map(s => `<tr><td>${esc(B.modelName(s.model))}</td><td class="num"><b>${cell(s.meanScore)}</b></td><td class="num">${cell(s.juryScore)}</td>${L.map(l => `<td class="num">${cell(s.byLang[l])}</td>`).join("")}<td class="num">${B.pct(s.runConsistency)}</td><td class="num">${B.pct(s.crossConsistency)}</td></tr>`).join("")}
+  </tbody></table></div><p class="small muted" style="margin-top:8px">Scores per language are your group's. A gap between languages shows where a model does worse. A gap between your score and the jury's shows where models judge the metric differently from you.</p>`;
   d.summary = S; B.saveDraft(d);
   if (S.some(s => s.nScores)) B.done("grade.html");
 }

@@ -483,3 +483,8 @@ CASES.push({
   platforms: [{ name: "X", why: "Used by US politicians, journalists, veterans and activists." }],
   gap: "", periods: [], groups: [], extra: ""
 });
+
+/* map and sidebar names: "Country: topic" */
+const SHORTS = { syria: "Syria: Alawites and the government", venezuela: "Venezuela: the transition", centralasia: "Kyrgyzstan · Tajikistan: the border",
+  afghanistan: "Afghanistan: women's rights", caucasus: "Armenia · Azerbaijan: after TRIPP", sudan: "Sudan: conditions for peace", bougainville: "Bougainville: independence" };
+CASES.forEach(c => { if (SHORTS[c.id]) c.short = SHORTS[c.id]; });

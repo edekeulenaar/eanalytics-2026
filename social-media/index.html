@@ -10,6 +10,7 @@
 <body>
 <main class="wrap">
   <h1>Reading a conflict through social media</h1>
+  <div class="demo-open"><button type="button" class="btn" id="demoBtn">Demo</button><span class="small muted">For the facilitator: a ready-made run of every step on the Venezuela case, with invented posts.</span></div>
   <p class="lede">In this lab you collect posts about a conflict and read them closely. A chatbot helps you sort them, and you check its work. You end with a short report. Every step is explained. You do not need any technical experience.</p>
   <div class="acts" style="margin-top:18px"><a class="btn primary" href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">Download Firefox</a><span class="msg">You will need Firefox in step 4. Install it before the lab starts.</span></div>
 
@@ -28,6 +29,9 @@
 </main>
 <script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
+<script src="cases.js"></script>
+<script src="demo.js"></script>
 <script>/* stepIcons */ ["map","layers","search","download","table","tag","chart","check"].forEach((n, i) => { const h = document.querySelectorAll("ol.steps h2 a")[i]; if (h) h.insertAdjacentHTML("afterbegin", UI.icon(n, 22)); });</script>
+<script>document.getElementById("demoBtn").onclick = () => { if (confirm("Open the demo? Your own work in this browser is kept and comes back when you leave the demo.")) LAB_DEMO.open(); };</script>
 </body>
 </html>

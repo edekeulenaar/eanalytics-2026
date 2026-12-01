@@ -45,6 +45,12 @@ const LAB = (() => {
         other: [base + "../benchmarking/", "Go to the benchmarking exercise", "scale"] });
       UI.sectionIcons();
     }
+    if (store.get("demo", false)) {
+      const n = document.createElement("div"); n.className = "callout warm demo-bar";
+      n.innerHTML = `<b>Demo.</b> A ready-made run of the lab on the Venezuela case, with invented posts. <button type="button" class="btn small">Leave the demo</button>`;
+      const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
+      n.querySelector("button").onclick = leaveDemo;
+    }
     const foot = document.createElement("footer");
     foot.className = "foot";
     foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
@@ -240,5 +246,11 @@ const LAB = (() => {
   }
 
   document.addEventListener("DOMContentLoaded", chrome);
-  return { caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
+  async function leaveDemo() {
+    try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
+    try { const keep = JSON.parse(localStorage.getItem("ea26-demo:labBackup") || "{}"); Object.entries(keep).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem("ea26-demo:labBackup"); } catch {}
+    try { const ds = await idbGet("datasetBackup"); await idbSet("dataset", ds || null); await idbSet("datasetBackup", null); } catch {}
+    location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html";
+  }
+  return { idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };
 })();

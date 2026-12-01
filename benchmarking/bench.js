@@ -95,7 +95,7 @@ const B = (() => {
     UI.sectionIcons();
     if (draft().demo && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
-      n.innerHTML = `<b>Demo benchmark.</b> The answers are illustrative, written for this demo, not real model output. <button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
+      n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
       n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); location.href = "index.html"; };
     }

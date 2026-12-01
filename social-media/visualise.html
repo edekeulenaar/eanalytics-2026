@@ -90,6 +90,7 @@
 <script src="cases.js"></script>
 <script src="../assets/js/ui.js"></script>
 <script src="lab.js"></script>
+<script src="demo.js"></script>
 <script>
 "use strict";
 const { $, $$, esc, store, copy, download } = LAB;
@@ -311,6 +312,11 @@ const VP = [
 ];
 $("#vp").value = VP[0];
 $$("#vpPick button").forEach(b => b.onclick = () => { $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[+b.dataset.v]; });
+if (store.get("demo", false) && !ROWS.length) {
+  ROWS = normalise(LAB_DEMO.classified());
+  $("#msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Demo file loaded: ${ROWS.length} classified posts</b> (invented, Venezuela case).</span></span>`;
+  setTimeout(drawAll, 50);
+}
 $("#copyVp").onclick = () => copy($("#vp").value, "Request copied");
 </script>
 </body>

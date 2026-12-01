@@ -463,3 +463,6 @@ ol.steps > li.off { border-color: var(--later-line); background: var(--later-bg)
 /* one type scale: 12px small caps labels, 15px interface text and hints, 17px body, 20px lede.
    A hint inside a label keeps the label's size and is set apart by colour only. */
 label .small, label .muted, .legend .small, .key .small, summary .small { font-size: inherit; }
+
+.demo-open { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 18px; }
+.demo-bar .btn { margin-left: 8px; }
