@@ -66,15 +66,35 @@ function addSwitch() {
   b.addEventListener("click", () => { try { localStorage.setItem(SND_KEY, soundOn() ? "off" : "on"); } catch {} paint(); if (soundOn()) play("tab"); });
   nav.appendChild(b);
   /* "Test the sound": plays a click both ways and says what the browser reports */
-  const t = document.createElement("button"); t.type = "button"; t.className = "sn-test"; t.textContent = "Test the sound";
+  const t = document.createElement("button"); t.type = "button"; t.className = "sn-test"; t.textContent = "Test the sound (two beeps)";
   const info = document.createElement("p"); info.className = "sn-sndinfo"; info.setAttribute("aria-live", "polite");
+  /* a plain 440 Hz tone, half a second, as a WAV file made here (no file to download) */
+  function toneURL() {
+    const sr = 22050, n = Math.floor(sr * .5), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, str) => [...str].forEach((ch, k) => v.setUint8(o + k, ch.charCodeAt(0)));
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let k = 0; k < n; k++) { const env = Math.min(1, k / 400, (n - k) / 400); v.setInt16(44 + k * 2, Math.sin(2 * Math.PI * 440 * k / sr) * 0.6 * env * 32767, true); }
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
   t.addEventListener("click", () => {
     _gesture = true;
-    const c = ac(), st = c ? c.state : "no audio engine", muted = !soundOn();
-    try { const a = new Audio("data:audio/wav;base64," + SND_B64.add); a.volume = 1; a.play().then(() => {}, err => { info.textContent += " Audio element: " + err.name + "."; }); } catch (err) { info.textContent += " Audio element: " + err.name + "."; }
-    if (c) { c.resume().then(() => { const s = c.createBufferSource(); const n = c.createOscillator(), g = c.createGain(); g.gain.value = .08; n.frequency.value = 660; n.connect(g); g.connect(c.destination); n.start(); n.stop(c.currentTime + .12); }).catch(() => {}); }
-    info.textContent = muted ? "Sounds are switched off: click the switch above to turn them on." : `You should hear a click and a short beep. Audio engine: ${st}.`;
-    console.log("[sounds] engine:", st, "muted:", muted, "stored:", (() => { try { return localStorage.getItem(SND_KEY); } catch { return "unavailable"; } })());
+    const muted = !soundOn(), c = ac(), parts = [];
+    const show = () => { info.textContent = (muted ? "Sounds are switched off in the switch above. " : "") + parts.join(" "); console.log("[sounds]", info.textContent); };
+    /* 1. the audio engine: a clear beep */
+    if (c) c.resume().then(() => {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 440; g.gain.value = .3; o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + .35);
+      parts.unshift(`Beep 1 (audio engine): ${c.state}, volume ${Math.round(g.gain.value * 100)}%.`); show();
+    }).catch(err => { parts.unshift(`Beep 1 (audio engine): failed (${err.name}).`); show(); });
+    else { parts.unshift("Beep 1 (audio engine): not available in this browser."); show(); }
+    /* 2. a plain audio element, half a second later */
+    setTimeout(() => {
+      const a = new Audio(toneURL()); a.volume = 1;
+      a.play().then(() => { parts.push("Beep 2 (audio element): playing at full volume."); show(); })
+              .catch(err => { parts.push(`Beep 2 (audio element): blocked (${err.name}).`); show(); });
+    }, 550);
+    info.textContent = "Playing two beeps…";
   });
   nav.appendChild(t); nav.appendChild(info);
 }

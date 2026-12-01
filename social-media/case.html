@@ -14,7 +14,7 @@
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
   <section class="step" id="ownBox" hidden><header><span class="n">+</span><h2>Your own case study</h2></header><div class="body">
-    <p>Work on a conflict you know well. Give it a name, describe it in a few sentences, and write your research question. You will write your query later, on page 3.</p>
+    <p>Work on a conflict you know well. Give it a name and a short description. Write your research question. You will write your query later, on page 3.</p>
     <label class="f" for="cn">Name</label><input type="text" id="cn" placeholder="e.g. Haiti: gangs and the transition council">
     <label class="f" for="cd">Description</label><textarea id="cd" placeholder="What happened, who is involved, and why it matters for your work."></textarea>
     <label class="f" for="cr">Research question</label><input type="text" id="cr" placeholder="e.g. How do Haitian users talk about the multinational security mission?">
@@ -41,7 +41,7 @@ function renderCases() {
   const own = LAB.customCase();
   $("#cases").innerHTML = CASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === cur}">
     <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("") +
-    `<button type="button" class="case own" data-c="custom" aria-pressed="${cur === "custom"}"><span class="k">Your own case</span><span class="t">${own ? esc(own.short) : "+ Add your own case study"}</span><span class="d">${own ? esc(own.rq) : "Choose a conflict you know, and write your own research question and query."}</span></button>`;
+    `<button type="button" class="case own" data-c="custom" aria-pressed="${cur === "custom"}"><span class="k">Your own case</span><span class="t">${own ? esc(own.short) : "+ Add your own case study"}</span><span class="d">${own ? esc(own.rq) : "Choose a conflict you know. Write your own research question."}</span></button>`;
   $$("#cases .case").forEach(b => { b.onmouseenter = () => hoverCase(b.dataset.c); b.onmouseleave = () => hoverCase(null); });
   $$("#cases .case").forEach(b => b.onclick = () => b.dataset.c === "custom" ? openOwn() : pick(b.dataset.c, true));
 }

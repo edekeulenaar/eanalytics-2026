@@ -13,7 +13,7 @@ const CASES = [
     title: "Syria: Alawite communities and government supporters",
     lonlat: [37.2, 35.9], countries: ["760"],
     cc: [["sy", "Syria", "syria"]],
-    summary: "In March 2025, violence on the Syrian coast killed large numbers of Alawite civilians. This case follows how pro-government commenters and Alawite communities talk about, and to, each other online.",
+    summary: "In March 2025, violence on the Syrian coast killed large numbers of Alawite civilians. This case follows how pro-government commenters and Alawite communities talk about each other online.",
     rq: "How are relations between Alawite and pro-government commenters online after anti-Alawite violence on the ground? Can these online conversations give early warning signals of future pogroms?",
     platforms: [
       { name: "X", why: "Used by both camps and by the diaspora." },
@@ -111,7 +111,7 @@ const CASES = [
     title: "Venezuela: legitimacy of the US-led democratic transition",
     lonlat: [-66.9, 10.5], countries: ["862"],
     cc: [["ve", "Venezuela", "venezuela"], ["us", "United States", "united-states"]],
-    summary: "Maduro was captured in a US operation on 3 January 2026, and Delcy Rodríguez was sworn in as interim president on 5 January. This case follows how Venezuelans at home and abroad judge the transition and the US role in it.",
+    summary: "Maduro was captured in a US operation on 3 January 2026. Delcy Rodríguez was sworn in as interim president on 5 January. This case follows how Venezuelans at home and abroad judge the transition and the US role in it.",
     rq: "How do Venezuelan citizens and diasporas evaluate the US-led democratic transition process?",
     platforms: [
       { name: "X", why: "Main venue for political debate." },
@@ -174,7 +174,7 @@ const CASES = [
     title: "Afghanistan: women's rights, the Taliban and rights supporters",
     lonlat: [69.2, 34.5], countries: ["004"],
     cc: [["af", "Afghanistan", "afghanistan"]],
-    summary: "Since returning to power, the Taliban have barred girls from secondary school and restricted women's work and movement. This case compares what Taliban actors say about women's rights online with what rights supporters say, and with policy on the ground.",
+    summary: "Since returning to power, the Taliban have barred girls from secondary school and restricted women's work and movement. This case compares what Taliban actors say about women's rights online with what rights supporters say. It also compares both with policy on the ground.",
     rq: "To what extent do Taliban actors recognise the demands of women's rights online? How does this differ from policies on the ground?",
     platforms: [
       { name: "X", why: "The Taliban's preferred platform." },
@@ -274,7 +274,7 @@ const CASES = [
     title: "Bougainville: the independence process",
     lonlat: [155.4, -6.2], countries: ["598"],
     cc: [["pg", "Papua New Guinea", "papua-new-guinea"], ["au", "Australia", "australia"], ["id", "Indonesia", "indonesia"]],
-    summary: "Bougainville voted 97.7% for independence in 2019. The result was tabled in Papua New Guinea's Parliament on 27 August 2026; ratification needs 75% of MPs, and a vote was reported to begin on 24 November 2026. Check the outcome before collecting.",
+    summary: "Bougainville voted 97.7% for independence in 2019. The result was tabled in Papua New Guinea's Parliament on 27 August 2026; ratification needs 75% of MPs. A vote was reported to begin on 24 November 2026. Check the outcome before collecting.",
     rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
     platforms: [
       { name: "X and TikTok", why: "Collectable, but expect low volume from Bougainville itself." },
