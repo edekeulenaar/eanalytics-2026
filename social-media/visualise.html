@@ -55,7 +55,7 @@
 
   <section class="step"><header><span class="n">4</span><h2>Time-based graphs: positions over time</h2></header><div class="body">
     <p>How many posts take each position over time? Do positions shift around key events? Choose the kind of graph that shows it best.</p>
-    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span></div>
+    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span id="bsGroupCtl" hidden><span class="lab">Groups</span><span class="seg" data-opt="bsGroup"><button type="button" data-v="none" aria-pressed="true">None</button><button type="button" data-v="actor_type" aria-pressed="false">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span></div>
     <div class="chartrow"><div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
     <div class="key side" id="key-bump"></div></div>
     <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button><button type="button" class="btn small" data-rep="bump">Add it to my report</button></div>
@@ -101,7 +101,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", alNums: "off", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -202,7 +202,7 @@ function drawPacking() {
   const G = uniq(rows, "group"), cmap = colourMap(G);
   render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", name: "string", engagement: "number" },
     { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["name"], config: { aggregation: ["csvDistinct"] } } },
-    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true });
+    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true, padding: 2, marginTop: 20, marginRight: 20, marginBottom: 20, marginLeft: 20 });
   key("packing", cmap);
   /* bring the group names (actor types or positions) to the front, larger and with a white halo */
   const svg = $("#packing svg");
@@ -240,7 +240,7 @@ function drawBump() {
   const A = [...agg.entries()].map(([key, n]) => { const [period, position] = key.split("|"); return { period, position, posts: n }; });
   const types = { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", posts: "number" };
   const vo = { colorScale: scale(N, cmap), showLegend: false };
-  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } }, { ...vo, streamsPadding: 2 });
+  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: "posts", config: { aggregation: "sum" } } }, { ...vo, streamsPadding: 1, interpolation: "curveBumpX", marginTop: 20, marginRight: 10, marginBottom: 20, marginLeft: 10 });
   else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: "posts", config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
   else if (T === "bar") {
     /* one stacked bar per period: each position is a slice of the bar */
@@ -250,8 +250,19 @@ function drawBump() {
     render("bump", rawcharts.barchartstacked, wide, { period: "string", ...Object.fromEntries(N.map(n => [n, "number"])) },
       { stacks: { value: "period" }, bars: { value: N, config: { aggregation: N.map(() => "sum") } } }, { ...vo, SortXAxisBy: "Original", barsPadding: 0.15 });
   }
-  else render("bump", rawcharts.beeswarm, A, types, { xValue: { value: "period" }, size: { value: "posts" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
+  else {
+    /* one dot per period and position (and group), sized by posts; rows of dots per group */
+    const gk = opt.bsGroup, bag = new Map();
+    ROWS.filter(r => r[k]).forEach(r => { const g = gk === "none" ? "" : r[gk]; const key = [r[k], r.position, g].join("|"); bag.set(key, (bag.get(key) || 0) + 1); });
+    const BR = [...bag.entries()].map(([key, n]) => { const [period, position, group] = key.split("|"); return { period, position, group, posts: n }; });
+    const groups = gk === "none" ? 1 : new Set(BR.map(b => b.group)).size;
+    const map = { xValue: { value: "period" }, size: { value: "posts" }, color: { value: "position", config: { aggregation: "csvDistinct" } } };
+    if (gk !== "none") map.series = { value: "group" };
+    render("bump", rawcharts.beeswarm, BR, { ...types, group: "string" }, map,
+      { ...vo, height: Math.max(420, groups * 150 + 60), minDiameter: 1, maxDiameter: 20, nodePadding: 1, forceOnlyY: true, marginTop: 10, marginRight: 50, marginBottom: 50, marginLeft: 50 });
+  }
   key("bump", cmap);
+  $("#bsGroupCtl").hidden = T !== "beeswarm";
   if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
 }
 /* ---------- network: accounts linked by replies and mentions ---------- */
