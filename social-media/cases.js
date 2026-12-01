@@ -421,7 +421,7 @@ const CASE_UPDATES = {
       { label: "The topic: peace talks and ceasefire", terms: ["السلام في السودان", "عملية السلام", "اتفاق السلام", "مفاوضات السلام", "محادثات السلام", "وقف إطلاق النار", "هدنة"] },
       { label: "Place: Sudan (always keep it)", terms: ["السودان"], anchor: true }
     ],
-    timeTip: "No date set. Add one to compare periods, for example before and after the fall of El Fasher.",
+    timeTip: "Posts since 26 October 2025, around the fall of El Fasher. Change the date to compare periods.",
     actorHint: "Citizen; RSF or RSF supporter; SAF or SAF supporter; other.",
     positionHints: []
   },
