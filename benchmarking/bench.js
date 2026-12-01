@@ -97,7 +97,7 @@ const B = (() => {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
       n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
-      n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); location.href = "index.html"; };
+      n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = "index.html"; };
     }
     if (practice() && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
@@ -124,9 +124,10 @@ const B = (() => {
   document.addEventListener("DOMContentLoaded", chrome);
   function loadDemo() {
     if (typeof DEMO_BENCH === "undefined") return;
-    const cur = draft(); if (!cur.demo) store.set("draftBackup", cur);
+    const cur = draft(); if (!cur.demo) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
     store.set("draft", JSON.parse(JSON.stringify(DEMO_BENCH)));
-    location.href = "grade.html";
+    ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
+    location.href = "case.html";
   }
   return { caseFlags, loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();
