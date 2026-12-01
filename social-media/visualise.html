@@ -8,6 +8,11 @@
 <style>
 .chartbox svg text { font-family: var(--body) !important; }
 .chartbox svg text.lab-hidden { display: none; }
+.skey { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-2); }
+.skey .skt { font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.skey .skc { display: flex; flex-direction: column; gap: 4px; }
+.skey .skc span { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.skey p { margin: 8px 0 0; font-size: 15px; color: var(--ink-3); }
 .key label { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; cursor: pointer; line-height: 1.35; width: 100%; }
 .key label span { display: block; padding-top: 1px; }
 .key input[type=color] { width: 22px; height: 22px; margin: 0; padding: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: none; cursor: pointer; }
@@ -148,6 +153,18 @@ function key(id, cmap, onChange) {
   $$(`#key-${id} input[type=color]`).forEach(inp => inp.addEventListener("change", () => { custom[opt.palette + "|" + inp.dataset.v] = inp.value; store.set("vizColors", custom); drawAll(); }));
 }
 
+/* ---------- size keys: what a circle or band of a given size is worth ---------- */
+const fmt = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + " million" : v >= 1e4 ? Math.round(v / 1e3) + ",000" : Math.round(v).toLocaleString("en-US");
+const nice = v => { if (v <= 0) return 0; const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * e; };
+function sizeKey(id, title, items, note) {
+  const box = $("#key-" + id); if (!box) return;
+  const max = Math.max(...items.map(i => i.r), 1);
+  box.insertAdjacentHTML("beforeend", `<div class="skey"><div class="skt">${esc(title)}</div>
+    ${items.length ? `<div class="skc">${items.map(i => `<span><svg width="${Math.ceil(max * 2 + 2)}" height="${Math.ceil(max * 2 + 2)}" aria-hidden="true"><circle cx="${max + 1}" cy="${max + 1}" r="${Math.max(1, i.r)}" fill="none" stroke="#566166" stroke-width="1"/></svg>${esc(i.label)}</span>`).join("")}</div>` : ""}
+    ${note ? `<p>${note}</p>` : ""}</div>`);
+}
+const measure = id => { const svg = $("#" + id + " svg"); if (!svg) return 1; const vb = svg.viewBox && svg.viewBox.baseVal; return vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1; };
+
 /* ---------- charts ---------- */
 function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
 function render(el, impl, rows, types, mapping, vo) {
@@ -194,6 +211,10 @@ function drawAlluvial() {
       height: H, showValues: nums, linksOpacity: 0.45, linksBlendMode: "multiply", nodesWidth: 10, nodesPadding: gap, sortNodesBy: "sizeDescending", verticalAlignment: "Top",
       marginTop: 28, marginBottom: 12, marginLeft: 46, marginRight: 34 });
   key("alluvial", cmap);
+  { const per = new Map(); rows.forEach(r => { const k = r[LK] + "→" + r[PK]; per.set(k, (per.get(k) || 0) + (opt.alSize === "engagement" ? r.engagement : 1)); });
+    const top = [...per.entries()].sort((a, b) => b[1] - a[1])[0], total = [...per.values()].reduce((a, b) => a + b, 0);
+    sizeKey("alluvial", "Band thickness: " + (opt.alSize === "engagement" ? "engagement" : "number of posts"), [],
+      `The thickest band, ${esc(top[0].replace("→", " → "))}, stands for ${fmt(top[1])} of ${fmt(total)} ${opt.alSize === "engagement" ? "engagement in total" : "posts"}.`); }
 }
 function drawPacking() {
   const top = topAccounts(40), g = opt.cpGroup;
@@ -221,6 +242,19 @@ function drawPacking() {
     if (host) host.appendChild(layer);
   }
   tidyLabels("packing", G, opt.cpLabels);
+  {
+    /* the biggest filled circle is the account (or "Other accounts") with the most engagement */
+    const radii = svg ? [...svg.querySelectorAll("path")].filter(p => p.getAttribute("fill") && p.getAttribute("fill") !== "none")
+      .map(p => parseFloat((p.getAttribute("d").match(/^M0,([\d.]+)/) || [])[1])).filter(r => r > 0) : [];
+    const sums = new Map(); rows.forEach(r => { const k = r.group + "|" + r.account; sums.set(k, (sums.get(k) || 0) + r.engagement); });
+    const leaves = radii.length && sums.size ? [{ v: Math.max(...sums.values()), r: Math.max(...radii) }] : [];
+    if (leaves.length && leaves[0].v > 0) {
+      const big = leaves[0], k = measure("packing");
+      const refs = [nice(big.v), nice(big.v / 5), nice(big.v / 25)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+      sizeKey("packing", "Circle size: engagement of the account", refs.map(v => ({ r: Math.min(40, big.r * Math.sqrt(v / big.v) * k), label: fmt(v) })),
+        "Engagement = likes + reposts + replies + quotes + views of all the account's posts. The area of a circle grows with engagement.");
+    }
+  }
 }
 const TSRC = {
   bump: ["Bump chart", "https://www.rawgraphs.io/learning/how-to-make-a-bump-chart", "bumpchart"],
@@ -263,6 +297,17 @@ function drawBump() {
   }
   key("bump", cmap);
   $("#bsGroupCtl").hidden = T !== "beeswarm";
+  { const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
+    const topA = A.reduce((a, b) => b.posts > a.posts ? b : a, A[0]);
+    if (T === "bump") sizeKey("bump", "Stream thickness: posts per " + k, [], `The thickest point is ${fmt(topA.posts)} posts: ${esc(topA.position)}, ${esc(lab(topA.period))}. Streams are ranked by size in each ${k}: the biggest is on top.`);
+    else if (T === "line" || T === "bar") sizeKey("bump", (T === "line" ? "Height of a line" : "Height of a slice") + ": posts per " + k, [], `The highest value is ${fmt(topA.posts)} posts: ${esc(topA.position)}, ${esc(lab(topA.period))}.`);
+    else {
+      const bag = new Map(); ROWS.filter(r => r[k]).forEach(r => { const key = [r[k], r.position, opt.bsGroup === "none" ? "" : r[opt.bsGroup]].join("|"); bag.set(key, (bag.get(key) || 0) + 1); });
+      const vals = [...bag.values()], mx = Math.max(...vals), sc = measure("bump");
+      const refs = [mx, nice(mx / 4)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+      sizeKey("bump", "Dot size: posts", refs.map(v => ({ r: Math.max(1, 10 * Math.sqrt(v / mx) * sc), label: fmt(v) + (v === 1 ? " post" : " posts") })),
+        `Each dot is one position in one ${k}. The biggest dot is ${fmt(mx)} posts.`);
+    } }
   if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
 }
 /* ---------- network: accounts linked by replies and mentions ---------- */
@@ -301,6 +346,9 @@ function drawNetwork() {
     <g font-size="11" fill="#1B2326" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${order.slice(0, 40).map(n => `<text x="${X(n.x).toFixed(1)}" y="${(Y(n.y) - n.r - 3).toFixed(1)}">@${esc(n.name)}</text>`).join("")}</g></svg>`;
   key("network", Object.fromEntries(cats.map(cc => [cc, cmap[cc]])));
   tidyLabels("network", order.map(n => "@" + n.name), opt.nwLabels);
+  { const k = measure("network"), refs = [nice(maxS), nice(maxS / 10)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    sizeKey("network", "Circle size: " + (opt.nwSize === "followers" ? "followers" : "engagement"), refs.map(v => ({ r: Math.min(40, (3 + 17 * Math.sqrt(v / maxS)) * k), label: fmt(v) })),
+      "Line thickness: how often two accounts reply to or mention each other."); }
   $("#nwNote").textContent = `${N.length} accounts and ${L.length} links${deg.size > N.length ? ` (the ${N.length} most connected of ${deg.size} accounts)` : ""}. Grey circles are accounts that were mentioned but did not post in your data.`;
 }
 function drawAll() { if (!ROWS.length) return; drawAlluvial(); drawPacking(); drawBump(); drawNetwork(); }
