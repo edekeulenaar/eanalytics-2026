@@ -47,7 +47,14 @@ const LAB_DEMO = (() => {
   const classified = () => posts().map(p => ({ author: p.author, body: p.text, date: p.date.slice(0, 10), likes: p.likes, reposts: p.reposts, replies: p.replies, quotes: p.quotes, views: p.views, followers: p.followers, "reply to": p.reply_to, Actor: p._actor, Position: p._position }));
 
   const NS = "ea26-sm:", BK = "ea26-demo:labBackup";
+  /* the Demo button opens Emillie's run of the Israel case (real posts from X; smaller accounts anonymised) */
   async function open() {
+    const r = await fetch((location.pathname.includes("/social-media/") ? "" : "social-media/") + "demo/israel.json");
+    if (!r.ok) throw new Error("The demo file could not be loaded.");
+    await LAB.importWork(new File([await r.text()], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.");
+  }
+  /* the invented Venezuela run is kept for testing */
+  async function openVenezuela() {
     if (!LAB.store.get("demo", false)) {
       const keep = {}; Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => keep[k] = localStorage.getItem(k));
       try { localStorage.setItem(BK, JSON.stringify(keep)); } catch {}
@@ -67,5 +74,5 @@ const LAB_DEMO = (() => {
     location.href = (location.pathname.includes("/social-media/") ? "" : "social-media/") + "case.html";
   }
   const leave = () => LAB.leaveDemo();
-  return { posts, classified, open, leave };
+  return { posts, classified, open, openVenezuela, leave };
 })();
