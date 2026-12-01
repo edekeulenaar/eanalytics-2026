@@ -48,10 +48,9 @@ const LAB = (() => {
     }
     if (!FAC && store.get("demo", false)) { leaveDemo(); return; }
     /* the facilitator copy always opens with the Israel demo loaded */
-    if (FAC && !store.get("demo", false)) {
-      fetch(base + "demo/israel.json", { cache: "no-cache" }).then(r => r.text()).then(t => importWork(new File([t], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.", true)).catch(() => {});
-      return;
-    }
+    const loadIsrael = () => fetch(base + "demo/israel.json", { cache: "no-cache" }).then(r => r.text()).then(t => importWork(new File([t], "israel.json"), "Emillie's run of the Israel case, with real posts from X. Accounts with fewer than 50,000 followers are anonymised.", true)).catch(() => {});
+    if (FAC && (!store.get("demo", false) || store.get("case", "") !== "israel" || !store.get("posts", []).length)) { loadIsrael(); return; }
+    if (FAC) idbGet("dataset").then(ds => { if (!ds || !(ds.rows || []).length) loadIsrael(); }).catch(() => {});
     if (store.get("demo", false)) {
       const n = document.createElement("div"); n.className = "callout warm demo-bar";
       n.innerHTML = `<b>Demo.</b> ${esc(store.get("demoLabel", "A ready-made run of the lab on the Venezuela case, with invented posts."))} ${FAC ? "" : '<button type="button" class="btn small">Leave the demo</button>'}`;
@@ -96,6 +95,7 @@ const LAB = (() => {
   const caseFlags = c => c && c.cc ? c.cc.map(x => x[0]) : [];
   /* "Clear" in the sidebar: forget everything this participant chose in the lab */
   function clearAll() {
+    if (FAC) { try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); return; }
     try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); } catch {}
     try { indexedDB.deleteDatabase(DB); } catch {}
     location.href = UI.url((location.pathname.includes("/social-media/") ? "" : "../social-media/") + "index.html");
