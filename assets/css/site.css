@@ -445,3 +445,11 @@ body.has-side.side-closed .wrap { margin-left: auto; }
 .sn-legend .sn-later { margin: 1px 0 0; flex: none; }
 .later-badge { display: inline-flex; gap: 5px; align-items: center; margin-left: 10px; padding: 2px 9px; border-radius: 999px; background: var(--tint); color: var(--deep); font: 500 12.5px var(--body); vertical-align: middle; }
 .hypo-note { border-style: solid; border-color: var(--teal); background: var(--tint); }
+
+/* "For later" in a soft, graceful red */
+:root { --later: #A8433F; --later-bg: #FBEEEC; --later-line: #D9A19B; }
+.hypo-note { border-color: var(--later-line); background: var(--later-bg); }
+.hypo-note > svg { color: var(--later) !important; }
+.hypo-note > b { color: var(--later); }
+.sn-later, .sn-later .ic { color: var(--later) !important; }
+.later-badge { background: var(--later-bg); color: var(--later); }
