@@ -95,7 +95,14 @@ const UI = (() => {
     if (!el) { el = document.createElement("div"); el.className = "sn-case"; document.querySelector(".sn-head").after(el); }
     el.innerHTML = caseHTML(label, codes); wireClear(el);
   }
-  return { icon, sidebar, tick, sectionIcons, setCase, flags };
+  /* facilitator mode: open any page once with ?facilitator to see the demo tools; ?participant hides them again */
+  const facilitator = (() => { try {
+    const q = new URLSearchParams(location.search);
+    if (q.has("facilitator")) localStorage.setItem("ea26-ui:facilitator", "1");
+    if (q.has("participant")) localStorage.removeItem("ea26-ui:facilitator");
+    return localStorage.getItem("ea26-ui:facilitator") === "1"; } catch { return false; } })();
+  document.documentElement.classList.toggle("facilitator", facilitator);
+  return { icon, sidebar, tick, sectionIcons, setCase, flags, facilitator };
 })();
 /* interface sounds live in sounds.js next to this file */
 (() => { const me = document.currentScript; if (!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/ui\.js(\?.*)?$/, "sounds.js?v=202611301944"); document.head.appendChild(s); })();

@@ -131,9 +131,14 @@ const B = (() => {
   function loadDemo() {
     if (typeof DEMO_BENCH === "undefined") return;
     const cur = draft(); if (!cur.demo) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
-    store.set("draft", JSON.parse(JSON.stringify(DEMO_BENCH)));
+    const demo = JSON.parse(JSON.stringify(DEMO_BENCH));
     ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
-    location.href = "case.html";
+    /* add the latest jury scores, if the server can be reached */
+    const go = () => { store.set("draft", demo); location.href = "case.html"; };
+    if (practice()) return go();
+    Promise.race([api("/groups/demo-macedonia"), new Promise((_, no) => setTimeout(no, 4000))])
+      .then(g => { if (g && g.grades) { demo.grades = { ...demo.grades, ...g.grades }; demo.juryNotes = { ...(demo.juryNotes || {}), ...(g.juryNotes || {}) }; } })
+      .catch(() => {}).finally(go);
   }
   return { exportDraft, caseFlags, loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();

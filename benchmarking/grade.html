@@ -64,7 +64,7 @@
   <section class="step"><header><span class="n">2</span><h2>Ask a jury of models</h2></header><div class="body">
     <p>One to three models score every answer against your metric, the same way your group does. Compare their scores with yours in the results below.</p>
     <div class="mlist" id="jurors"></div>
-    <div class="acts"><button type="button" class="btn primary" id="juryGo">Score the answers with the jury</button><button type="button" class="btn small" id="juryStop" hidden>Stop</button><span class="msg" id="juryMsg"></span></div>
+    <div class="acts"><button type="button" class="btn primary" id="juryGo">Score the answers with the jury</button><button type="button" class="btn small" id="juryStop" hidden>Stop</button><button type="button" class="btn" id="juryFile">Save this benchmark as a file</button><span class="msg" id="juryMsg"></span></div>
     <div class="bar2"><span id="juryProg"></span></div>
     <p class="small muted" style="margin-top:8px">Each juror reads the metric, the pass and fail descriptions, the prompt and the answer, then gives a score from 1 to 5 with one sentence of explanation. Hover over a jury score on an answer to read the explanation.</p>
   </div></section>
@@ -230,6 +230,7 @@ function judgePrompt(r, k) {
 }
 let jstop = false;
 $("#juryStop").onclick = () => { jstop = true; };
+$("#juryFile").onclick = () => B.exportDraft();
 $("#juryGo").onclick = async () => {
   const jurors = $$("#jurors input:checked").map(x => x.value);
   if (!jurors.length) { $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = "Choose one to three jurors."; return; }
@@ -252,6 +253,7 @@ $("#juryGo").onclick = async () => {
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
   B.saveDraft(d); renderAnswers(); renderResults();
+  if (d.demo && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/demo-macedonia", "PUT", { grades: gj, juryNotes: d.juryNotes }).catch(() => {}); }
   if (d.code && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/" + d.code, "PUT", { grades: gj, juryNotes: d.juryNotes }).catch(() => {}); }
   $("#juryGo").disabled = false; $("#juryStop").hidden = true;
   $("#juryMsg").className = fails ? "msg err" : "msg ok";

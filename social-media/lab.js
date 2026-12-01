@@ -260,7 +260,7 @@ const LAB = (() => {
     download(`eAnalytics - ${c ? c.short.replace(/[\/\\?%*:|"<>]/g, "-") : "lab"} - my work.json`, JSON.stringify({ saved: new Date().toISOString(), storage: keep, dataset: ds, classified: cl }), "application/json");
   }
   /* open a saved work file as a demo: this browser's own work is kept and comes back on "Leave the demo" */
-  async function importWork(file) {
+  async function importWork(file, label) {
     const d = JSON.parse(await file.text());
     if (!d || !d.storage) throw new Error("This is not a saved work file.");
     if (!store.get("demo", false)) {
@@ -271,7 +271,7 @@ const LAB = (() => {
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
     Object.entries(d.storage).forEach(([k, v]) => { if (k.startsWith(NS)) try { localStorage.setItem(k, v); } catch {} });
     try { await idbSet("dataset", d.dataset || null); await idbSet("classified", d.classified || null); } catch {}
-    store.set("demo", true); store.set("demoLabel", `Opened from a saved work file (${file.name}).`);
+    store.set("demo", true); store.set("demoLabel", label || `Opened from a saved work file (${file.name}).`);
     location.href = (location.pathname.includes("/social-media/") ? "" : "../social-media/") + "case.html";
   }
   return { importWork, exportWork, idbSet, idbGet, leaveDemo, caseFlags, customCase, done, $, $$, esc, store, toast, copy, download, toCSV, curCase, fileName, readFiles, saveDataset, dataset, posts, accounts, line, wireSaves, dropZone, authorLink, BASE_COLS };

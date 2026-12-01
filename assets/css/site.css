@@ -485,3 +485,6 @@ mark.attach .ic { color: #8A6400; flex: none; transform: translateY(3px); }
 /* hover details on charts */
 #chartTip { position: fixed; z-index: 60; pointer-events: none; max-width: 340px; background: #1B2326; color: #fff; font: 14px/1.4 var(--body); padding: 7px 10px; border-radius: 7px; display: none; white-space: pre-line; }
 .chartbox svg path, .chartbox svg rect, .chartbox svg circle { transition: opacity .1s; }
+
+/* demo tools are for the facilitator only */
+html:not(.facilitator) .fac-only { display: none !important; }
