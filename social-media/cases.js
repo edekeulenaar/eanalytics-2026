@@ -233,7 +233,7 @@ const CASES = [
     id: "sudan",
     master: "(\"وقف إطلاق النار\" OR هدنة OR مفاوضات OR \"منبر جدة\" OR الرباعية OR \"لا للحرب\" OR \"حكم مدني\") AND (الجيش OR \"الدعم السريع\" OR صمود) AND (السودان OR الفاشر OR الخرطوم) lang:ar -filter:links",
     colorGroups: [{"label": "The topic: conditions for peace", "terms": ["وقف إطلاق النار", "هدنة", "مفاوضات", "منبر جدة", "الرباعية", "لا للحرب", "حكم مدني"]}, {"label": "The actors", "terms": ["الجيش", "الدعم السريع", "صمود"]}, {"label": "Place: Sudan (always keep it)", "terms": ["السودان", "الفاشر", "الخرطوم"], "anchor": true}],
-    timeTip: "No date set. Add one to compare periods, for example before and after the fall of El Fasher.", region: "East Africa", short: "Sudan",
+    timeTip: "Posts since 26 October 2025, around the fall of El Fasher. Change the date to compare periods.", region: "East Africa", short: "Sudan",
     title: "Sudan: conditions for peace",
     lonlat: [32.5, 15.6], countries: ["729"],
     cc: [["sd", "Sudan", "sudan"]],
@@ -415,10 +415,11 @@ const CASE_UPDATES = {
   },
   sudan: {
     rq: "How do the conditions for peace set by Sudanese citizens compare with those of the RSF and the SAF?",
-    master: `سلام place_country:SD`,
+    /* Emillie's tested query (1 Dec), verbatim. Religious greetings and formulas are left out. */
+    master: `("السلام في السودان" OR "عملية السلام" OR "اتفاق السلام" OR "مفاوضات السلام" OR "محادثات السلام" OR "وقف إطلاق النار" OR هدنة) السودان -"السلام عليكم" -"عليه السلام" -"عليها السلام" -"صلى الله عليه وسلم" since:2025-10-26`,
     colorGroups: [
-      { label: "The topic: conditions for peace", terms: ["سلام"] },
-      { label: "Location: Sudan", terms: ["place_country:SD"], anchor: true }
+      { label: "The topic: peace talks and ceasefire", terms: ["السلام في السودان", "عملية السلام", "اتفاق السلام", "مفاوضات السلام", "محادثات السلام", "وقف إطلاق النار", "هدنة"] },
+      { label: "Place: Sudan (always keep it)", terms: ["السودان"], anchor: true }
     ],
     timeTip: "No date set. Add one to compare periods, for example before and after the fall of El Fasher.",
     actorHint: "Citizen; RSF or RSF supporter; SAF or SAF supporter; other.",
@@ -426,18 +427,16 @@ const CASE_UPDATES = {
   },
   bougainville: {
     rq: "What are regional (Australian, Papua New Guinean and Bougainvillean) sentiments about Bougainville's independence process?",
-    master: `((Bougainville ("Melanesian Framework" OR independence OR "Kuri Resolution" OR sovereignty OR freedom OR secession) (place_country:AU OR place_country:PG OR place_country:ID)) OR ((Bougainville OR Bogenvil) (indipendens OR fridom) place_country:PG) OR (Bougainville ("Kerangka Kerja Melanesia" OR kemerdekaan OR "Resolusi Kuri" OR kedaulatan OR kebebasan OR "pemisahan diri") place_country:ID))`,
+    /* Tested query (1 Dec). No location filter: where users are from is coded in Sample & classify. */
+    master: `Bougainville ("Melanesian Framework" OR independence OR "Kuri Resolution" OR sovereignty OR secession OR indipendens OR fridom OR kemerdekaan OR "Resolusi Kuri" OR kedaulatan OR "pemisahan diri")`,
     colorGroups: [
-      { label: "Place: Bougainville", terms: ["Bougainville", "Bogenvil"] },
-      { label: "English terms for the independence process", terms: ["Melanesian Framework", "independence", "Kuri Resolution", "sovereignty", "freedom", "secession"] },
+      { label: "Place: Bougainville (always keep it)", terms: ["Bougainville"], anchor: true },
+      { label: "English terms for the independence process", terms: ["Melanesian Framework", "independence", "Kuri Resolution", "sovereignty", "secession"] },
       { label: "Tok Pisin terms", terms: ["indipendens", "fridom"] },
-      { label: "Indonesian terms", terms: ["Kerangka Kerja Melanesia", "kemerdekaan", "Resolusi Kuri", "kedaulatan", "kebebasan", "pemisahan diri"] },
-      { label: "Location: Australia", terms: ["place_country:AU"] },
-      { label: "Location: Papua New Guinea", terms: ["place_country:PG"] },
-      { label: "Location: Indonesia", terms: ["place_country:ID"] }
+      { label: "Indonesian terms", terms: ["kemerdekaan", "Resolusi Kuri", "kedaulatan", "pemisahan diri"] }
     ],
     timeTip: "No date set. Add one to focus on a moment, for example since the tabling in Parliament on 27 August 2026.",
-    actorHint: "Australian actor; Papua New Guinean actor; Bougainvillean actor; Indonesian actor.",
+    actorHint: "Australian user; Papua New Guinean or Bougainvillean user; Indonesian user.",
     positionHints: []
   }
 };
