@@ -9,7 +9,7 @@
 <body>
 <main class="wrap">
   <h1>Benchmark an AI model</h1>
-  <div class="demo-open"><button type="button" class="btn" id="demoTop">Demo</button><span class="small muted">For the facilitator: Emillie's benchmark on the Macedonia name dispute, already run and scored. It works offline.</span></div>
+  <div class="demo-open"><button type="button" class="btn" id="demoTop">Demo</button><button type="button" class="btn" id="saveBench">Save my benchmark as a file</button><span class="small muted">For the facilitator: Emillie's benchmark on the Macedonia name dispute, already run and scored. It works offline.</span></div>
   <p class="lede">AI models sometimes give different information about contested topics depending on the language you ask in, especially in minority languages. In this exercise you design a small benchmark that tests how models perform on a task relevant to conflict mediation. The results are published.</p>
   <div class="callout">This exercise starts with a critical look at how AI models answer controversial questions about conflict cases, and ends with you proposing the criteria under which a model works well enough to be used for such cases. You are the expert: you propose a metric for what a fair answer looks like, test the models against it, and publish your criteria so others can use them.</div>
 
@@ -33,6 +33,6 @@
 <script src="../assets/js/ui.js"></script>
 <script src="demo.js"></script>
 <script src="bench.js"></script>
-<script>document.getElementById("demo").onclick = () => B.loadDemo(); document.getElementById("demoTop").onclick = () => B.loadDemo();</script>
+<script>document.getElementById("demo").onclick = () => B.loadDemo(); document.getElementById("demoTop").onclick = () => B.loadDemo(); document.getElementById("saveBench").onclick = () => B.exportDraft();</script>
 </body>
 </html>

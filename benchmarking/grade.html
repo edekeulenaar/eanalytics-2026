@@ -252,7 +252,7 @@ $("#juryGo").onclick = async () => {
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
   B.saveDraft(d); renderAnswers(); renderResults();
-  if (d.code && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/" + d.code, "PUT", { grades: gj }).catch(() => {}); }
+  if (d.code && !B.practice()) { const gj = {}; Object.keys(d.grades).filter(isJury).forEach(g => gj[g] = d.grades[g]); B.api("/groups/" + d.code, "PUT", { grades: gj, juryNotes: d.juryNotes }).catch(() => {}); }
   $("#juryGo").disabled = false; $("#juryStop").hidden = true;
   $("#juryMsg").className = fails ? "msg err" : "msg ok";
   $("#juryMsg").textContent = jstop ? `Stopped after ${done} scores.` : `Done.${fails ? ` ${fails} scores could not be read.` : ""} See the results below.`;

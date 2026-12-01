@@ -95,9 +95,9 @@ const B = (() => {
     UI.sectionIcons();
     if (draft().demo && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
-      n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
+      n.innerHTML = `<b>Demo.</b> ${esc(draft().label || "A ready-made benchmark.")} <button type="button" class="btn small" id="saveDemo" style="margin-left:8px">Save as a file</button><button type="button" class="btn small" id="leaveDemo" style="margin-left:8px">Leave the demo</button>`;
       const h1 = document.querySelector("main h1"); if (h1) h1.before(n);
-      n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = "index.html"; };
+      n.querySelector("#saveDemo").onclick = exportDraft; n.querySelector("#leaveDemo").onclick = () => { store.set("draft", store.get("draftBackup", null) || { caseId: "", metric: {}, prompts: [], results: {} }); store.del("draftBackup"); const keepDone = store.get("doneBackup", []); PAGES.forEach(([h]) => keepDone.includes(h) ? store.set("done:" + h, true) : store.del("done:" + h)); store.del("doneBackup"); location.href = "index.html"; };
     }
     if (practice() && here !== "list.html") {
       const n = document.createElement("div"); n.className = "callout warm"; n.style.marginTop = "0";
@@ -122,6 +122,12 @@ const B = (() => {
   function needCase(el) { if (curCase()) return true; el.innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>.</div>`; return false; }
 
   document.addEventListener("DOMContentLoaded", chrome);
+  /* save the whole benchmark in this browser (case, metric, prompts, answers, scores, jury) as one file */
+  function exportDraft() {
+    const d = draft(), c = curCase();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ saved: new Date().toISOString(), draft: d }, null, 1)], { type: "application/json" }));
+    a.download = `eAnalytics benchmark - ${c ? c.short : "my benchmark"} - my work.json`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+  }
   function loadDemo() {
     if (typeof DEMO_BENCH === "undefined") return;
     const cur = draft(); if (!cur.demo) { store.set("draftBackup", cur); store.set("doneBackup", PAGES.map(([h]) => h).filter(h => store.get("done:" + h, false))); }
@@ -129,5 +135,5 @@ const B = (() => {
     ["case.html", "metric.html", "prompts.html", "run.html", "grade.html"].forEach(h => store.set("done:" + h, true));
     location.href = "case.html";
   }
-  return { caseFlags, loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
+  return { exportDraft, caseFlags, loadDemo, done, status, $, $$, esc, store, MODELS, modelName, draft, saveDraft, curCase, practice, api, run, translate, sim, meanPairwise, pct, avg, toast, needCase, API };
 })();
