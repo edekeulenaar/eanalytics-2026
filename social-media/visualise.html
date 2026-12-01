@@ -72,7 +72,7 @@
     <p>Each circle is an account. A line joins two accounts when one replies to or mentions the other. Which groups talk to each other, and which stay apart? Who sits in the middle?</p>
     <div class="ctrl">
       <span><span class="lab">Circle size</span><span class="seg" data-opt="nwSize"><button type="button" data-v="engagement" aria-pressed="true">Engagement</button><button type="button" data-v="followers" aria-pressed="false">Followers</button></span></span>
-      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button><button type="button" data-v="community" aria-pressed="false">Community</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="nwGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="position" aria-pressed="true">Position</button><button type="button" data-v="actor_type" aria-pressed="false">Type of actor</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="nwGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
       <span><span class="lab">Labels</span><span class="seg" data-opt="nwLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span>
     </div>
     <div class="chartrow"><div class="chartbox" id="network"><p class="muted small">Upload your file first.</p></div>
@@ -107,7 +107,7 @@ const PALETTES = {
   cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
   soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
 };
-const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", cpGap: "comfortable", tGap: "comfortable", nwGap: "comfortable", tSize: "posts", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "actor_type", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", cpGap: "comfortable", tGap: "comfortable", nwGap: "comfortable", tSize: "posts", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "position", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
 let custom = store.get("vizColors", {});
 let ROWS = [];
 $("#palette").value = opt.palette;
@@ -364,13 +364,17 @@ function drawNetwork() {
   ROWS.forEach(r => { const a = r.author.toLowerCase(), t = new Set((r.body.match(/@(\w{1,15})/g) || []).map(x => x.slice(1).toLowerCase())); if (r.reply_to) t.add(r.reply_to.toLowerCase()); t.forEach(b => add(a, b)); });
   if (!E.size) { box.innerHTML = '<p class="msg err">No replies or mentions between accounts were found in your file, so there is no network to draw.</p>'; $("#key-network").innerHTML = ""; $("#nwNote").textContent = ""; return; }
   const keep = new Set([...deg.entries()].sort((x, y) => y[1] - x[1]).slice(0, 120).map(x => x[0]));
-  const N = [...keep].map(id => { const rs = by.get(id) || []; return { id, name: rs.length ? rs[0].author : id, cat: rs.length ? mode(rs, opt.nwColor) : "Not in your data", size: rs.length ? (opt.nwSize === "followers" ? Math.max(...rs.map(r => r.followers || 0)) : rs.reduce((s, r) => s + r.engagement, 0)) : 0 }; });
+  const N = [...keep].map(id => { const rs = by.get(id) || []; return { id, name: rs.length ? rs[0].author : id, cat: rs.length ? mode(rs, opt.nwColor) : "Not in your data", pos: rs.length ? mode(rs, "position") : "Not in your data", size: rs.length ? (opt.nwSize === "followers" ? Math.max(...rs.map(r => r.followers || 0)) : rs.reduce((s, r) => s + r.engagement, 0)) : 0 }; });
   const idx = new Map(N.map((n, i) => [n.id, i]));
   const L = [...E.entries()].map(([k, w]) => { const [a, b] = k.split("|"); return { s: idx.get(a), t: idx.get(b), w }; }).filter(l => l.s !== undefined && l.t !== undefined);
   /* communities: number them by size, biggest first */
   const cm = louvain(N.length, L), csize = new Map(); cm.forEach(x => csize.set(x, (csize.get(x) || 0) + 1));
   const crank = new Map([...csize.entries()].sort((a, b) => b[1] - a[1]).map(([x], r) => [x, r]));
-  N.forEach((nd, i) => { nd.comm = crank.get(cm[i]); if (opt.nwColor === "community") nd.cat = "Community " + (nd.comm + 1); });
+  N.forEach((nd, i) => { nd.comm = crank.get(cm[i]); });
+  /* for each community: how many accounts, and the share of each position */
+  const COM = new Map(); N.forEach(nd => { const c = COM.get(nd.comm) || { n: 0, pos: new Map() }; c.n++; c.pos.set(nd.pos, (c.pos.get(nd.pos) || 0) + 1); COM.set(nd.comm, c); });
+  const shares = c => [...c.pos.entries()].sort((a, b) => b[1] - a[1]).map(([p, k]) => [p, Math.round(100 * k / c.n)]);
+  const comLine = i => { const c = COM.get(i); return `Community ${i + 1} (${c.n} accounts): ` + shares(c).slice(0, 3).map(([p, v]) => `${v}% ${p}`).join(", "); };
   const rep0 = { compact: 600, comfortable: 900, roomy: 1700 }[opt.nwGap], len0 = { compact: 45, comfortable: 60, roomy: 85 }[opt.nwGap];
   /* simple force layout: repel all nodes, pull linked nodes together, keep everything near the centre */
   const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.round(W * 0.68), cx = W / 2, cy = H / 2;
@@ -386,7 +390,7 @@ function drawNetwork() {
     }
     L.forEach(l => { const p = N[l.s], q = N[l.t], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - len0) * .02 * a; p.x += dx / d * f; p.y += dy / d * f; q.x -= dx / d * f; q.y -= dy / d * f; });
     N.forEach(n => { n.x += (cx - n.x) * .012 * a; n.y += (cy - n.y) * .012 * a; });
-    if (opt.nwColor === "community") { const cen = new Map(); N.forEach(n => { const c = cen.get(n.comm) || { x: 0, y: 0, k: 0 }; c.x += n.x; c.y += n.y; c.k++; cen.set(n.comm, c); });
+    { const cen = new Map(); N.forEach(n => { const c = cen.get(n.comm) || { x: 0, y: 0, k: 0 }; c.x += n.x; c.y += n.y; c.k++; cen.set(n.comm, c); });
       N.forEach(n => { const c = cen.get(n.comm); n.x += (c.x / c.k - n.x) * .03 * a; n.y += (c.y / c.k - n.y) * .03 * a; }); }
   }
   const xs = N.map(n => n.x), ys = N.map(n => n.y), pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -395,9 +399,16 @@ function drawNetwork() {
   const order = [...N].sort((a, b) => b.size - a.size), maxW = Math.max(...L.map(l => l.w));
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff" xmlns="http://www.w3.org/2000/svg">
     <g stroke="#8A9A9E" stroke-opacity=".35">${L.map(l => `<line x1="${X(N[l.s].x).toFixed(1)}" y1="${Y(N[l.s].y).toFixed(1)}" x2="${X(N[l.t].x).toFixed(1)}" y2="${Y(N[l.t].y).toFixed(1)}" stroke-width="${(0.6 + 2.4 * l.w / maxW).toFixed(2)}"/>`).join("")}</g>
-    <g>${order.slice().reverse().map(n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.r.toFixed(1)}" fill="${cmap[n.cat]}" stroke="#fff" stroke-width="1.2"><title>@${esc(n.name)} · ${esc(n.cat)}</title></circle>`).join("")}</g>
-    <g font-size="11" fill="#1B2326" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${order.slice(0, 40).map(n => `<text x="${X(n.x).toFixed(1)}" y="${(Y(n.y) - n.r - 3).toFixed(1)}">@${esc(n.name)}</text>`).join("")}</g></svg>`;
+    <g>${order.slice().reverse().map(n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.r.toFixed(1)}" fill="${cmap[n.cat]}" stroke="#fff" stroke-width="1.2"><title>@${esc(n.name)} · ${esc(n.cat)}
+${esc(comLine(n.comm))}</title></circle>`).join("")}</g>
+    <g font-size="11" fill="#1B2326" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${order.slice(0, 40).map(n => `<text x="${X(n.x).toFixed(1)}" y="${(Y(n.y) - n.r - 3).toFixed(1)}">@${esc(n.name)}</text>`).join("")}</g>
+    <g font-size="15" font-weight="700" fill="#2F555D" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">${[...COM.keys()].filter(i => COM.get(i).n >= 2).slice(0, 8).map(i => { const M = N.filter(nd => nd.comm === i); const x = M.reduce((t, nd) => t + X(nd.x), 0) / M.length, y = Math.min(...M.map(nd => Y(nd.y) - nd.r)) - 6; return `<text x="${x.toFixed(1)}" y="${Math.max(14, y).toFixed(1)}">${i + 1}</text>`; }).join("")}</g></svg>`;
   key("network", Object.fromEntries(cats.map(cc => [cc, cmap[cc]])));
+  /* communities and the positions they gather around */
+  const comIds = [...COM.keys()].sort((a, b) => a - b).filter(i => COM.get(i).n >= 2).slice(0, 8);
+  $("#key-network").insertAdjacentHTML("beforeend", `<div class="skey"><div class="skt">Communities</div>
+    <p style="margin:0 0 6px">Accounts are grouped into communities (Louvain method): those that reply to and mention each other most sit together. ${opt.nwColor === "position" ? "Colours show positions, so a community mostly in one colour forms around that position." : ""}</p>
+    ${comIds.map(i => { const top = shares(COM.get(i))[0]; return `<p style="margin:4px 0 0"><b>${i + 1}</b> · ${COM.get(i).n} accounts · ${top[1]}% ${esc(top[0])}</p>`; }).join("")}</div>`);
   tidyLabels("network", order.map(n => "@" + n.name), opt.nwLabels);
   { const k = measure("network"), refs = [nice(maxS), nice(maxS / 10)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
     sizeKey("network", "Circle size: " + (opt.nwSize === "followers" ? "followers" : "engagement"), refs.map(v => ({ r: Math.min(40, (3 + 17 * Math.sqrt(v / maxS)) * k), label: fmt(v) })),
@@ -435,6 +446,17 @@ $$("[data-rep]").forEach(b => b.onclick = () => {
   if (!store.set("reportCharts", list)) return LAB.toast("This chart is too big to keep. Download it instead.");
   LAB.toast("Added to your report");
 });
+/* hover details on the charts, from the data each shape stands for */
+const tipEl = document.createElement("div"); tipEl.id = "chartTip"; document.body.appendChild(tipEl);
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest && e.target.closest(".chartbox svg path, .chartbox svg rect, .chartbox svg circle");
+  let txt = "";
+  if (el) { const ti = el.querySelector("title"); txt = el.dataset.tip || (ti && ti.textContent) || describe(el.__data__); }
+  if (!txt) { tipEl.style.display = "none"; return; }
+  tipEl.textContent = txt; tipEl.style.display = "block";
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; tipEl.style.top = (e.clientY + 14) + "px";
+});
+document.addEventListener("scroll", () => { tipEl.style.display = "none"; }, true);
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 300); });
 
 /* ---------- chatbot requests ---------- */
