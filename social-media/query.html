@@ -114,8 +114,9 @@ const { $, $$, esc, store } = LAB;
 const c = LAB.curCase();
 const COLORS = ["#D7ECEF", "#E2F0DC", "#FBE0D7", "#E5DDF0", "#F7EBC9", "#F3D9E6", "#DCE4F3", "#E9E4DA"];
 const EDGE = ["#4D97A4", "#4E8A3C", "#F5613B", "#5E4483", "#C98500", "#B4518E", "#0C3E7E", "#8A7B5E"];
+const OWN_TIP = c && c.custom && !c.master ? `<p class="small" style="margin:8px 0 0">Write your query in the box below. Open <b>All the search parameters you can use</b> and the <b>Key</b> for help.</p>` : "";
 if (!c) $("#question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="case.html">1 Case</a>, then come back.</div>`;
-else $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}</div>`;
+else $("#question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}${OWN_TIP}</div>`;
 
 /* ---------- tokens ---------- */
 const FILTER = /^-?(filter:\w+|lang:\S+|min_faves:\S+|min_retweets:\S+|min_likes:\S+|min_replies:\S+|min_reposts:\S+|is:\w+|has:\w+|url:\S+|conversation_id:\S+|list:\S+|context:\S+|entity:\S+)$/;

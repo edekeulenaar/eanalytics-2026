@@ -14,12 +14,10 @@
   <div class="mapbox"><div id="map"></div></div>
   <div class="cases" id="cases"></div>
   <section class="step" id="ownBox" hidden><header><span class="n">+</span><h2>Your own case study</h2></header><div class="body">
-    <p>Work on a conflict you know well. Give it a name, describe it in a few sentences, and write your research question and your query. You can change the query on page 3.</p>
+    <p>Work on a conflict you know well. Give it a name, describe it in a few sentences, and write your research question. You will write your query later, on page 3.</p>
     <label class="f" for="cn">Name</label><input type="text" id="cn" placeholder="e.g. Haiti: gangs and the transition council">
     <label class="f" for="cd">Description</label><textarea id="cd" placeholder="What happened, who is involved, and why it matters for your work."></textarea>
     <label class="f" for="cr">Research question</label><input type="text" id="cr" placeholder="e.g. How do Haitian users talk about the multinational security mission?">
-    <label class="f" for="cq">Query</label><textarea id="cq" style="font-family:var(--form)" placeholder='e.g. ("Kenya-led mission" OR MSS OR "mission multinationale") place_country:HT since:2026-01-01'></textarea>
-    <p class="small muted">Not sure how to write a query? See the list of search parameters on page 3.</p>
     <div class="acts"><button type="button" class="btn primary" id="saveOwn">Save my case study</button><span class="msg" id="ownMsg"></span></div>
   </div></section>
   <div id="chosen"></div>
@@ -49,14 +47,14 @@ function renderCases() {
 }
 function openOwn() {
   const u = store.get("customCase", {}) || {};
-  $("#cn").value = u.name || ""; $("#cd").value = u.description || ""; $("#cr").value = u.rq || ""; $("#cq").value = u.query || "";
+  $("#cn").value = u.name || ""; $("#cd").value = u.description || ""; $("#cr").value = u.rq || "";
   $("#ownBox").hidden = false; $("#ownBox").scrollIntoView({ behavior: "smooth", block: "start" }); $("#cn").focus();
 }
 $("#saveOwn").onclick = () => {
-  const u = { name: $("#cn").value.trim(), description: $("#cd").value.trim(), rq: $("#cr").value.trim(), query: $("#cq").value.trim() };
+  const u0 = store.get("customCase", {}) || {};
+  const u = { name: $("#cn").value.trim(), description: $("#cd").value.trim(), rq: $("#cr").value.trim(), query: u0.query || "" };
   if (!u.name || !u.rq) { $("#ownMsg").className = "msg err"; $("#ownMsg").textContent = "Give your case a name and a research question."; return; }
-  store.set("customCase", u); store.del && store.del("master9:custom");
-  try { localStorage.removeItem("ea26-sm:master9:custom"); } catch {}
+  store.set("customCase", u);
   $("#ownBox").hidden = true; pick("custom", true);
 };
 function pick(id, scroll) {
