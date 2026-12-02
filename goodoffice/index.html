@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202n">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202o">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -115,8 +115,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202n"></script>
-<script src="go.js?v=20261202n"></script>
+<script src="../assets/js/ui.js?v=20261202o"></script>
+<script src="go.js?v=20261202o"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -251,7 +251,8 @@ async function compare(qid) {
 /* match phrases word by word, ignoring case, accents written as separate marks, markdown and punctuation */
 const TOK = /\p{Script=Han}|[\p{L}\p{N}\p{M}'’\-]+/gu;
 const keyOf = w => w.normalize("NFKC").toLowerCase().replace(/[’']/g, "'").replace(/^[-']+|[-']+$/g, "");
-const toks = t => [...t.normalize("NFC").matchAll(TOK)].map(m => ({ i: m.index, w: m[0], k: keyOf(m[0]), id: 0 }));
+const clean = t => String(t).normalize("NFC").replace(/^#{1,6}\s*/gm, "").replace(/\*\*|__/g, "");
+const toks = t => [...clean(t).matchAll(TOK)].map(m => ({ i: m.index, w: m[0], k: keyOf(m[0]), id: 0 }));
 function tagTokens(text, phrases) {
   const T = toks(text);
   phrases.forEach(p => {
@@ -267,7 +268,7 @@ function tagTokens(text, phrases) {
   return T;
 }
 function marked(text, T, count, total) {
-  text = text.normalize("NFC"); const lim = 3000; let out = "", last = 0;
+  text = clean(text); const lim = 3000; let out = "", last = 0;
   T.forEach(x => {
     out += esc(text.slice(last, x.i));
     const c = x.id ? (count[x.id] >= total ? "w-s" : "w-p") : "w-d";
