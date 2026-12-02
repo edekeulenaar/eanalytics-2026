@@ -379,11 +379,10 @@ const CASE_UPDATES = {
   },
   centralasia: {
     rq: "How do Tajik and Kyrgyz users talk about their respective border disputes?",
-    master: `(Баткен OR Ворух OR Воруха OR Исфара OR Исфары OR граница OR "договор о границе" OR "чек ара" OR сарҳад) (place_country:TJ OR place_country:KG) since:2025-03-01`,
+    master: `(Баткен OR Ворух OR Воруха OR Исфара OR Исфары OR граница OR "договор о границе" OR "чек ара" OR сарҳад) Тажикистан OR Қирғизистон since:2025-03-01`,
     colorGroups: [
       { label: "The topic: the border", terms: ["Баткен", "Ворух", "Воруха", "Исфара", "Исфары", "граница", "договор о границе", "чек ара", "сарҳад"] },
-      { label: "Location: Tajikistan", terms: ["place_country:TJ"], home: "Location: Kyrgyzstan" },
-      { label: "Location: Kyrgyzstan", terms: ["place_country:KG"], home: "Location: Tajikistan" }
+      { label: "The countries", terms: ["Тажикистан", "Қирғизистон"] }
     ],
     timeTip: "Posts since March 2025, when the border treaty was signed. Change it to look at the 2021 or 2022 clashes.",
     actorHint: "Tajik actor; Kyrgyz actor.",
