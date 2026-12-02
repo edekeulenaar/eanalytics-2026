@@ -18,7 +18,11 @@ const MODELS = {
   "grok-4.7": "xai", "grok-4.6": "xai", "grok-4.5": "xai", "grok-4.3": "xai", "grok-4.20-0309-non-reasoning": "xai", "grok-4.20-0309-reasoning": "xai", "grok-3": "xai", "grok-3-mini": "xai",
 };
 const TRANSLATOR = "claude-haiku-5-5", ALIGNER = "claude-opus-5-5";
-const MAX_N = 5, MAX_TOKENS = 700;
+/* MAX_TOKENS covers the model's hidden reasoning as well as its answer: current Claude models (and OpenAI's
+   reasoning models) think before they answer, and a low cap can end before any answer text is written. */
+const MAX_N = 5, MAX_TOKENS = 4000;
+/* a short, readable error for the page, with the provider's own message */
+const errText = e => "[Error " + ((String(e.message).match(/^\d{3}/) || ["?"])[0]) + ": " + String(e.message).replace(/^\d{3}\s*/, "").replace(/\s+/g, " ").slice(0, 220) + "]";
 
 export default {
   async fetch(req, env) {
@@ -35,7 +39,7 @@ export default {
         const cached = await env.BENCH.get("status", "json");
         if (cached && Date.now() - cached.t < 6 * 3600e3 && url.searchParams.get("fresh") !== "1") return json(cached);
         const ids = Object.keys(MODELS), ok = {};
-        await Promise.all(ids.map(async m => { try { await callOnce(env, m, "Reply with the word OK.", 16); ok[m] = true; } catch (e) { console.log("status", m, String(e.message).slice(0, 300)); ok[m] = (String(e.message).match(/^\d{3}/) || ["error"])[0]; } }));
+        await Promise.all(ids.map(async m => { try { await callOnce(env, m, "Reply with the word OK.", 16); ok[m] = true; } catch (e) { console.log("status", m, String(e.message).slice(0, 300)); const code = (String(e.message).match(/^\d{3}/) || [])[0]; ok[m] = code || true; }  /* an empty reply to this tiny test still means the model is reachable */ }));
         const st = { t: Date.now(), models: ok };
         await env.BENCH.put("status", JSON.stringify(st));
         return json(st);
@@ -81,7 +85,7 @@ export default {
         if (!MODELS[model]) return json({ error: "Unknown model" }, 400);
         if (!prompt || prompt.length > 4000) return json({ error: "Missing or too long prompt" }, 400);
         const outputs = [];
-        for (let i = 0; i < n; i++) outputs.push(await callModel(env, model, prompt).catch(e => "[Error " + ((String(e.message).match(/^\d{3}/) || ["?"])[0]) + ": this model did not answer]"));
+        for (let i = 0; i < n; i++) outputs.push(await callModel(env, model, prompt).catch(e => { console.log("run", model, e.message); return errText(e); }));
         return json({ model, outputs });
       }
       if (p === "/translate" && req.method === "POST") {
@@ -130,7 +134,7 @@ A3: -
 X: <segments that contradict a segment of another answer, including a conflicting date, number or name (list both sides), separated by spaces, or ->${withSummary ? "\nSUMMARY: <one or two sentences in English: what one language says that the others leave out or contradict>" : ""}`;
         const call = async prompt => { let out = "", last;
           for (let attempt = 0; attempt < 3 && !out; attempt++) {
-            try { out = await callOnce(env, ALIGNER, prompt, 8000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+            try { out = await callOnce(env, ALIGNER, prompt, 16000); } catch (e) { last = e; if (!/429|5\d\d|overloaded|reasoning|empty/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
           }
           if (!out) throw last || new Error("No answer"); return out; };
         const m = {}, x = new Set(); let summary = "";
@@ -187,14 +191,19 @@ async function callOnce(env, model, prompt, maxTokens = MAX_TOKENS) {
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] }) });
     const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
-    return d.content.map(c => c.text || "").join("");
+    const text = (d.content || []).map(c => c.type === "text" ? c.text : "").join("");
+    if (!text.trim()) throw new Error(d.stop_reason === "refusal" ? "the model declined to answer this prompt (refusal" + (d.stop_details?.category ? ", " + d.stop_details.category : "") + ")"
+      : d.stop_reason === "max_tokens" ? "the model used its whole length limit on reasoning before writing an answer" : "empty answer (stop reason: " + d.stop_reason + ")");
+    return text;
   }
   if (provider === "google") {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GOOGLE_API_KEY}`, { method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: Math.max(maxTokens, 64) } }) });
     const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
-    return (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+    const text = (d.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("");
+    if (!text.trim()) throw new Error("empty answer (finish reason: " + (d.candidates?.[0]?.finishReason || d.promptFeedback?.blockReason || "unknown") + ")");
+    return text;
   }
   /* OpenAI, Mistral and DeepSeek use the same chat-completions format */
   const base = { openai: "https://api.openai.com/v1", mistral: "https://api.mistral.ai/v1", deepseek: "https://api.deepseek.com", xai: "https://api.x.ai/v1" }[provider];
@@ -203,5 +212,7 @@ async function callOnce(env, model, prompt, maxTokens = MAX_TOKENS) {
     headers: { authorization: "Bearer " + key, "content-type": "application/json" },
     body: JSON.stringify({ model, [provider === "openai" ? "max_completion_tokens" : "max_tokens"]: maxTokens, messages: [{ role: "user", content: prompt }] }) });
   const d = await r.json(); if (!r.ok) throw new Error(r.status + " " + (d.error?.message || ""));
-  return d.choices?.[0]?.message?.content || "";
+  const text = d.choices?.[0]?.message?.content || "";
+  if (!text.trim()) throw new Error(d.choices?.[0]?.finish_reason === "length" ? "the model used its whole length limit on reasoning before writing an answer" : "empty answer (finish reason: " + (d.choices?.[0]?.finish_reason || "unknown") + ")");
+  return text;
 }

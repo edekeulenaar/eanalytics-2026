@@ -141,7 +141,7 @@ function renderPick() {
 }
 function card(r, k) {
   const o = r.outputs[k], key = gkey(r, k), s = mine()[key], en = d.translations[key];
-  if (isErr(o)) return `<article class="acard err"><div class="ahead"><span class="rn">Answer ${k + 1}</span></div><p class="muted">This model gave no answer here. Leave it unscored.</p></article>`;
+  if (isErr(o)) return `<article class="acard err"><div class="ahead"><span class="rn">Answer ${k + 1}</span></div><p class="muted">This model gave no answer here (${esc(String(o).replace(/^\[Error[^:]*:\s*/, "").replace(/\]$/, ""))}). Leave it unscored.</p></article>`;
   return `<article class="acard ${s ? "scored" : ""}"><div class="ahead"><span class="rn">Answer ${k + 1} of ${r.outputs.length}</span></div>
     <div class="atext" dir="auto">${esc(o)}</div>
     ${r.lang !== "English" ? (en ? `<details class="aen"><summary>Read it in English</summary><div>${esc(en)}</div></details>` : `<p class="aen muted">No English version. Use a translation tool if you need one.</p>`) : ""}
@@ -293,7 +293,7 @@ $("#juryGo").onclick = async () => {
       try {
         const out = (await B.run(j, judgePrompt(r, k), 1))[0] || "";
         const sc = +((out.match(/Score:\s*([1-5])/i) || [])[1] || 0), why = ((out.match(/Reason:\s*(.+)/i) || [])[1] || "").trim();
-        if (sc) { d.grades[g] = d.grades[g] || {}; d.grades[g][key] = sc; d.juryNotes[key] = { ...(d.juryNotes[key] || {}), [g]: why }; } else { fails++; lastErr = "a juror replied without a score"; }
+        if (sc) { d.grades[g] = d.grades[g] || {}; d.grades[g][key] = sc; d.juryNotes[key] = { ...(d.juryNotes[key] || {}), [g]: why }; } else { fails++; lastErr = isErr(out) ? B.modelName(j) + ": " + out.replace(/^\[Error[^:]*:\s*/, "").replace(/\]$/, "") : B.modelName(j) + " replied without a score"; }
       } catch (err) { fails++; lastErr = err.message || String(err); if (/workshop code/i.test(lastErr)) { jstop = true; } }
       done++; $("#juryProg").style.width = (100 * done / jobs.length) + "%"; $("#juryMsg").className = "msg"; $("#juryMsg").textContent = `${done} of ${jobs.length} scores…${fails ? ` (${fails} failed: ${lastErr})` : ""}`; if (done % 10 === 0) { B.saveDraft(d); renderResults(); }
     }

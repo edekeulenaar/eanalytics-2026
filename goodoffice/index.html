@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202za">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202zc">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -111,8 +111,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202za"></script>
-<script src="go.js?v=20261202za"></script>
+<script src="../assets/js/ui.js?v=20261202zc"></script>
+<script src="go.js?v=20261202zc"></script>
 <script src="../assets/js/compare.js?v=20261202zba"></script>
 <script>
 "use strict";
@@ -231,7 +231,7 @@ $("#runGo").onclick = async () => {
       const j = q.shift();
       try {
         const out = ((await GO.api("/run", "POST", { model: j.model, prompt: GO.textOf(j.q, j.lang), n: 1 })).outputs || [])[0] || "";
-        if (out && !/^\[Error/.test(out)) { fresh(); d.answers[j.key] = out.trim(); persist(); } else { fails++; lastErr = `${GO.modelName(j.model)} did not answer`; }
+        if (out && !/^\[Error/.test(out)) { fresh(); d.answers[j.key] = out.trim(); persist(); } else { fails++; lastErr = `${GO.modelName(j.model)}: ${out ? out.replace(/^\[Error[^:]*:\s*/, "").replace(/\]$/, "") : "empty answer"}`; }
       } catch (e) { fails++; lastErr = e.message; if (/workshop code/i.test(lastErr)) rstop = true; }
       done++; $("#runProg").style.width = (100 * done / total) + "%"; msg.textContent = `${done} of ${total} answers…${fails ? ` (${fails} failed: ${lastErr})` : ""}`;
       if (done % 4 === 0) renderScores();
@@ -358,7 +358,7 @@ $("#juryGo").onclick = async () => {
         const out = ((await GO.api("/run", "POST", { model: m, prompt: judgePrompt(j), n: 1 })).outputs || [])[0] || "";
         const sc = +((out.match(/Score:\s*\**\s*([1-5])/i) || [])[1] || 0), why = ((out.match(/Reason:\s*\**\s*(.+)/i) || [])[1] || "").trim();
         if (sc) { fresh(); d.jury[m] = d.jury[m] || {}; d.jury[m][j.key] = sc; d.juryNotes[j.key] = { ...(d.juryNotes[j.key] || {}), [m]: why }; persist(); }
-        else { fails++; lastErr = /^\[Error/.test(out) ? "a model did not answer" : "a juror replied without a score"; }
+        else { fails++; lastErr = /^\[Error/.test(out) ? `${GO.modelName(m)}: ${out.replace(/^\[Error[^:]*:\s*/, "").replace(/\]$/, "")}` : `${GO.modelName(m)} replied without a score`; }
       } catch (e) { fails++; lastErr = e.message; if (/workshop code/i.test(lastErr)) jstop = true; }
       done++; $("#juryProg").style.width = (100 * done / total) + "%"; msg.textContent = `${done} of ${total} scores…${fails ? ` (${fails} failed: ${lastErr})` : ""}`;
     }
