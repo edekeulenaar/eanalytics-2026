@@ -60,8 +60,8 @@ export default {
         const b = await req.json().catch(() => null);
         if (!b || typeof b !== "object") return json({ error: "Empty form" }, 400);
         const clip = (x, n = 4000) => String(x ?? "").slice(0, n);
-        const entry = { at: new Date().toISOString(), name: clip(b.name, 200), office: clip(b.office, 200), platforms: Array.isArray(b.platforms) ? b.platforms.slice(0, 20).map(x => clip(x, 60)) : [],
-          features: Array.isArray(b.features) ? b.features.slice(0, 30).map(x => clip(x, 80)) : [], tasks: clip(b.tasks), languages: clip(b.languages, 500), missing: clip(b.missing), other: clip(b.other) };
+        const entry = { at: new Date().toISOString(), name: clip(b.name, 200), office: clip(b.office, 200), platforms: Array.isArray(b.platforms) ? b.platforms.slice(0, 20).map(x => clip(x, 300)) : [],
+          features: Array.isArray(b.features) ? b.features.slice(0, 30).map(x => clip(x, 500)) : [], tasks: clip(b.tasks), languages: clip(b.languages, 500), missing: clip(b.missing), other: clip(b.other) };
         if (![entry.tasks, entry.missing, entry.other, entry.languages].some(x => x.trim()) && !entry.platforms.length && !entry.features.length) return json({ error: "Empty form" }, 400);
         await env.BENCH.put("fb:" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), JSON.stringify(entry));
         return json({ ok: true });

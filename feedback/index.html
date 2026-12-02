@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feedback · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202d">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202e">
 <style>
 .fb .opts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 4px; }
 .fb .opts label { display: inline-flex; gap: 7px; align-items: center; font-size: 17px; cursor: pointer; }
@@ -12,6 +12,7 @@
 .fb .two > div { flex: 1 1 260px; }
 .fb input[type=text], .fb textarea { width: 100%; }
 .fb textarea { min-height: 96px; }
+.fb .othbox { width: 100%; margin: 4px 0 8px; }
 .fbtab { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 12px; }
 .fbtab th { text-align: left; border-bottom: 1px solid var(--rule-2); padding: 6px 8px; vertical-align: bottom; }
 .fbtab td { border-bottom: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; white-space: pre-line; }
@@ -42,8 +43,6 @@
     <textarea id="tasks" placeholder="e.g. Spot early signs of tension around elections in my region, and brief my team every week."></textarea>
     <label class="f" for="languages">Which languages must it handle?</label>
     <input type="text" id="languages" placeholder="e.g. Arabic, French, Russian, Tajik">
-    <label class="f" for="missing">What is missing from the tools you use now?</label>
-    <textarea id="missing"></textarea>
     <label class="f" for="other">Anything else?</label>
     <textarea id="other"></textarea>
     <div class="row" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -65,25 +64,31 @@
 
   <footer class="foot"><span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span></footer>
 </main>
-<script src="../assets/js/ui.js?v=20261202d"></script>
+<script src="../assets/js/ui.js?v=20261202e"></script>
 <script>
 "use strict";
 const API = "https://eanalytics-2026-bench.edekeulenaar.workers.dev";
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PLATFORMS = ["X", "Facebook", "Instagram", "TikTok", "Telegram", "YouTube", "WhatsApp", "Reddit", "VK", "News sites and blogs"];
-const FEATURES = ["Keyword and account search", "Alerts on new trends", "Translation of posts", "Classification of actors and positions", "Network maps of who talks to whom", "Charts of trends over time", "Reports I can share", "Archiving posts before they disappear", "AI summaries", "Detection of coordinated or fake accounts"];
-const boxes = (id, list) => { $("#" + id).innerHTML = list.map(x => `<label><input type="checkbox" value="${esc(x)}">${esc(x)}</label>`).join("") + `<label><input type="checkbox" value="Other">Other</label>`; };
+const FEATURES = ["Detecting incitement and hate speech", "Early warning", "Dialogue and reconciliation analysis", "Monitoring political communication from state actors", "Conflict monitoring"];
+const OTHER_HINT = { platforms: "Which other platforms?", features: "Whatever comes to your mind! Examples: network analysis, visualisations, AI summaries..." };
+const boxes = (id, list) => {
+  $("#" + id).innerHTML = list.map(x => `<label><input type="checkbox" value="${esc(x)}">${esc(x)}</label>`).join("") + `<label><input type="checkbox" value="Other" class="oth">Other</label>`;
+  $("#" + id).insertAdjacentHTML("afterend", `<input type="text" id="${id}Other" class="othbox" placeholder="${esc(OTHER_HINT[id])}" hidden>`);
+  const cb = $(`#${id} .oth`), box = $(`#${id}Other`);
+  cb.addEventListener("change", () => { box.hidden = !cb.checked; if (cb.checked) box.focus(); });
+};
 boxes("platforms", PLATFORMS); boxes("features", FEATURES);
-const ticked = id => [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value);
+const ticked = id => [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value === "Other" ? "Other" + ($(`#${id}Other`).value.trim() ? ": " + $(`#${id}Other`).value.trim() : "") : i.value);
 /* keep an unsent draft in this browser */
-const DKEY = "ea26-fb:draft", fields = ["name", "office", "tasks", "languages", "missing", "other"];
-try { const d = JSON.parse(localStorage.getItem(DKEY) || "{}"); fields.forEach(f => { if (d[f]) $("#" + f).value = d[f]; }); ["platforms", "features"].forEach(g => (d[g] || []).forEach(v => { const i = document.querySelector(`#${g} input[value="${CSS.escape(v)}"]`); if (i) i.checked = true; })); } catch {}
+const DKEY = "ea26-fb:draft", fields = ["name", "office", "tasks", "languages", "other"];
+try { const d = JSON.parse(localStorage.getItem(DKEY) || "{}"); fields.forEach(f => { if (d[f]) $("#" + f).value = d[f]; }); ["platforms", "features"].forEach(g => (d[g] || []).forEach(v => { const o = /^Other/.test(v), i = document.querySelector(`#${g} input[value="${CSS.escape(o ? "Other" : v)}"]`); if (i) i.checked = true; if (o) { const b = $(`#${g}Other`); b.hidden = false; b.value = v.replace(/^Other:?\s*/, ""); } })); } catch {}
 const form = () => ({ ...Object.fromEntries(fields.map(f => [f, $("#" + f).value.trim()])), platforms: ticked("platforms"), features: ticked("features") });
 document.querySelector("main").addEventListener("input", () => { try { localStorage.setItem(DKEY, JSON.stringify(form())); } catch {} });
 $("#send").onclick = async () => {
   const d = form(), m = $("#msg");
-  if (![d.tasks, d.languages, d.missing, d.other].some(Boolean) && !d.platforms.length && !d.features.length) { m.className = "msg err"; m.textContent = "Answer at least one question first."; return; }
+  if (![d.tasks, d.languages, d.other].some(Boolean) && !d.platforms.length && !d.features.length) { m.className = "msg err"; m.textContent = "Answer at least one question first."; return; }
   m.className = "msg"; m.textContent = "Sending…"; $("#send").disabled = true;
   try {
     const r = await fetch(API + "/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
@@ -91,14 +96,14 @@ $("#send").onclick = async () => {
     m.className = "msg ok"; m.textContent = "Thank you. Your feedback was sent.";
     if (window.SFX) SFX.success();
     try { localStorage.removeItem(DKEY); } catch {}
-    fields.forEach(f => { if (f !== "name" && f !== "office") $("#" + f).value = ""; }); document.querySelectorAll(".opts input").forEach(i => i.checked = false);
+    fields.forEach(f => { if (f !== "name" && f !== "office") $("#" + f).value = ""; }); document.querySelectorAll(".opts input").forEach(i => i.checked = false); document.querySelectorAll(".othbox").forEach(b => { b.value = ""; b.hidden = true; });
   } catch (e) { m.className = "msg err"; m.textContent = e.message + " Check your connection and try again."; }
   finally { $("#send").disabled = false; }
 };
 /* facilitator: read and download the answers */
 let rows = [];
 try { $("#code").value = JSON.parse(localStorage.getItem("ea26f-bm:wcode") || localStorage.getItem("ea26-bm:wcode") || '""') || ""; } catch {}
-const COLS = [["at", "Sent"], ["name", "Name"], ["office", "Office"], ["platforms", "Platforms"], ["features", "Features"], ["tasks", "What it should help with"], ["languages", "Languages"], ["missing", "Missing from current tools"], ["other", "Anything else"]];
+const COLS = [["at", "Sent"], ["name", "Name"], ["office", "Office"], ["platforms", "Platforms"], ["features", "Features"], ["tasks", "What it should help with"], ["languages", "Languages"], ["other", "Anything else"]];
 const val = (r, k) => Array.isArray(r[k]) ? r[k].join(", ") : k === "at" ? String(r.at || "").slice(0, 16).replace("T", " ") : (r[k] || "");
 $("#load").onclick = async () => {
   const m = $("#fmsg"); m.className = "msg"; m.textContent = "Loading…";
