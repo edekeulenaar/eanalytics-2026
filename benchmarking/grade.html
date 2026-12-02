@@ -47,7 +47,7 @@
 <body>
 <main class="wrap">
   <h1><span class="n">5</span> · Score each answer</h1>
-  <p class="lede">Read each model's answers and give each one a score from 1 to 5 against your metric. Consistency, how similar the answers are across runs and languages, is calculated for you.</p>
+  <p class="lede">Read each model's answers and give each one a score from 1 to 5 against your metric. Consistency, how similar the answers are across runs and languages, is calculated for you. Under the answers, <b>Compare side by side</b> shows which passages two answers share, across languages, models or runs.</p>
   <div id="need"></div>
   <div id="anchor"></div>
 
@@ -81,6 +81,7 @@
 <script src="prompts.js?v=20261202c"></script>
 <script src="../assets/js/ui.js?v=20261202c"></script>
 <script src="bench.js?v=20261202c"></script>
+<script src="../assets/js/compare.js?v=20261202w"></script>
 <script>
 "use strict";
 const { $, $$, esc, store } = B;
@@ -165,6 +166,7 @@ function renderAnswers(scroll) {
       </div>
       <blockquote class="pq"><span class="wk">The prompt in ${esc(curLang)}</span><span dir="auto">${esc(r ? r.prompt : "")}</span>${curLang !== "English" && en ? `<span class="pen">English: ${esc(en.prompt)}</span>` : ""}</blockquote>
       ${r ? r.outputs.map((o, k) => card(r, k)).join("") : '<p class="muted">Not run.</p>'}
+      ${cmpBox()}
       <div class="rnav"><button type="button" class="btn small" id="prev" ${pos <= 0 ? "disabled" : ""}>← Previous</button>
         <span class="small muted">${pos + 1} of ${O.length}</span>
         <button type="button" class="btn small" id="nextU">Next answer to score</button>
@@ -178,8 +180,53 @@ function renderAnswers(scroll) {
     d.grades[me()][key] = +b.dataset.s; B.saveDraft(d);
     renderAnswers(); renderResults(); queueSync();
   });
+  wireCmp();
   if (scroll) $("#answers").scrollIntoView({ behavior: "smooth", block: "start" });
   updMine();
+}
+
+/* ---------- side-by-side comparison (shared with Good Office: ../assets/js/compare.js) ----------
+   Pick any two answers to the current prompt: the same model in two languages, two models, or two runs. */
+const cmpSel = {};
+const cmpOpts = () => R().filter(r => r.i === cur).flatMap(r => r.outputs.map((o, k) => isErr(o) ? null : { v: `${r.model}|${r.lang}|${k}`, r, k,
+  label: `${B.modelName(r.model)} · ${r.lang}${r.outputs.length > 1 ? ` · answer ${k + 1}` : ""}` })).filter(Boolean);
+function cmpPair() {
+  const O = cmpOpts(); if (O.length < 2) return null;
+  let [a, b] = cmpSel[cur] || [];
+  if (!O.some(o => o.v === a)) a = (O.find(o => o.r.model === curModel && o.r.lang === curLang) || O[0]).v;
+  if (!O.some(o => o.v === b) || b === a) { const A = O.find(o => o.v === a).r;
+    b = (O.find(o => o.r.model === A.model && o.r.lang !== A.lang) || O.find(o => o.r.lang === A.lang && o.r.model !== A.model) || O.find(o => o.v !== a)).v; }
+  cmpSel[cur] = [a, b]; return [a, b].map(v => O.find(o => o.v === v));
+}
+const cmpItems = P => P.map(o => ({ title: o.label, label: `${B.modelName(o.r.model)}, ${o.r.lang}`, text: o.r.outputs[o.k] }));
+const cmpCache = () => store.get("align", {});
+function cmpBox() {
+  const P = cmpPair(); if (!P) return "";
+  const sel = (id, v) => `<select id="${id}" aria-label="${id === "cmpA" ? "First answer" : "Second answer"}">${cmpOpts().map(o => `<option value="${esc(o.v)}"${o.v === v ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  return `<div class="cmpbox acard" style="max-width:none"><div class="row" style="margin:0;gap:10px;flex-wrap:wrap;align-items:center"><b>Compare side by side</b>${CMP.help()}</div>
+    <div class="row" style="margin:10px 0 0;gap:10px;flex-wrap:wrap;align-items:center">${sel("cmpA", P[0].v)}<span class="muted">with</span>${sel("cmpB", P[1].v)}<button type="button" class="btn" id="cmpGo">Compare</button><span class="msg" id="cmpMsg"></span></div>
+    <div id="cmpView"></div></div>`;
+}
+function wireCmp() {
+  if (!$("#cmpGo")) return;
+  const draw = () => { const P = cmpPair(), it = cmpItems(P), c = cmpCache()[CMP.sig(it)]; if (c) CMP.draw($("#cmpView"), it, c, runCmp); else $("#cmpView").innerHTML = ""; };
+  $("#cmpA").onchange = () => { cmpSel[cur] = [$("#cmpA").value, $("#cmpB").value]; renderAnswers(); };
+  $("#cmpB").onchange = () => { cmpSel[cur] = [$("#cmpA").value, $("#cmpB").value]; renderAnswers(); };
+  $("#cmpGo").onclick = runCmp;
+  draw();
+}
+async function runCmp() {
+  const m = $("#cmpMsg"), P = cmpPair(), it = cmpItems(P);
+  if (P[0].v === P[1].v) { m.className = "msg err"; m.textContent = "Pick two different answers."; return; }
+  if (!store.get("wcode", "")) { m.className = "msg err"; m.innerHTML = 'Enter the workshop code on <a href="run.html">4 Run</a> first.'; return; }
+  m.className = "msg"; m.textContent = "Comparing… this takes up to a minute or two for long answers.";
+  try {
+    const r = await CMP.request(B.api, it);
+    const c = cmpCache(), keys = Object.keys(c); if (keys.length > 40) delete c[keys[0]];
+    c[CMP.sig(it)] = r; store.set("align", c);
+    m.className = "msg"; m.textContent = r.missed ? r.missed + " clauses could not be compared: click Compare again." : "";
+    CMP.draw($("#cmpView"), it, r, runCmp);
+  } catch (e) { m.className = "msg err"; m.textContent = /401|403|workshop code/i.test(e.message) ? "The workshop code is wrong or missing. Enter it on 4 Run, then try again." : e.message; }
 }
 function updMine() {
   const total = R().reduce((s, r) => s + r.outputs.filter(o => !/^\[Error/.test(o)).length, 0), n = Object.keys(mine()).length;
