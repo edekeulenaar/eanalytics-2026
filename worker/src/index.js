@@ -100,15 +100,19 @@ export default {
         if (texts.length < 2 || texts.some(t => !t.text.trim())) return json({ error: "Give at least two answers" }, 400);
         const prompt = `Below are ${texts.length} answers to the same question, each in a different language. Compare their content, whatever the language.
 
-For each answer, list the phrases that express content that also appears in EVERY other answer, in a similar context (the same fact, name, date, claim or argument). Copy each phrase exactly as it is written in that answer, character for character, 1 to 10 words long. Give phrases that mean the same thing across answers the same id number. Do not list phrases whose content is missing from, or different in, any other answer.
+Compare MEANING, not wording. A sentence and its translation or paraphrase are the same content. Synonyms, reordered sentences, different grammar and different scripts still count as the same content. Headings, names and dates count too.
+
+Split each answer into short phrases (1 to 12 words) that together cover the WHOLE answer. For every phrase that expresses content also found in at least one other answer, give it an id: phrases with the same meaning get the same id in every answer where they appear. Most of two answers to the same question usually overlap, so be generous. Leave out only the phrases whose content no other answer has, or that contradict the other answers.
+
+Copy each phrase exactly as written in that answer, with the same accents, script and spelling. Leave out markdown symbols such as #, * and |.
 
 Reply with JSON only, no other text, in this form:
-{"answers":[{"lang":"<language>","same":[{"id":1,"text":"<exact phrase>"}]}],"summary":"<one sentence in English on what changes between the languages>"}
+{"answers":[{"lang":"<language>","same":[{"id":1,"text":"<exact phrase>"}]}],"summary":"<one or two sentences in English on what is missing, added or different between the languages>"}
 
 ` + texts.map((t, i) => `ANSWER ${i + 1} (${t.lang}):\n${t.text}`).join("\n\n");
         let out = "", last;
         for (let attempt = 0; attempt < 3 && !out; attempt++) {
-          try { out = await callOnce(env, ALIGNER, prompt, 4000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+          try { out = await callOnce(env, ALIGNER, prompt, 8000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
         }
         if (!out) throw last || new Error("No answer");
         const m = out.match(/\{[\s\S]*\}/);
