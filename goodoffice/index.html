@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202i">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202m">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -31,7 +31,10 @@ html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 table.res { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 16px; }
 table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; } table.res td.n, table.res th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .prog { font-size: 17px; margin: 0 0 12px; }
-.cmpbox { margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.cmpbox { margin-top: 6px; padding-top: 6px; }
+.qhelp { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--rule-2); color: var(--ink-3, #566166); font: 600 13px/1 var(--display); cursor: help; background: var(--surface); }
+.qhelp .tipbox { display: none; position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: min(340px, 80vw); padding: 10px 12px; border-radius: 8px; background: #1B2326; color: #fff; font: 400 14px/1.45 var(--body, inherit); text-align: left; z-index: 20; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.qhelp:hover .tipbox, .qhelp:focus .tipbox { display: block; }
 .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
 .cmp .col { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; max-height: 460px; overflow: auto; }
 .cmp .col h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; white-space: normal; }
@@ -111,8 +114,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202i"></script>
-<script src="go.js?v=20261202i"></script>
+<script src="../assets/js/ui.js?v=20261202m"></script>
+<script src="go.js?v=20261202m"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -215,8 +218,8 @@ function renderScores() {
       <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
       <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
       ${juryChips(j.key)}</div>`).join("")}
-    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
-    ${js.length > 1 ? `<div class="row" style="border-top:1px solid var(--rule);padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
+    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">The answers are sent to a language model (Claude Sonnet 5.5) on the workshop server. It finds the phrases in each answer that say the same thing as every other answer, such as the same fact, name, date or argument, whatever the language. Those phrases are shown in green. All other words are shown in red: they appear in some languages but not in all. Hover over a green phrase to see the matching phrases in the other languages. The model can miss or misjudge matches, so read the answers too.</span></span><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
+    ${js.length > 1 ? `<div class="row" style="padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
   </div>`; }).join("");
   $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
   $$("#scores [data-cmp]").forEach(b => { b.onclick = () => compare(b.dataset.cmp); const c = (d.align || {})[b.dataset.cmp]; if (c && c.sig === alignSig(b.dataset.cmp)) drawCompare(b.dataset.cmp, c.data); });
