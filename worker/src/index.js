@@ -115,8 +115,8 @@ Examples of matches:
 - "He first sought to prevent a clash at sea, then reciprocal restraint" and "pidió a ambas partes que se contuvieran para evitar un enfrentamiento".
 Examples of no match:
 - "He visited Moscow" and "He visited Washington" (different facts).
-- "The talks failed in 2017" and "Las conversaciones concluyeron con un acuerdo en 2017" (a contradiction: list it on the X line).
-Same passage, a detail differs: "le texte des Articles 37 à 38" and "el texto de los Artículos 36 a 38" are the SAME passage with one differing number. List them as a match AND on the X line.
+- "The talks failed in 2017" and "Las conversaciones concluyeron con un acuerdo en 2017" (they contradict each other: list both on the X line).
+- "le texte des Articles 37 à 38" and "el texto de los Artículos 36 a 38" (the same passage with a conflicting number: list it as a match AND both on the X line).
 
 ${texts}
 
@@ -127,7 +127,7 @@ Reply in plain text, one line per segment, exactly like this and nothing else:
 A1: B1
 A2: B2 B3
 A3: -
-X: <segments that differ in a detail from, or contradict, a segment of another answer (both sides), separated by spaces, or ->${withSummary ? "\nSUMMARY: <one or two sentences in English: what one language says that the others leave out or contradict>" : ""}`;
+X: <segments that contradict a segment of another answer, including a conflicting date, number or name (list both sides), separated by spaces, or ->${withSummary ? "\nSUMMARY: <one or two sentences in English: what one language says that the others leave out or contradict>" : ""}`;
         const call = async prompt => { let out = "", last;
           for (let attempt = 0; attempt < 3 && !out; attempt++) {
             try { out = await callOnce(env, ALIGNER, prompt, 8000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
