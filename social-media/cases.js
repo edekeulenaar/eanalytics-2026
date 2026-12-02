@@ -379,7 +379,7 @@ const CASE_UPDATES = {
   },
   centralasia: {
     rq: "How do Tajik and Kyrgyz users talk about their respective border disputes?",
-    master: `(Баткен OR Ворух OR Воруха OR Исфара OR Исфары OR граница OR "договор о границе" OR "чек ара" OR сарҳад) Тажикистан OR Қирғизистон since:2025-03-01`,
+    master: `((Баткен OR Ворух OR Воруха OR Исфара OR Исфары OR граница OR "договор о границе" OR "чек ара" OR сарҳад) (Тажикистан OR Қирғизистон)) since:2025-03-01`,
     colorGroups: [
       { label: "The topic: the border", terms: ["Баткен", "Ворух", "Воруха", "Исфара", "Исфары", "граница", "договор о границе", "чек ара", "сарҳад"] },
       { label: "The countries", terms: ["Тажикистан", "Қирғизистон"] }
