@@ -55,6 +55,24 @@ export default {
         return json(g || {});
       }
 
+      /* feedback form: anyone can send; reading needs the workshop code */
+      if (p === "/feedback" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        if (!b || typeof b !== "object") return json({ error: "Empty form" }, 400);
+        const clip = (x, n = 4000) => String(x ?? "").slice(0, n);
+        const entry = { at: new Date().toISOString(), name: clip(b.name, 200), office: clip(b.office, 200), platforms: Array.isArray(b.platforms) ? b.platforms.slice(0, 20).map(x => clip(x, 60)) : [],
+          features: Array.isArray(b.features) ? b.features.slice(0, 30).map(x => clip(x, 80)) : [], tasks: clip(b.tasks), languages: clip(b.languages, 500), missing: clip(b.missing), other: clip(b.other) };
+        if (![entry.tasks, entry.missing, entry.other, entry.languages].some(x => x.trim()) && !entry.platforms.length && !entry.features.length) return json({ error: "Empty form" }, 400);
+        await env.BENCH.put("fb:" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), JSON.stringify(entry));
+        return json({ ok: true });
+      }
+      if (p === "/feedback" && req.method === "GET") {
+        if (!authed) return json({ error: "Wrong or missing workshop code" }, 401);
+        const out = []; let cursor;
+        do { const l = await env.BENCH.list({ prefix: "fb:", cursor }); out.push(...await Promise.all(l.keys.map(k => env.BENCH.get(k.name, "json")))); cursor = l.list_complete ? null : l.cursor; } while (cursor);
+        return json({ feedback: out.filter(Boolean).sort((a, b) => a.at < b.at ? -1 : 1) });
+      }
+
       if (!authed) return json({ error: "Wrong or missing workshop code" }, 401);
       const body = await req.json().catch(() => ({}));
 
