@@ -1,0 +1,1650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social media lab · eAnalytics 2026</title>
+<meta name="description" content="Read a political conflict through social media, from collecting posts to a short report.">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202j">
+<style>
+.colored { font-family: var(--form); font-size: 15px; line-height: 2.2; background: #fff; border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; direction: ltr; text-align: left; word-break: break-word; }
+.colored > span { unicode-bidi: isolate; }
+.tk { padding: 2px 6px; border-radius: 5px; margin: 0 1px; white-space: nowrap; }
+.tk.op { color: var(--ink-3); padding: 0 2px; }
+.tk.op.and { color: var(--ink); font-weight: 700; }
+.tk.user { border: 1.5px solid var(--ink-2); background: #fff; }
+.tk.user .pre { color: var(--orange); font-weight: 700; }
+.tk.filter { background: var(--slate); color: #fff; }
+.tk.time { background: #FFF0C2; color: #6B4E00; border: 1px solid #E8CF84; }
+.tk.excl { text-decoration: line-through; color: var(--bad); background: #FBEAEA; }
+.tk.new { background: #F3F3F1; border: 1px dashed #A7AEB0; }
+.tk.bad { outline: 2px solid var(--bad); outline-offset: 1px; }
+.tk.loc { border: 1.5px solid #0C3E7E; background: #fff; }
+.tk.loc .pre, .tk.bio .pre { color: #0C3E7E; font-weight: 700; }
+.tk.bio { border: 1.5px dashed #0C3E7E; background: #fff; }
+.ops { margin-top: 16px; }
+.ops summary { cursor: pointer; font: 600 15px var(--display); color: var(--deep); }
+.ops h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin: 16px 0 6px; }
+.ops table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.ops td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.ops td:first-child { width: 190px; }
+.ops code { font-family: var(--form); font-size: 15px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.ops td:last-child code { background: none; padding: 0; color: var(--ink-3); }
+.miss { color: var(--bad); font-weight: 700; padding: 0 3px; }
+.legend { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 22px; }
+.legend label { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.legend label > input, .legend label > i { margin-top: 2px; }
+.legend input { width: 18px; height: 18px; accent-color: var(--deep); flex: none; }
+.legend i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; flex: none; }
+.legend label.off { color: var(--ink-3); text-decoration: line-through; }
+.types .kg { margin-top: 10px; }
+.types .kt { cursor: pointer; list-style: none; display: flex; gap: 8px; align-items: center; font: 600 15px var(--display); color: var(--deep); margin-bottom: 10px; }
+.types .kg { display: grid; grid-template-columns: repeat(auto-fill, 200px minmax(190px, 1fr)); gap: 9px 14px; align-items: center; font-size: 15px; color: var(--ink-2); }
+.types .kg > .tk { justify-self: start; }
+.types .kt::-webkit-details-marker { display: none; }
+.types .kfold { margin-left: auto; font: 500 15px var(--body); color: var(--ink-3); }
+.types:not([open]) .kt { margin-bottom: 0; }
+.types .tk { font-family: var(--form); font-size: 15px; }
+textarea#qtext { font-size: 15px; min-height: 120px; margin-top: 6px; }
+.checks { margin-top: 12px; }
+.checks li { color: var(--bad); }
+.checks .ok { color: var(--good); list-style: none; margin-left: -1.3em; }
+</style>
+<style>
+.chartbox svg text { font-family: var(--body) !important; }
+.chartbox svg text.lab-hidden { display: none; }
+.skey { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-2); }
+.skey .skt { font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.skey .skc { display: flex; flex-direction: column; gap: 4px; }
+.skey .skc span { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.skey p { margin: 8px 0 0; font-size: 15px; color: var(--ink-3); }
+.key label { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; cursor: pointer; line-height: 1.35; width: 100%; }
+.key label span { display: block; padding-top: 1px; }
+.key input[type=color] { width: 22px; height: 22px; margin: 0; padding: 0; border: 1px solid var(--rule-2); border-radius: 5px; background: none; cursor: pointer; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 10px; }
+.ctrl .lab { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-right: 6px; }
+</style>
+<style id="qcss"></style>
+<style>
+.rep textarea, .rep input { font-family: var(--display); font-size: 17px; line-height: 1.5; }
+.figs { display: grid; gap: 14px; margin-top: 10px; }
+.fig { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 14px 16px; display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+.fig .thumb { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 6px; }
+.fig .thumb svg { width: 100%; height: auto; display: block; }
+.fig h3 { margin: 0 0 6px; font-size: 17px; }
+.fig textarea { min-height: 90px; }
+.fig .rm { border: 0; background: none; color: var(--ink-3); cursor: pointer; font-size: 15px; padding: 0; margin-top: 6px; text-decoration: underline; }
+@media (max-width: 700px) { .fig { grid-template-columns: 1fr; } }
+#printdoc { display: none; }
+
+@media print {
+  @page { size: A4; margin: 16mm 17mm 18mm; }
+  html, body { background: #fff !important; }
+  body > *:not(#printdoc) { display: none !important; }
+  #printdoc .qcol { font-size: 9pt; }
+  #printdoc { display: block; font-family: "ABC Otto", "New Spirit", Georgia, serif; color: #1B2326; font-size: 10.5pt; line-height: 1.5; }
+  #printdoc .band { height: 5px; background: linear-gradient(90deg, #314349 0 30%, #4D97A4 70%, #5CBECF); margin-bottom: 14mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printdoc .kick { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #4D97A4; }
+  #printdoc h1 { font-size: 26pt; line-height: 1.1; font-weight: 600; margin: 3mm 0 2mm; }
+  #printdoc .meta { color: #566166; font-size: 10pt; margin-bottom: 10mm; padding-bottom: 6mm; border-bottom: 1px solid #DADFDF; }
+  #printdoc h2 { font-size: 13.5pt; font-weight: 600; margin: 8mm 0 2.5mm; break-after: avoid; color: #2F555D; }
+  #printdoc h2 .n { color: #4D97A4; margin-right: 2mm; }
+  #printdoc p { margin: 0 0 2.5mm; orphans: 3; widows: 3; }
+  #printdoc h3 { font-size: 10.5pt; font-weight: 600; margin: 3.5mm 0 1.5mm; color: #1B2326; break-after: avoid; }
+  #printdoc ul { margin: 0 0 3mm; padding: 0; list-style: none; columns: 2; column-gap: 8mm; }
+  #printdoc li { padding: 1mm 0 1mm 4mm; border-bottom: .5px solid #DADFDF; break-inside: avoid; position: relative; }
+  #printdoc li::before { content: ""; position: absolute; left: 0; top: 2.9mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #4D97A4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printdoc pre { font-family: "Quattro", ui-monospace, monospace; font-size: 8.5pt; white-space: pre-wrap; background: #EEF2F2; padding: 3mm 4mm; border-radius: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printdoc figure { margin: 4mm 0 6mm; break-inside: avoid; }
+  #printdoc figure svg { width: 100%; height: auto; max-height: 150mm; }
+  #printdoc figure svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
+  #printdoc figcaption { font-size: 9.5pt; color: #364145; margin-top: 2mm; }
+  #printdoc figcaption b { color: #1B2326; }
+  #printdoc .fkey { display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 8pt; color: #364145; margin-top: 2mm; }
+  #printdoc .fkey i { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: -.3mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printdoc .ctab { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 1mm 0 4mm; }
+  #printdoc .ctab th { text-align: left; font-weight: 600; color: #2F555D; border-bottom: 1px solid #4D97A4; padding: 1.2mm 2mm; }
+  #printdoc .ctab td { border-bottom: .5px solid #DADFDF; padding: 1.2mm 2mm; vertical-align: top; }
+  #printdoc .ctab tr { break-inside: avoid; }
+  #printdoc .ctab td:first-child { white-space: nowrap; font-weight: 600; color: #1B2326; }
+  #printdoc .figrow { margin: 4mm 0 7mm; break-inside: avoid; }
+  #printdoc .figrow figure { margin: 0 0 2mm; }
+  #printdoc .finding { font-size: 10.5pt; }
+  #printdoc .foot { margin-top: 12mm; padding-top: 3mm; border-top: 1px solid #DADFDF; font-size: 8.5pt; color: #566166; }
+}
+.rep textarea, .rep input, .rep select { font-family: var(--display) !important; font-weight: 300; font-size: 17px; line-height: 1.5; }
+.rep select { width: auto; min-width: 220px; padding: 8px 10px; border: 1px solid var(--rule-2); border-radius: 9px; background: var(--surface); }
+.rep .two { display: flex; gap: 14px; flex-wrap: wrap; }
+.qbox { margin-top: 8px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.qbox .qcol { font-size: 15px; }
+</style>
+<style>
+html { scroll-behavior: smooth; }
+section.pg { scroll-margin-top: 12px; margin: 48px 0 0; padding-top: 28px; border-top: 2px solid var(--rule); }
+section.pg > .pg-h, section.pg summary .pg-h { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); margin: 0 0 14px; }
+section.pg .pg-h .n { color: var(--teal); margin-right: 6px; }
+section.pg.later summary { cursor: pointer; list-style: none; } section.pg.later summary::-webkit-details-marker { display: none; }
+section.pg.later summary .pg-h::after { content: " ▸"; color: var(--ink-3); font-size: .7em; } section.pg.later details[open] summary .pg-h::after { content: " ▾"; }
+</style>
+</head>
+<body>
+<!-- built by build_lab_onepage.py from the step pages: do not edit by hand -->
+<script>window.LAB_ONEPAGE = [['case', '1 Case', 'map', 0], ['platform', '2 Platform', 'layers', 1], ['query', '3 Query', 'search', 0], ['collect', '4 Collect', 'download', 0], ['read', '5 Read', 'table', 1], ['label', '6 Sample & classify', 'tag', 0], ['visualise', '7 Visualise', 'chart', 0], ['report', '8 Report', 'check', 0]];</script>
+<main class="wrap" id="top">
+<h1>Reading a conflict through social media</h1>
+  <div class="demo-open"><button type="button" class="btn fac-only" id="demoBtn">Demo</button><span class="small muted fac-only">For the facilitator: a ready-made run of every step.</span> <button type="button" class="btn" id="saveWork">Save my work as a file</button><label class="btn fac-only" style="cursor:pointer">Open a saved work file<input type="file" id="openWork" accept=".json,application/json" hidden></label></div>
+  <p class="lede">In this lab you collect posts about a conflict and read them closely. A chatbot helps you sort them, and you check its work. You end with a short report. Every step is explained. You do not need any technical experience.</p>
+  <div class="acts" style="margin-top:18px"><a class="btn primary" href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">Download Firefox</a><span class="msg">You will need Firefox in step 4, Collect. Install it before the lab starts.</span></div>
+
+<section class="pg" id="case"><h2 class="pg-h"><span class="n">1</span> Choose a case study</h2>
+  
+  <p class="lede">Your group picks one case study. Click it on the map or in the list to read what it is about and its research question.</p>
+
+  <div class="mapbox"><div id="map"></div></div>
+  <div class="cases" id="cases"></div>
+  <section class="step" id="ownBox" hidden><header><span class="n">+</span><h2>Your own case study</h2></header><div class="body">
+    <p>Work on a conflict you know well. Give it a name and a short description. Write your research question. You will write your query later, on page 3.</p>
+    <label class="f" for="cn">Name</label><input type="text" id="cn" placeholder="e.g. Haiti: gangs and the transition council">
+    <label class="f" for="cd">Description</label><textarea id="cd" placeholder="What happened, who is involved, and why it matters for your work."></textarea>
+    <label class="f" for="cr">Research question</label><input type="text" id="cr" placeholder="e.g. How do Haitian users talk about the multinational security mission?">
+    <div class="acts"><button type="button" class="btn primary" id="saveOwn">Save my case study</button><span class="msg" id="ownMsg"></span></div>
+  </div></section>
+  <div id="chosen"></div>
+</section>
+<section class="pg later" id="platform"><details><summary><h2 class="pg-h"><span class="n">2</span> Choose a platform <span class="later-badge">For later</span></h2></summary>
+  
+  <p class="lede">Different countries, communities and political camps use different platforms. In an ideal research session, you first find out where the conversation you care about happens. Then you find a tool that can collect it.</p>
+
+  <div class="hypo-note"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--teal);transform:translateY(3px)"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.5L6 21V4.5a1 1 0 0 1 1-1z"/></svg><b>For later or individual use.</b><span>Useful for your own work, but not needed in this workshop: today we all work on <b>X</b>, so groups can compare results. Read it to see how you would choose a platform, then go on to step 3.</span></div>
+
+  <div class="hypo">
+
+    <section class="step"><header><span class="n">1</span><h2>Check which platforms people use in your case study</h2></header><div class="body">
+      <p>Each source measures something different, so look at more than one.</p>
+      <div id="countryLinks"><p class="small">Choose a case study first.</p></div>
+    </div></section>
+
+    <section class="step"><header><span class="n">2</span><h2>Find a tool</h2></header><div class="body">
+      <div class="tw"><table>
+        <thead><tr><th>Platform</th><th>Tool</th><th>What can be collected</th></tr></thead>
+        <tbody id="tools"></tbody>
+      </table></div>
+      <p class="small muted" style="margin-top:10px">Tools change often. Check the link before relying on one. More tools are listed in the <a href="../resources/cheat-sheet.html">cheat sheet</a>.</p>
+    </div></section>
+  </div>
+</details></section>
+<section class="pg" id="query"><h2 class="pg-h"><span class="n">3</span> Design and test your query</h2>
+  
+  <p class="lede">Your group builds <b>one</b> query for all the actors in your case, so that you collect one dataset to code everything from. Start from the query below. Test it on X and improve it.</p>
+  <div id="query-question"></div>
+
+  <section class="step"><header><span class="n">1</span><h2>Log in to X</h2></header><div class="body">
+    <p>Open <a href="https://x.com/login" target="_blank" rel="noopener">x.com</a> and log in with an account you may use for work. Keep that tab open and come back here.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Edit your query</h2></header><div class="body">
+    <p>Each colour is one part of the query. Untick a part to leave it out; tick it again to bring it back. Hover over a part to see what it does.</p>
+    <div class="colored" id="colored"></div>
+    <div class="legend" id="legend"></div>
+    <details class="ops types" id="keyBox"><summary>Key: what the styles in your query mean</summary>
+      <div class="kg">
+        <span class="tk new">search term you added</span><span>a word you typed yourself</span>
+        <span class="tk user"><span class="pre">@</span>username</span><span>posts that mention an account</span>
+        <span class="tk user"><span class="pre">from:</span>account</span><span>posts by an account</span>
+        <span class="tk user"><span class="pre">to:</span>account</span><span>replies to an account</span>
+        <span class="tk excl">left-out term</span><span>posts with this word are left out</span>
+        <span class="tk loc"><span class="pre">place_country:</span>CO</span><span>only posts tagged with this place or country</span>
+        <span class="tk bio"><span class="pre">bio:</span>word</span><span>accounts with this word in their profile</span>
+        <span class="tk filter">filter</span><span>a rule, such as language or no links</span>
+        <span class="tk time">timeframe</span><span>the dates the search covers</span>
+        <span class="tk op">OR</span><span>either term is enough</span>
+        <span class="tk op and">space</span><span>both parts must be in the post (a space between two words or brackets means AND)</span>
+      </div>
+    </details>
+    <details class="ops"><summary>All the search parameters you can use</summary>
+      <p class="small muted">From X's search documentation (<a href="https://docs.x.com/x-api/posts/search/integrate/operators" target="_blank" rel="noopener">operators</a>, <a href="https://docs.x.com/x-api/posts/search/integrate/build-a-query" target="_blank" rel="noopener">building a query</a>), plus the ones the X website uses. When you mix OR and AND, X reads AND first: <code>apple OR iphone ipad</code> means apple OR (iphone ipad). Add brackets to be sure.</p>
+      <h3>Words and phrases</h3><table><tr><td><code>word</code></td><td>Posts containing the word</td><td><code>paz</code></td></tr><tr><td><code>&quot;exact phrase&quot;</code></td><td>Posts containing these words in this order</td><td><code>&quot;acuerdo de paz&quot;</code></td></tr><tr><td><code>OR</code></td><td>Either term is enough</td><td><code>paz OR acuerdo</code></td></tr><tr><td><code>space or AND</code></td><td>Both terms must be in the post</td><td><code>paz farsa</code></td></tr><tr><td><code>( )</code></td><td>Groups terms. Use brackets whenever you mix OR and AND</td><td><code>(paz OR acuerdo) farsa</code></td></tr><tr><td><code>-word</code></td><td>Leaves out posts with this word</td><td><code>paz -fútbol</code></td></tr><tr><td><code>#hashtag</code></td><td>Posts with this hashtag</td><td><code>#PazTotal</code></td></tr><tr><td><code>emoji</code></td><td>Posts with this emoji</td><td><code>🕊️</code></td></tr></table>
+      <h3>Accounts</h3><table><tr><td><code>from:</code></td><td>Posts written by an account</td><td><code>from:MisionONUCol</code></td></tr><tr><td><code>to:</code></td><td>Replies to an account</td><td><code>to:MisionONUCol</code></td></tr><tr><td><code>@</code></td><td>Posts that mention an account</td><td><code>@MisionONUCol</code></td></tr><tr><td><code>retweets_of:</code></td><td>Reposts of an account&#x27;s posts (X API only)</td><td><code>retweets_of:MisionONUCol</code></td></tr><tr><td><code>list:</code></td><td>Posts by members of an X list</td><td><code>list:123</code></td></tr><tr><td><code>bio:</code></td><td>Accounts with this word in their profile description (used in the Syria query; not in X&#x27;s API documentation, so check the results)</td><td><code>bio:alawite</code></td></tr><tr><td><code>bio_name:</code></td><td>Accounts with this word in their display name (as above)</td><td><code>bio_name:علوي</code></td></tr><tr><td><code>bio_location:</code></td><td>Accounts with this place in their profile location (as above)</td><td><code>bio_location:Caracas</code></td></tr></table>
+      <h3>Location</h3><table><tr><td><code>place:</code></td><td>Posts tagged with a place</td><td><code>place:Latakia or place:&quot;new york city&quot;</code></td></tr><tr><td><code>place_country:</code></td><td>Posts tagged with a country (two-letter code)</td><td><code>place_country:CO</code></td></tr><tr><td><code>point_radius:</code></td><td>Posts tagged within a distance of a point (longitude, latitude, up to 40 km)</td><td><code>point_radius:[-74.07 4.71 25km]</code></td></tr><tr><td><code>bounding_box:</code></td><td>Posts tagged inside a box (west, south, east, north)</td><td><code>bounding_box:[-79 -4 -66 13]</code></td></tr><tr><td><code>has:geo</code></td><td>Posts that carry any location tag</td><td><code>paz has:geo</code></td></tr></table>
+      <h3>Time (X website)</h3><table><tr><td><code>since:</code></td><td>Posts from this day on</td><td><code>since:2026-05-31</code></td></tr><tr><td><code>until:</code></td><td>Posts before this day</td><td><code>until:2026-07-01</code></td></tr></table>
+      <h3>Type of post</h3><table><tr><td><code>is:reply / filter:replies</code></td><td>Only replies (is: in the X API, filter: on the X website)</td><td><code>paz filter:replies</code></td></tr><tr><td><code>-is:retweet / -filter:retweets</code></td><td>Leaves out reposts</td><td><code>paz -filter:retweets</code></td></tr><tr><td><code>is:quote</code></td><td>Only quote posts</td><td><code>paz is:quote</code></td></tr><tr><td><code>is:verified</code></td><td>Only accounts with a verified badge</td><td><code>paz is:verified</code></td></tr><tr><td><code>-is:nullcast</code></td><td>Leaves out ads</td><td><code>paz -is:nullcast</code></td></tr><tr><td><code>in_reply_to_tweet_id:</code></td><td>Replies to one post</td><td><code>in_reply_to_tweet_id:1539382664746020864</code></td></tr><tr><td><code>quotes_of_tweet_id:</code></td><td>Quote posts of one post</td><td><code>quotes_of_tweet_id:1539382664746020864</code></td></tr><tr><td><code>conversation_id:</code></td><td>All posts in one thread</td><td><code>conversation_id:1334987486343299072</code></td></tr></table>
+      <h3>Content</h3><table><tr><td><code>has:links / -filter:links</code></td><td>With (or, with a minus, without) links</td><td><code>paz -filter:links</code></td></tr><tr><td><code>has:media</code></td><td>With a photo, GIF or video</td><td><code>paz has:media</code></td></tr><tr><td><code>has:images</code></td><td>With an image</td><td><code>paz has:images</code></td></tr><tr><td><code>has:video_link</code></td><td>With a video</td><td><code>paz has:video_link</code></td></tr><tr><td><code>has:hashtags</code></td><td>With a hashtag</td><td><code>paz has:hashtags</code></td></tr><tr><td><code>has:mentions</code></td><td>Mentioning an account</td><td><code>paz has:mentions</code></td></tr><tr><td><code>url:</code></td><td>Posts linking to a website</td><td><code>url:&quot;eltiempo.com&quot;</code></td></tr><tr><td><code>lang:</code></td><td>Posts in one language (es, ar, ru, fa, hy, iw for Hebrew…)</td><td><code>paz lang:es</code></td></tr></table>
+      <h3>Engagement</h3><table><tr><td><code>min_faves: / min_likes:</code></td><td>At least this many likes (min_faves on the website, min_likes in the API)</td><td><code>paz min_faves:50</code></td></tr><tr><td><code>min_retweets: / min_reposts:</code></td><td>At least this many reposts</td><td><code>paz min_retweets:10</code></td></tr><tr><td><code>min_replies:</code></td><td>At least this many replies</td><td><code>paz min_replies:5</code></td></tr></table>
+    </details>
+    
+    <label class="f" for="qtext" style="margin-top:20px">Edit the query here</label>
+    <div id="multi"></div>
+    <textarea id="qtext" dir="ltr" spellcheck="false"></textarea>
+    <ul class="checks" id="checks"></ul>
+    <p class="small" style="margin-top:12px">Click <b>See results on X</b> and read the first 20 or 30 posts. Are they about your case? Is there noise? Change the query and test again. Your query is saved as you type, ready for step 4.</p>
+    <div class="acts">
+      <a class="btn primary" id="go" target="_blank" rel="noopener">See results on X</a>
+      <button type="button" class="btn" id="reset">Reset query</button>
+      <span class="msg" id="len"></span>
+    </div>
+    <p class="msg" id="query-msg" style="margin-top:6px"></p>
+  </div></section>
+</section>
+<section class="pg" id="collect"><h2 class="pg-h"><span class="n">4</span> Collect your data</h2>
+  
+  <p class="lede">Once you are satisfied with your queries, you can collect your data. You will save the posts your queries find with <b>Zeeschuimer</b>, a free add-on for the Firefox browser made by the Digital Methods Initiative at the University of Amsterdam. Follow the steps in order. It takes about 20 minutes.</p>
+
+  <section class="step"><header><span class="n">1</span><h2>Download Firefox</h2></header><div class="body">
+    <p>Zeeschuimer only works in Firefox. If you do not have it yet, go to <a href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener">mozilla.org/firefox</a>, click the yellow download button, open the file and follow the instructions.</p>
+    <figure><img src="../assets/img/lab/firefox-download.jpg" alt="The Firefox download page, with a yellow 'Try Firefox' download button in the middle." loading="lazy"><figcaption>The Firefox download page. Click the yellow button.</figcaption></figure>
+    <p style="margin-top:14px">Then open <b>this page in Firefox</b>, so the next links open in the right browser.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Install Zeeschuimer</h2></header><div class="body">
+    <ol>
+      <li>In Firefox, open the <a href="https://github.com/digitalmethodsinitiative/zeeschuimer/releases/latest" target="_blank" rel="noopener">Zeeschuimer download page</a>.</li>
+      <li>Scroll down to <b>Assets</b> and click the file whose name ends in <code>.xpi</code>.</li>
+      <li>Firefox asks whether to add Zeeschuimer. Click <b>Add</b>, then <b>OK</b>.</li>
+      <li>Click the puzzle-piece icon at the top right of Firefox. Find Zeeschuimer and click the pin, so its icon stays in the toolbar.</li>
+    </ol>
+    <figure><img src="../assets/img/lab/zeeschuimer-release-1144.jpg" alt="The Zeeschuimer release page on GitHub, with the Assets section at the bottom." loading="lazy"><figcaption>The Zeeschuimer download page. Click the file ending in .xpi under Assets (the version number may be newer).</figcaption></figure>
+    <div class="see"><b>You should see</b> a new Zeeschuimer icon at the top right of Firefox.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Optional: install FoxScroller</h2></header><div class="body">
+    <p>FoxScroller scrolls the page for you, so you don't have to. Open <a href="https://addons.mozilla.org/en-US/firefox/addon/foxscroller/" target="_blank" rel="noopener">FoxScroller</a> in Firefox and click <b>Add to Firefox</b>.</p>
+    <figure><img src="../assets/img/lab/foxscroller.jpg" alt="The FoxScroller page on Firefox Add-ons, with a blue 'Add to Firefox' button." loading="lazy"><figcaption>FoxScroller on Firefox Add-ons. Click the blue button.</figcaption></figure>
+  </div></section>
+
+  <section class="step"><header><span class="n">4</span><h2>Switch Zeeschuimer on</h2></header><div class="body">
+    <ol>
+      <li>Click the Zeeschuimer icon. A panel opens with a list of platforms.</li>
+      <li>Switch on <b>X/Twitter</b> only. If it already lists items from before, click <b>Delete</b> so you start empty.</li>
+      <li>Go to your X tab and refresh the page (press <kbd>F5</kbd>, or <kbd>⌘</kbd> <kbd>R</kbd> on a Mac). Zeeschuimer only saves what loads after it is switched on.</li>
+    </ol>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-panel-1144.png" alt="The Zeeschuimer panel, with X/Twitter switched on and 0 items." loading="lazy"><figcaption>What you should see: X/Twitter switched ON, every other platform OFF.</figcaption></figure>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Open your query and scroll</h2></header><div class="body">
+    <div id="queries"></div>
+    <p style="margin-top:12px">Click <b>Open on X</b>. Scroll down slowly for 3 to 5 minutes, or click the FoxScroller button in the toolbar to scroll for you (click it again to stop).</p>
+    <div class="see"><b>You should see</b> the number next to X/Twitter in the Zeeschuimer panel go up as you scroll.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">6</span><h2>Download your posts as a CSV</h2></header><div class="body">
+    <ol>
+      <li>Click the Zeeschuimer icon.</li>
+      <li>Next to X/Twitter, click <b>Download</b>, then <b>.csv</b>.</li>
+      <li>The file goes to your Downloads folder. Its name starts with <code>zeeschuimer-export-twitter</code>.</li>
+    </ol>
+    <figure class="half"><img src="../assets/img/lab/zeeschuimer-download-1144.png" alt="The Zeeschuimer panel with 180 X/Twitter items and the Download menu open, offering .ndjson (original) and .csv." loading="lazy"><figcaption>Click Download next to X/Twitter, then .csv.</figcaption></figure>
+  </div></section>
+
+  <section class="step"><header><span class="n">7</span><h2>Prepare your file for the next steps</h2></header><div class="body">
+    <p>Drop the Zeeschuimer file here. It is tidied up for the rest of the lab (clear column names, a link to each post and each author, total engagement) and saved again as a CSV named after your case, for example <code id="collect-fname">eAnalytics - Syria - X - all posts.csv</code>.</p>
+    <div class="drop" id="collect-drop">
+      <label class="btn primary"><input type="file" id="collect-file" accept=".csv,.ndjson,.json,.txt" multiple hidden>Choose your file</label>
+      <span>or drag it here.</span>
+    </div>
+    <p class="msg" id="collect-msg" style="margin-top:8px"></p>
+    <p class="small muted">Your file is read on your computer and is not uploaded anywhere. It is also kept in this browser for steps 5 to 7.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">8</span><h2>Switch Zeeschuimer off</h2></header><div class="body">
+    <p>Click the Zeeschuimer icon and switch X/Twitter off, so it stops saving posts while you browse.</p>
+  </div></section>
+</section>
+<section class="pg later" id="read"><details><summary><h2 class="pg-h"><span class="n">5</span> Get to know your data <span class="later-badge">For later</span></h2></summary>
+  
+  <p class="lede">Open your CSV and look for the top posts and users by engagement. Once you know your data, you are able to determine how to classify it.</p>
+  <p class="small">Double-click <b id="read-fname">eAnalytics - … - X - all posts.csv</b> in your Downloads folder; it opens in Excel. Click any cell in the first row, then <b>Data → Filter</b>: a small arrow appears next to each column name. (In Google Sheets: <b>Data → Create a filter</b>.)</p>
+  <p class="small muted">The pictures below show Excel with invented posts.</p>
+
+  <div class="hypo-note"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--teal);transform:translateY(3px)"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4.5L6 21V4.5a1 1 0 0 1 1-1z"/></svg><b>For later or individual use.</b><span>Getting to know your data is good practice, but not needed in this workshop. You can go straight to step 6.</span></div>
+
+  <div class="hypo">
+  <section class="step"><header><span class="n">1</span><h2>What are the top posts?</h2></header><div class="body">
+    <ol>
+      <li>Find the <b>engagement</b> column. It adds up likes, reposts, replies, quotes and views.</li>
+      <li>Click the small arrow next to its name.</li>
+      <li>Click <b>Sort Largest to Smallest</b>.</li>
+    </ol>
+    <div class="sheet" style="max-width:860px;min-height:270px">
+      <span class="bar">eAnalytics - Northland - X - all posts.csv</span>
+      <table><thead><tr><th class="rn"></th><th>date <span class="arr">▾</span></th><th>author <span class="arr">▾</span></th><th>body <span class="arr">▾</span></th><th>likes <span class="arr">▾</span></th><th class="hl">engagement <span class="arr">▾</span></th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td>northland_mfa</td><td>The treaty betrays our martyrs…</td><td>3264</td><td>4012</td></tr>
+          <tr><td class="rn">3</td><td>2026-09-11</td><td>citizen_r</td><td>Prices fell since the crossing…</td><td>12</td><td>15</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-07</td><td>southland_voice</td><td>They call it peace, but…</td><td>1880</td><td>2410</td></tr>
+          <tr><td class="rn">5</td><td>2026-09-14</td><td>journalist_k</td><td>Joint commission meets again…</td><td>140</td><td>171</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-02</td><td>daily_north_news</td><td>Never forget what they did…</td><td>2247</td><td>2903</td></tr>
+        </tbody></table>
+      <div class="menu" style="right:18px;top:62px">
+        <div class="on">↓ Sort Largest to Smallest</div><div>↑ Sort Smallest to Largest</div><div>Sort by Color</div><hr><div>☐ Number Filters</div>
+      </div>
+    </div>
+    <div class="see"><b>You should see</b> the posts that got the most attention at the top. Read the first 10. What do they say? Who posted them?</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Who are the main actors?</h2></header><div class="body">
+    <p>Look at the <b>author</b> column: it shows the account that wrote each post. Two ways to find the main actors:</p>
+    <ul><li><b>By engagement:</b> with the posts still sorted by engagement, which accounts appear again and again near the top?</li>
+    <li><b>By audience:</b> sort the <b>followers</b> column from largest to smallest. Which accounts reach the most people?</li></ul>
+    <p>Are they officials, media, activists, or anonymous accounts? Click the <b>author link</b> to open an account's profile.</p>
+    <div class="sheet" style="max-width:860px">
+      <span class="bar">eAnalytics - Northland - X - all posts.csv · sorted by engagement</span>
+      <table><thead><tr><th class="rn"></th><th>date <span class="arr">▾</span></th><th class="hl">author <span class="arr">▾</span></th><th>author name</th><th class="hl">followers <span class="arr">▾</span></th><th>body</th><th>engagement <span class="arr">▾</span></th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td class="hl">512,300</td><td>The treaty betrays our martyrs…</td><td>4012</td></tr>
+          <tr><td class="rn">3</td><td>2026-09-02</td><td class="hl">daily_north_news</td><td>Daily North</td><td class="hl">88,410</td><td>Never forget what they did…</td><td>2903</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-12</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td class="hl">512,300</td><td>Fake video circulating…</td><td>2855</td></tr>
+          <tr><td class="rn">5</td><td>2026-09-07</td><td class="hl">southland_voice</td><td>Southland Voice</td><td class="hl">41,920</td><td>They call it peace, but…</td><td>2410</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-19</td><td class="hl">northland_mfa</td><td>Ministry of Foreign Affairs</td><td class="hl">512,300</td><td>Dialogue is the only way…</td><td>2331</td></tr>
+        </tbody></table>
+    </div>
+    <div class="see"><b>Write down</b> the five accounts that matter most, by engagement and by followers.</div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>What do they say?</h2></header><div class="body">
+    <p>Read the <b>body</b> column: that is the text of each post. First across all actors, then for one actor at a time.</p>
+    <h3>Across all actors</h3>
+    <p>With the posts sorted by engagement, read the body of the top 20. What positions come back, on your research question? Which positions are shared by several actors, and which belong to one only?</p>
+    <h3>One actor at a time</h3>
+    <ol>
+      <li>Click the small arrow next to <b>author</b>.</li>
+      <li>Untick <b>(Select All)</b>, then tick one account. Click <b>OK</b>.</li>
+      <li>Read the <b>body</b> column. What arguments, stances or positions does this actor take? How do they differ from the others?</li>
+      <li>To see all posts again, click the arrow and tick <b>(Select All)</b>.</li>
+    </ol>
+    <div class="sheet" style="max-width:860px;min-height:300px">
+      <span class="bar">eAnalytics - Northland - X - all posts.csv</span>
+      <table><thead><tr><th class="rn"></th><th>date</th><th class="hl">author <span class="arr">▾</span></th><th>body</th><th>engagement</th></tr></thead>
+        <tbody>
+          <tr><td class="rn">2</td><td>2026-09-03</td><td>northland_mfa</td><td class="wrap hl">The treaty betrays our martyrs. No corridor through our land.</td><td>4012</td></tr>
+          <tr><td class="rn">4</td><td>2026-09-12</td><td>northland_mfa</td><td class="wrap hl">Fake video circulating: this footage is from 2019, not from last night.</td><td>2855</td></tr>
+          <tr><td class="rn">6</td><td>2026-09-19</td><td>northland_mfa</td><td class="wrap hl">Dialogue is the only way forward. Support the talks in Geneva.</td><td>2331</td></tr>
+        </tbody></table>
+      <div class="menu" style="left:150px;top:62px">
+        <div>↓ Sort A to Z</div><hr><div>☐ (Select All)</div><div>☐ citizen_r</div><div>☐ daily_north_news</div><div class="on">☑ northland_mfa</div><div>☐ southland_voice</div>
+      </div>
+    </div>
+  </div></section>
+
+
+  </div>
+</details></section>
+<section class="pg" id="label"><h2 class="pg-h"><span class="n">6</span> Sample and classify</h2>
+  
+  <p class="lede">Draw a sample of your posts and code each one: the type of actor who wrote it and the position it takes on your research question. Then a chatbot suggests codes you missed and classifies all the other posts with your final list.</p>
+  <div id="label-question"></div>
+  <div id="data"></div>
+
+  <section class="step"><header><span class="n">1</span><h2>Choose a sampling method</h2></header><div class="body">
+    <p>Each method shows you something different. Note which one you used: it goes in your report.</p>
+    <div class="methods" id="methods"></div>
+    <div class="acts"><button type="button" class="btn primary" id="make">Draw my sample</button><span class="msg" id="smsg"></span></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Code your sample</h2></header><div class="body">
+    <p>For each post, fill in two codes. Your codes are saved in this browser as you type, so you can close the page and come back.</p>
+    <ul>
+      <li><b>Actor:</b> name the user by their position or type, for example <i>Government</i>, <i>Armed group</i>, <i>Media</i>, <i>Activist</i>. Reuse the same words.</li>
+      <li><b>Position:</b> the position the post takes in relation to your research question (or another framing you prefer), written as a short statement.</li>
+    </ul>
+    <div id="hints"></div>
+    <div id="coding" style="margin-top:18px"><p class="muted small">Draw your sample in step 1 first.</p></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Download your coded file</h2></header><div class="body">
+    <p>This CSV contains <b>all</b> your posts. The column <b>sampled</b> marks the posts you coded, and the columns <b>Actor</b> and <b>Position</b> hold your codes. The chatbot uses your coded posts as examples to classify the rest.</p>
+    <div class="acts"><button type="button" class="btn primary" id="dl">Download the CSV</button><span class="msg" id="dmsg"></span></div>
+    <p class="small muted">File name: <span id="label-fname"></span>. You can also open this file again later on any computer: your codes come back with it.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">4</span><h2>Ask a chatbot to enrich your codes</h2></header><div class="body">
+    <ol>
+      <li>Open your chatbot in a new chat and <mark class="attach"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg>attach the CSV you just downloaded (paperclip or <b>+</b> button).</mark></li>
+      <li>Copy the message below. Paste it into the chat and send it. You can edit it first.</li>
+    </ol>
+    <textarea class="promptedit" id="askA" style="min-height:300px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copyA">Copy the message</button><button type="button" class="btn small" id="resetA">Undo my edits</button></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Check the final list, then classify all posts</h2></header><div class="body">
+    <ol>
+      <li>Paste the final list your chatbot gave you in the box on the left. The message on the right updates.</li>
+      <li>Check each actor type and position against the posts. Delete or reword what is wrong.</li>
+      <li>Copy the message and send it in <b>the same chat</b>. Download the file it gives you.</li>
+    </ol>
+    <div class="pair">
+      <div><label class="f" for="chatList">The list from your chatbot</label>
+        <textarea id="chatList" data-save="chatList" placeholder="Paste the chatbot's FINAL LIST here, from FINAL LIST to the last position." style="min-height:240px"></textarea></div>
+      <div><label class="f" for="askB">Message to classify all posts (you can edit it)</label>
+        <textarea class="promptedit" id="askB" style="min-height:240px"></textarea>
+        <div class="acts"><button type="button" class="btn primary" id="copyB">Copy the message</button><button type="button" class="btn small" id="resetB">Undo my edits</button></div></div>
+    </div>
+  </div></section>
+</section>
+<section class="pg" id="visualise"><h2 class="pg-h"><span class="n">7</span> Visualise</h2>
+  
+  <p class="lede">Re-upload your classified CSV to see your results in four charts: the relations between actor types and positions, engagement per actor type or position, positions over time, and who talks to whom.</p>
+
+  <section class="step"><header><span class="n">1</span><h2>Upload your classified CSV</h2></header><div class="body">
+    <div class="drop" id="visualise-drop">
+      <label class="btn primary"><input type="file" id="visualise-file" accept=".csv,.xlsx,.txt" hidden>Choose your file</label>
+      <span>or drag it here: the file from the chatbot, with the columns <b>Actor</b> and <b>Position</b>.</span>
+    </div>
+    <p class="msg" id="visualise-msg"></p>
+    <div class="ctrl"><span><span class="lab">Colours</span><select id="palette"><option value="un">UN slides</option><option value="cb">Colour-blind safe</option><option value="soft">Soft</option></select></span>
+      <span class="small muted">Click any colour in a chart's key to change it.</span></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Alluvial diagram: actor types and positions</h2></header><div class="body">
+    <p>Each band links a type of actor (left) to a position (right). Which actors hold which positions? Do some positions come from one type of actor only?</p>
+    <div class="ctrl">
+      <span><span class="lab">Left side</span><span class="seg" data-opt="alLeft"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="author" aria-pressed="false">Account</button></span></span>
+      <span><span class="lab">Band size</span><span class="seg" data-opt="alSize"><button type="button" data-v="posts" aria-pressed="true">Number of posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span>
+      <span><span class="lab">Spacing</span><span class="seg" data-opt="alGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span><span class="lab">Numbers</span><span class="seg" data-opt="alNums"><button type="button" data-v="off" aria-pressed="true">Hide</button><button type="button" data-v="on" aria-pressed="false">Show</button></span></span>
+    </div>
+    <div class="chartbox" id="alluvial"><p class="muted small">Upload your file first.</p></div>
+    <p class="small muted" id="alNote" style="margin-top:8px"></p>
+    <div class="key side" id="key-alluvial" hidden></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="alluvial">Download this chart</button><button type="button" class="btn small" data-rep="alluvial">Add it to my report</button></div>
+    <p class="srcs">Alluvial diagram by <a href="https://www.rawgraphs.io/learning/how-to-make-an-alluvial-diagram" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/alluvialdiagram" target="_blank" rel="noopener">code on GitHub</a></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Circle packing: engagement</h2></header><div class="body">
+    <p>Each small circle is an account, sized by the engagement its posts received (likes, reposts, replies, quotes and views), and grouped by actor type or by position. Which actors and positions get the most attention?</p>
+    <div class="ctrl"><span><span class="lab">Group by</span><span class="seg" data-opt="cpGroup"><button type="button" data-v="actor_type" aria-pressed="true">Type of actor</button><button type="button" data-v="position" aria-pressed="false">Position</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="cpLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="cpGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span></div>
+    <div class="chartrow"><div class="chartbox" id="packing"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-packing"></div></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="packing">Download this chart</button><button type="button" class="btn small" data-rep="packing">Add it to my report</button></div>
+    <p class="srcs">Circle packing by <a href="https://www.rawgraphs.io/learning/how-to-make-a-circle-packing" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/circlepacking" target="_blank" rel="noopener">code on GitHub</a></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">4</span><h2>Time-based graphs: positions over time</h2></header><div class="body">
+    <p>How many posts take each position over time? Do positions shift around key events? Choose the kind of graph that shows it best.</p>
+    <div class="ctrl"><span><span class="lab">Graph</span><span class="seg" data-opt="tType"><button type="button" data-v="bump" aria-pressed="true">Bump chart</button><button type="button" data-v="line" aria-pressed="false">Line graph</button><button type="button" data-v="bar" aria-pressed="false">Bar chart</button><button type="button" data-v="beeswarm" aria-pressed="false">Beeswarm</button></span></span><span><span class="lab">Per</span><span class="seg" data-opt="bcPeriod"><button type="button" data-v="day" aria-pressed="false">Day</button><button type="button" data-v="month" aria-pressed="true">Month</button><button type="button" data-v="year" aria-pressed="false">Year</button></span></span><span><span class="lab">Labels</span><span class="seg" data-opt="tLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span><span id="tSizeCtl"><span class="lab">Size</span><span class="seg" data-opt="tSize"><button type="button" data-v="posts" aria-pressed="true">Posts</button><button type="button" data-v="engagement" aria-pressed="false">Engagement</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="tGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span id="bsCtl" hidden><span class="lab">Groups</span><select id="bsGroup" class="csel"></select> <span class="lab" style="margin-left:10px">Dot size</span><select id="bsSize" class="csel"></select></span></div>
+    <div class="chartrow"><div class="chartbox" id="bump"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-bump"></div></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="bump">Download this chart</button><button type="button" class="btn small" data-rep="bump">Add it to my report</button></div>
+    <p class="srcs" id="tSrc"></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">5</span><h2>Network: who talks to whom</h2></header><div class="body">
+    <p>Each circle is an account. A line joins two accounts when one replies to or mentions the other. Which groups talk to each other, and which stay apart? Who sits in the middle?</p>
+    <div class="ctrl">
+      <span><span class="lab">Circle size</span><span class="seg" data-opt="nwSize"><button type="button" data-v="engagement" aria-pressed="true">Engagement</button><button type="button" data-v="followers" aria-pressed="false">Followers</button></span></span>
+      <span><span class="lab">Colour</span><span class="seg" data-opt="nwColor"><button type="button" data-v="position" aria-pressed="true">Position</button><button type="button" data-v="actor_type" aria-pressed="false">Type of actor</button></span></span><span><span class="lab">Spacing</span><span class="seg" data-opt="nwGap"><button type="button" data-v="compact" aria-pressed="false">Compact</button><button type="button" data-v="comfortable" aria-pressed="true">Comfortable</button><button type="button" data-v="roomy" aria-pressed="false">Roomy</button></span></span>
+      <span><span class="lab">Labels</span><span class="seg" data-opt="nwLabels"><button type="button" data-v="all" aria-pressed="false">All</button><button type="button" data-v="nooverlap" aria-pressed="true">No overlaps</button><button type="button" data-v="main" aria-pressed="false">Main ones only</button><button type="button" data-v="none" aria-pressed="false">None</button></span></span>
+    </div>
+    <div class="chartrow"><div class="chartbox" id="network"><p class="muted small">Upload your file first.</p></div>
+    <div class="key side" id="key-network"></div></div>
+    <div class="acts"><button type="button" class="btn small" data-svg="network">Download this chart</button><button type="button" class="btn small" data-rep="network">Add it to my report</button></div>
+    <p class="small muted" id="nwNote"></p>
+  </div></section>
+
+  <section class="step"><header><span class="n">6</span><h2>Ask your chatbot for other charts</h2></header><div class="body">
+    <p>Attach your classified CSV to a chat, then paste one of these requests. You can edit it first.</p>
+    <div class="acts"><span class="seg" id="vpPick"><button type="button" data-v="0" aria-pressed="true">Positions by actor</button><button type="button" data-v="1" aria-pressed="false">Top accounts</button><button type="button" data-v="2" aria-pressed="false">Over time</button></span></div>
+    <textarea class="promptedit" id="vp" style="min-height:180px;margin-top:12px"></textarea>
+    <div class="acts"><button type="button" class="btn primary" id="copyVp">Copy the request</button></div>
+  </div></section>
+
+  <p class="small muted">Charts made with <a href="https://www.rawgraphs.io" target="_blank" rel="noopener">RAWGraphs</a> (DensityDesign, Calibro, Inmagik), Apache License 2.0.</p>
+</section>
+<section class="pg" id="report"><h2 class="pg-h"><span class="n">8</span> Report</h2>
+  
+  <p class="lede">Most of your report is already filled in from the earlier steps. Check each part, add your charts and describe them, then download the report as a PDF.</p>
+
+  <section class="step rep"><header><span class="n">1</span><h2>Write your report</h2></header><div class="body">
+    <label class="f" for="rt">Title</label>
+    <input type="text" id="rt" data-save="v_title" placeholder="e.g. Online positions on Bougainville's independence, March to November 2026">
+    <label class="f" for="r1">1. Case study</label>
+    <textarea id="r1" data-save="v_case"></textarea>
+    <label class="f" for="r2">2. Research question</label>
+    <textarea id="r2" data-save="v_rq" style="min-height:70px"></textarea>
+    <label class="f">3. Platform and tool</label>
+    <div class="two"><select id="plat" data-save="v_platform" aria-label="Platform"></select><select id="tool" data-save="v_tool" aria-label="Tool"></select></div>
+    <textarea id="r3" data-save="v_platnote" style="min-height:70px;margin-top:8px" placeholder="Why this platform and tool, and what they leave out (optional)."></textarea>
+    <label class="f" for="r4">4. Query</label>
+    <textarea id="r4" data-save="v_r3" style="min-height:110px;font-family:var(--form) !important;font-size:15px"></textarea>
+    <div class="qbox" id="qview"></div>
+    <label class="f" for="r5">5. Results: data (number of posts, accounts, dates, anything odd)</label>
+    <textarea id="r5" data-save="v_r4"></textarea>
+    <label class="f" for="r6">6. Classification (sampling method, actor types, positions, how you checked the chatbot)</label>
+    <textarea id="r6" data-save="v_class" style="min-height:170px"></textarea>
+    <label class="f">7. Figures and findings</label>
+    <div class="figs" id="figs"></div>
+    <p class="small muted" id="figHint"></p>
+  </div></section>
+
+  <section class="step rep"><header><span class="n">2</span><h2>Present and get feedback</h2></header><div class="body">
+    <p>Show the whole team your <b>query</b>, your <b>classification prompt</b> and your <b>charts</b>, and what they show. Then ask the other groups:</p>
+    <ul>
+      <li>What could the query have included?</li>
+      <li>How could the prompt have been stronger?</li>
+      <li>Is the classification robust?</li>
+      <li>What are the dependencies created in this workflow? (On X and its search, on the collection tool, on the chatbot that classified the posts, on the people who coded the sample…)</li>
+    </ul>
+    <label class="f" for="fb">8. Limitations</label>
+    <p class="small muted" style="margin:0 0 6px">What the feedback showed about the limits of your query, prompt and classification. This part goes into your report.</p>
+    <textarea id="fb" data-save="v_fb"></textarea>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Download your report</h2></header><div class="body">
+    <div class="acts" style="margin-top:0">
+      <button type="button" class="btn primary" id="pdf">Download as PDF</button>
+      <button type="button" class="btn" id="copy">Copy as text</button>
+      <button type="button" class="btn" id="html">Download as a web page</button>
+      <button type="button" class="btn" id="refill">Fill in again from earlier steps</button>
+    </div>
+    <p class="small muted">"Download as PDF" opens your browser's print window: choose <b>Save as PDF</b> as the printer. "Download as a web page" saves the report as one HTML file with interactive figures: hover over a part of a chart to see its details.</p>
+  </div></section>
+</section>
+</main>
+<div id="printdoc"></div>
+<div id="tip"></div>
+<script src="../assets/vendor/d3-array-3.2.4.min.js?v=20261202j"></script>
+<script src="../assets/vendor/d3-geo-3.1.1.min.js?v=20261202j"></script>
+<script src="../assets/vendor/topojson-client-3.1.0.min.js?v=20261202j"></script>
+<script src="../assets/vendor/world-atlas-110m.js?v=20261202j"></script>
+<script src="cases.js?v=20261202j"></script>
+<script src="../assets/js/ui.js?v=20261202j"></script>
+<script src="lab.js?v=20261202j"></script>
+<script src="../assets/vendor/papaparse-5.4.1.min.js?v=20261202j"></script>
+<script src="../assets/vendor/xlsx-0.18.5.full.min.js?v=20261202j"></script>
+<script src="../assets/vendor/rawgraphs-core-1.0.0.umd.js?v=20261202j"></script>
+<script src="../assets/vendor/rawgraphs-charts-1.1.0.umd.js?v=20261202j"></script>
+<script src="../assets/js/qcolor.js?v=20261202j"></script>
+<script src="demo.js?v=20261202j"></script>
+<script>
+"use strict";
+/* ---------- case.html ---------- */
+(() => {
+
+"use strict";
+const { $, $$, esc, store, toast } = LAB;
+const SHORT = Object.fromEntries(CASES.map(c => [c.id, c.short]));
+
+function renderCases() {
+  const cur = store.get("case");
+  const own = LAB.customCase();
+  $("#cases").innerHTML = CASES.map(c => `<button type="button" class="case" data-c="${c.id}" aria-pressed="${c.id === cur}">
+    <span class="k">${esc(c.region)}</span><span class="t">${esc(SHORT[c.id])}</span><span class="d">${esc(c.rq)}</span></button>`).join("") +
+    `<button type="button" class="case own" data-c="custom" aria-pressed="${cur === "custom"}"><span class="k">Your own case</span><span class="t">${own ? esc(own.short) : "+ Add your own case study"}</span><span class="d">${own ? esc(own.rq) : "Choose a conflict you know. Write your own research question."}</span></button>`;
+  $$("#cases .case").forEach(b => { b.onmouseenter = () => hoverCase(b.dataset.c); b.onmouseleave = () => hoverCase(null); });
+  $$("#cases .case").forEach(b => b.onclick = () => b.dataset.c === "custom" ? openOwn() : pick(b.dataset.c, true));
+}
+function openOwn() {
+  const u = store.get("customCase", {}) || {};
+  $("#cn").value = u.name || ""; $("#cd").value = u.description || ""; $("#cr").value = u.rq || "";
+  $("#ownBox").hidden = false; $("#ownBox").scrollIntoView({ behavior: "smooth", block: "start" }); $("#cn").focus();
+}
+$("#saveOwn").onclick = () => {
+  const u0 = store.get("customCase", {}) || {};
+  const u = { name: $("#cn").value.trim(), description: $("#cd").value.trim(), rq: $("#cr").value.trim(), query: u0.query || "" };
+  if (!u.name || !u.rq) { $("#ownMsg").className = "msg err"; $("#ownMsg").textContent = "Give your case a name and a research question."; return; }
+  store.set("customCase", u);
+  $("#ownBox").hidden = true; pick("custom", true);
+};
+function pick(id, scroll) {
+  if (store.get("demo", false) && store.get("case", "") !== id) { LAB.toast("The demo stays on the Israel case."); return; }
+  store.set("case", id);
+  LAB.done("case.html"); if (typeof UI !== "undefined") UI.setCase(esc(LAB.curCase().short), LAB.caseFlags(LAB.curCase()));
+  renderCases(); renderChosen(); markMap();
+  if (scroll) $("#chosen").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderChosen() {
+  const c = LAB.curCase();
+  if (!c) { $("#chosen").innerHTML = ""; return; }
+  $("#chosen").innerHTML = `<div class="chosen">
+    <div class="t">${esc(c.title)}</div>
+    <p>${esc(c.summary)}</p>
+    <h3>Research question</h3>
+    <p>${esc(c.rq)}</p>
+    <div class="see"><b>Saved.</b> Your group works on this case.${c.custom ? ' <button type="button" class="btn small" id="editOwn">Edit my case study</button>' : ""}</div>
+  </div>`;
+  if (c.custom) $("#editOwn").onclick = openOwn;
+}
+function markMap() {
+  const c = LAB.curCase();
+  $$("#map .pin").forEach(p => p.classList.toggle("on", c && p.dataset.c === c.id));
+  $$("#map .land").forEach(p => p.classList.toggle("hl", !!c && (c.countries || []).includes(p.dataset.id)));
+}
+/* hovering a case lights its dot and its countries in orange */
+function hoverCase(id) {
+  const hc = id ? CASES.find(x => x.id === id) : null;
+  $$("#map .pin").forEach(p => p.classList.toggle("hov", !!id && p.dataset.c === id));
+  $$("#map .land").forEach(p => p.classList.toggle("hov", !!hc && (hc.countries || []).includes(p.dataset.id)));
+}
+async function drawMap() {
+  try {
+    const w = window.WORLD_110M;
+    const land = topojson.feature(w, w.objects.countries); land.features = land.features.filter(f => f.id !== "010");
+    const W = 960, H = 440, proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], land), path = d3.geoPath(proj);
+    const pos = { caucasus: ["end", -8], syria: ["end", 2], centralasia: ["start", -7], afghanistan: ["start", 15], bougainville: ["end", 4], israel: ["end", 13], minab: ["start", 4], colombia: ["end", 12], "colombia-un": ["end", -6], venezuela: ["start", -4], sudan: ["start", 4] };
+    $("#map").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the case studies">
+      ${land.features.map(f => `<path class="land" data-id="${f.id}" d="${path(f)}"></path>`).join("")}
+      ${CASES.map(c => { const [x, y] = proj(c.lonlat), [a, dy] = pos[c.id] || ["start", 4];
+        return `<g class="pin" data-c="${c.id}" tabindex="0" role="button" aria-label="${esc(c.title)}"><circle class="dot" cx="${x}" cy="${y}" r="7"></circle>
+          <text x="${a === "end" ? x - 11 : x + 11}" y="${y + dy}" text-anchor="${a}">${esc(SHORT[c.id])}</text></g>`; }).join("")}</svg>`;
+    $$("#map .pin").forEach(g => { g.onmouseenter = () => hoverCase(g.dataset.c); g.onmouseleave = () => hoverCase(null); });
+    $$("#map .pin").forEach(g => { g.onclick = () => pick(g.dataset.c, true); g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g.dataset.c, true); } }; });
+    markMap();
+  } catch { $(".mapbox").hidden = true; }
+}
+renderCases(); renderChosen(); drawMap();
+
+})();
+/* ---------- platform.html ---------- */
+(() => {
+
+"use strict";
+const { $, esc } = LAB;
+const c = LAB.curCase();
+if (c) {
+  $("#countryLinks").innerHTML = c.cc.map(([code, name, slug]) => `<h3>${esc(name)}</h3><ul>
+      <li><a href="https://www.semrush.com/trending-websites/${code}/all" target="_blank" rel="noopener">Semrush: most visited websites in ${esc(name)}</a></li>
+      <li><a href="https://datareportal.com/reports/digital-2026-${slug}" target="_blank" rel="noopener">DataReportal: Digital 2026, ${esc(name)}</a> (how many people use each platform)</li>
+      <li><a href="https://gs.statcounter.com/social-media-stats/all/${slug}" target="_blank" rel="noopener">StatCounter: social media share in ${esc(name)}</a> (over time)</li>
+    </ul>`).join("");
+}
+/* merge rows that share a platform into one cell */
+const groups = []; PLATFORM_TOOLS.forEach(t => { const g = groups.find(x => x.platform === t.platform); g ? g.tools.push(t) : groups.push({ platform: t.platform, tools: [t] }); });
+$("#tools").innerHTML = groups.map(g => g.tools.map((t, i) => `<tr>${i === 0 ? `<td rowspan="${g.tools.length}" style="border-right:1px solid var(--rule)">${esc(g.platform)}</td>` : ""}<td><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)}</a></td><td>${esc(t.data)}</td></tr>`).join("")).join("");
+
+})();
+/* ---------- query.html ---------- */
+(() => {
+
+"use strict";
+const { $, $$, esc, store } = LAB;
+const c = LAB.curCase();
+const COLORS = ["#D7ECEF", "#E2F0DC", "#FBE0D7", "#E5DDF0", "#F7EBC9", "#F3D9E6", "#DCE4F3", "#E9E4DA"];
+const EDGE = ["#4D97A4", "#4E8A3C", "#F5613B", "#5E4483", "#C98500", "#B4518E", "#0C3E7E", "#8A7B5E"];
+const OWN_TIP = c && c.custom && !c.master ? `<p class="small" style="margin:8px 0 0">Write your query in the box below. Open <b>All the search parameters you can use</b> and the <b>Key</b> for help.</p>` : "";
+if (!c) $("#query-question").innerHTML = `<div class="callout warm"><b>Choose a case study first</b> on <a href="#case">1 Case</a>, then come back.</div>`;
+else $("#query-question").innerHTML = `<div class="callout"><b>${esc(c.title)}</b><br>Research question: ${esc(c.rq)}${OWN_TIP}</div>`;
+
+/* ---------- tokens ---------- */
+const FILTER = /^-?(filter:\w+|lang:\S+|min_faves:\S+|min_retweets:\S+|min_likes:\S+|min_replies:\S+|min_reposts:\S+|is:\w+|has:\w+|url:\S+|conversation_id:\S+|list:\S+|context:\S+|entity:\S+)$/;
+const LOC = /^-?(place|place_country|point_radius|bounding_box|near|within):/;
+const BIO = /^-?(bio|bio_name|bio_location):/;
+const TIME = /^(since:|until:)\S+$/;
+const USER = /^-?(from:|to:|@)\S+$/;
+const tokens = q => q.match(/-?[\w]+:"[^"]*"|-?[\w]+:\[[^\]]*\]|-?"[^"]*"?|\(|\)|[^\s()]+/g) || [];
+const bare = t => t.replace(/^-/, "").replace(/^"|"$/g, "").replace(/^(from:|to:|@)/, "").toLowerCase();
+const core = q => q.replace(/\s+(-?filter:\w+|lang:\S+|since:\S+|until:\S+|min_faves:\S+)/g, "").trim();
+
+/* ---------- colour groups: from the case, or one per suggested query ---------- */
+function groupsFor(cs) {
+  if (!cs) return [];
+  if (cs.colorGroups) return cs.colorGroups;
+  return cs.groups.map(g => ({ label: g.name, terms: [...new Set(tokens(g.query).filter(t => !["(", ")", "OR", "AND"].includes(t) && !FILTER.test(t) && !TIME.test(t) && !t.startsWith("-")).map(t => t.replace(/^"|"$/g, "")))] }));
+}
+const GROUPS = groupsFor(c);
+const VOC = new Map(); GROUPS.forEach((g, i) => g.terms.forEach(t => { const k = bare(t); if (!VOC.has(k)) VOC.set(k, i); }));
+function startingQuery() {
+  if (!c) return "";
+  if (c.master) return c.master;
+  const cores = c.groups.map(g => "(" + core(g.query) + ")");
+  const all = c.groups.map(g => tokens(g.query).filter(t => FILTER.test(t) || TIME.test(t)));
+  const shared = [...new Set(all.flat())].filter(f => f !== "filter:replies" && all.filter(a => a.includes(f)).length > c.groups.length / 2);
+  return [cores.join(" OR "), ...shared].join(" ");
+}
+
+/* ---------- syntax checks ---------- */
+function check(q) {
+  const T = tokens(q), problems = [], bad = new Set(), missAfter = new Set();
+  const quotes = (q.match(/"/g) || []).length;
+  if (quotes % 2) problems.push("A quotation mark is missing: every phrase needs an opening and a closing \".");
+  let depth = 0; T.forEach(t => { if (t === "(") depth++; if (t === ")") depth--; if (depth < 0) { problems.push("A closing bracket ) has no matching opening bracket ( ."); depth = 0; } });
+  if (depth > 0) problems.push(`${depth} opening bracket${depth > 1 ? "s" : ""} ( ${depth > 1 ? "are" : "is"} never closed.`);
+  const isTerm = t => !["OR", "AND", "(", ")"].includes(t) && !FILTER.test(t) && !TIME.test(t) && !LOC.test(t) && !BIO.test(t) && !t.startsWith("-");
+  const stack = [[]];
+  const flag = g => { if (!g.some(([t]) => t === "OR")) return; for (let k = 1; k < g.length; k++) if (isTerm(g[k - 1][0]) && isTerm(g[k][0])) missAfter.add(g[k - 1][1]); };
+  T.forEach((t, i) => { if (t === "(") stack.push([]); else if (t === ")") { const g = stack.length > 1 ? stack.pop() : []; flag(g); } else stack[stack.length - 1].push([t, i]); });
+  stack.forEach(flag);
+  if (missAfter.size) problems.push(`${missAfter.size} place${missAfter.size > 1 ? "s" : ""} where an OR seems to be missing between two terms (marked ?OR in red).`);
+  T.forEach((t, i) => { if ((t === "OR" || t === "AND") && (i === 0 || i === T.length - 1 || ["OR", "AND", "("].includes(T[i - 1]) || T[i + 1] === ")" || FILTER.test(T[i + 1] || "") || TIME.test(T[i + 1] || ""))) bad.add(i); });
+  if (bad.size) problems.push("An OR or AND has nothing on one side of it (outlined in red).");
+  return { problems, bad, missAfter };
+}
+
+/* ---------- render ---------- */
+function colorize(q, chk) {
+  return tokens(q).map((t, i) => {
+    let h;
+    if (t === "(" || t === ")") h = `<span class="tk op">${esc(t)}</span>`;
+    else if (t === "OR") h = `<span class="tk op">OR</span>`;
+    else if (t === "AND") h = `<span class="tk op and">AND</span>`;
+    else if (FILTER.test(t)) h = `<span class="tk filter" title="${esc(t === "-filter:links" ? LINKS_TIP : t.startsWith("lang:") ? "Only posts in this language" : "Filter")}">${esc(t)}</span>`;
+    else if (TIME.test(t)) h = `<span class="tk time" title="${esc((c && c.timeTip) || "Timeframe")}">${esc(t)}</span>`;
+    else if (LOC.test(t) || BIO.test(t)) { const gi = VOC.get(bare(t)), loc = LOC.test(t);
+      h = `<span class="tk ${loc ? "loc" : "bio"}"${gi !== undefined ? ` style="background:${COLORS[gi % COLORS.length]}"` : ""} title="${esc(loc ? LOC_TIP : "Words in the profile of the account (name, bio or location)")}"><span class="pre">${esc(t.slice(0, t.indexOf(":") + 1))}</span>${esc(t.slice(t.indexOf(":") + 1))}</span>`; }
+    else if (USER.test(t)) { const m = t.match(/^(-?)(from:|to:|@)(.*)$/); h = `<span class="tk user${m[1] ? " excl" : ""}" title="${m[2] === "from:" ? "Posts by this account" : m[2] === "to:" ? "Replies to this account" : "Posts mentioning this account"}"><span class="pre">${esc(m[1] + m[2])}</span>${esc(m[3])}</span>`; }
+    else if (t.startsWith("-")) h = `<span class="tk excl" title="Left out">${esc(t)}</span>`;
+    else { const gi = VOC.get(bare(t)); h = gi === undefined ? `<span class="tk new" title="Search term you added">${esc(t)}</span>` : `<span class="tk" style="background:${COLORS[gi % COLORS.length]}" title="${esc(GROUPS[gi].label)}">${esc(t)}</span>`; }
+    if (chk.bad.has(i)) h = h.replace('class="tk', 'class="tk bad');
+    if (chk.missAfter.has(i)) h += ` <span class="miss" title="OR missing here?">?OR</span>`;
+    return h;
+  }).join(" ");
+}
+const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
+const KEY = "master11:" + (c ? c.id : "none");
+const ta = $("#qtext");
+function present(gi, q) { const have = new Set(tokens(q).filter(t => !t.startsWith("-")).map(bare)); return GROUPS[gi].terms.some(t => have.has(bare(t))); }
+function refresh() {
+  const q = ta.value.trim(), chk = check(q);
+  $("#colored").innerHTML = q ? colorize(q, chk) : '<span class="muted">Your query is empty.</span>';
+  $("#checks").innerHTML = chk.problems.length ? chk.problems.map(p => `<li>${esc(p)}</li>`).join("") : (q ? `<li class="ok">✓ The brackets, quotation marks, ORs and ANDs look complete.</li>` : "");
+  if (q) $("#go").href = xURL(q); else $("#go").removeAttribute("href");
+  const n = q.length; $("#len").className = "msg" + (n > 500 ? " err" : ""); $("#len").textContent = `${n} characters` + (n > 500 ? ". X may not run very long queries: remove the terms you need least." : "");
+  $$("#legend input[data-g]").forEach(cb => { const on = present(+cb.dataset.g, q); cb.checked = on; cb.closest("label").classList.toggle("off", !on); });
+  const tl = $("#tTime"), fl = $("#tLinks"); if (tl) { tl.checked = /\b(since|until):/.test(q); tl.closest("label").classList.toggle("off", !tl.checked); } if (fl) { fl.checked = /-filter:links/.test(q); fl.closest("label").classList.toggle("off", !fl.checked); }
+  store.set(KEY, ta.value);
+}
+
+/* ---------- rule out or bring back a group of voices ---------- */
+function removeGroup(q, gi) {
+  const drop = new Set(GROUPS[gi].terms.map(bare));
+  let T = tokens(q).filter(t => (["(", ")", "OR", "AND"].includes(t) || FILTER.test(t) || TIME.test(t) || t.startsWith("-")) ? true : !drop.has(bare(t)));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const out = [];
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i], prev = out[out.length - 1], next = T[i + 1];
+      const nextIsFilter = next !== undefined && (FILTER.test(next) || TIME.test(next));
+      if ((t === "OR" || t === "AND") && (prev === undefined || prev === "(" || prev === "OR" || prev === "AND" || next === ")" || next === undefined || nextIsFilter)) { changed = true; continue; }
+      if (t === "(" && next === ")") { i++; changed = true; continue; }
+      out.push(t);
+    }
+    T = out;
+  }
+  return T.join(" ").replace(/\( /g, "(").replace(/ \)/g, ")");
+}
+function addGroup(q, gi) {
+  const g = GROUPS[gi], terms = g.terms.map(t => /\s/.test(t) && !/^(from:|to:|@)/.test(t) ? `"${t}"` : t);
+  const m = q.match(/(\s(-?filter:\w+|lang:\S+|since:\S+|until:\S+))+$/), tail = m ? m[0] : "", body = m ? q.slice(0, -tail.length) : q;
+  if (g.anchor || g.optional) return `${body} (${terms.join(" OR ")})${tail}`.trim();
+  /* put the terms back into the bracket of their home group, if it is still there */
+  const home = g.home ? GROUPS.find(x => x.label === g.home) : null;
+  if (home) {
+    const T = tokens(body), hb = new Set(home.terms.map(bare)), at = T.findIndex(t => hb.has(bare(t)));
+    if (at >= 0) { const close = T.findIndex((t, k) => k > at && t === ")"); if (close > 0) { T.splice(close, 0, ...terms.flatMap(t => ["OR", t])); return (T.join(" ").replace(/\( /g, "(").replace(/ \)/g, ")") + tail).trim(); } }
+  }
+  const i = body.indexOf(")");
+  if (body.startsWith("(") && i > 0) return body.slice(0, i) + " OR " + terms.join(" OR ") + body.slice(i) + tail;
+  return `(${terms.join(" OR ")})${body ? " " + body : ""}${tail}`.trim();
+}
+const LOC_TIP = "Only posts tagged with this place or country. Few people tag their posts, so this gives fewer posts, but you know where they come from.";
+const LINKS_TIP = "Leaves out posts that contain a link. Most of those are news articles being shared, so removing them keeps what people write in their own words. It may also drop some posts with images or videos.";
+const defaultTime = () => { const m = startingQuery().match(/(since|until):\S+/g); return m ? m.join(" ") : ""; };
+function renderLegend() {
+  $("#legend").innerHTML = GROUPS.map((g, i) => `<label title="${esc(g.optional ? "Optional: tick to keep only posts by these accounts" : g.anchor ? "Keeps the posts about this place. Always keep at least one place." : "Tick or untick this part")}"><input type="checkbox" data-g="${i}" checked><i style="background:${COLORS[i % COLORS.length]}"></i><span>${esc(g.label)}</span></label>`).join("") +
+    `<label title="${esc((c && c.timeTip) || "Only posts from a period")}"><input type="checkbox" id="tTime"><i class="tk time" style="padding:0"></i><span>Timeframe <span class="small muted">${esc((c && c.timeTip) || "")}</span></span></label>` +
+    `<label title="${esc(LINKS_TIP)}"><input type="checkbox" id="tLinks"><i style="background:var(--slate)"></i><span>Leave out posts with links <span class="small muted">(removes most news articles, keeps what people write themselves)</span></span></label>`;
+  $$("#legend input[data-g]").forEach(cb => cb.addEventListener("change", () => {
+    const gi = +cb.dataset.g;
+    ta.value = cb.checked ? addGroup(ta.value.trim(), gi) : removeGroup(ta.value.trim(), gi);
+    refresh(); clearTimeout(saveT); saveT = setTimeout(confirmQ, 600);
+  }));
+  $("#tTime").addEventListener("change", e => {
+    let q = ta.value.replace(/\s*(since|until):\S+/g, "").trim();
+    if (e.target.checked) { const d = defaultTime() || ("since:" + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)); q = (q + " " + d).trim(); }
+    ta.value = q; refresh(); clearTimeout(saveT); saveT = setTimeout(confirmQ, 600);
+  });
+  $("#tLinks").addEventListener("change", e => {
+    let q = ta.value.replace(/\s*-filter:links/g, "").trim();
+    if (e.target.checked) q += " -filter:links";
+    ta.value = q; refresh(); clearTimeout(saveT); saveT = setTimeout(confirmQ, 600);
+  });
+}
+
+ta.value = store.get(KEY, null) ?? startingQuery();
+ta.addEventListener("input", refresh);
+$("#reset").onclick = () => { if (confirm("Replace your query with the starting query?")) { ta.value = startingQuery(); refresh(); confirmQ(); } };
+/* the query is saved as you type: no confirm button */
+let saveT;
+function confirmQ() {
+  const q = ta.value.trim();
+  if (!q) { $("#query-msg").className = "msg err"; $("#query-msg").textContent = "Your query is empty."; return; }
+  const all = store.get("confirmed", []), others = all.filter(x => c && x.caseId && x.caseId !== c.id);
+  const mine = c && c.extraQueries ? all.filter(x => x.caseId === c.id && x.query !== q && c.extraQueries.some(e => e.query === x.query)) : [];
+  const xq = c && c.extraQueries ? c.extraQueries.find(x => x.query === q) : null;
+  store.set("confirmed", [...others, ...mine, { caseId: c ? c.id : "", actor: xq ? xq.name : "All actors", query: q }]);
+  store.set("master:" + (c ? c.id : "none"), q);
+  LAB.done("query.html");
+  $("#query-msg").className = check(q).problems.length ? "msg err" : "msg ok"; $("#query-msg").textContent = check(q).problems.length ? "Saved, but check the warnings above first." : "✓ Saved. You will find it in step 4.";
+}
+ta.addEventListener("input", () => { clearTimeout(saveT); saveT = setTimeout(confirmQ, 600); });
+/* cases that work best as several short searches */
+if (c && c.extraQueries) {
+  $("#multi").innerHTML = `<div class="callout" style="margin:0 0 12px"><b>This case works best as ${c.extraQueries.length} short searches.</b> Run them one after another: Zeeschuimer adds all the posts to the same collection. Load one into the box below, test it, confirm it, then load the next.
+    <div class="acts" style="margin-top:10px;flex-direction:column;align-items:flex-start;gap:6px">${c.extraQueries.map((x, i) => `<button type="button" class="btn small" data-xq="${i}">${esc(x.name)}</button>`).join("")}</div></div>`;
+  $$("#multi [data-xq]").forEach(b => b.onclick = () => { ta.value = c.extraQueries[+b.dataset.xq].query; refresh(); confirmQ(); $$("#multi [data-xq]").forEach(x => x.classList.toggle("primary", x === b)); });
+}
+renderLegend(); refresh();
+if (c && ta.value.trim() && !store.get("confirmed", []).some(x => x.caseId === c.id)) confirmQ();
+
+})();
+/* ---------- collect.html ---------- */
+(() => {
+
+"use strict";
+const { $, esc, store } = LAB;
+const c = LAB.curCase();
+const conf = store.get("confirmed", []).filter(q => !c || !q.caseId || q.caseId === c.id);
+const xURL = q => "https://x.com/search?q=" + encodeURIComponent(q) + "&src=typed_query&f=live";
+const draft = c ? store.get("master:" + c.id, "") : "";
+const list = conf.length ? conf : (draft ? [{ actor: "Your draft query", query: draft }] : []);
+$("#queries").innerHTML = list.length
+  ? `<p>${conf.length ? "Your confirmed query:" : "You have not confirmed your query in step 3 yet. Here is your latest draft:"}</p><ul class="qlist">${list.map(q => `<li><span class="g" style="flex:0 0 auto;min-width:160px">${esc(q.actor)}</span>
+      <span class="q adv" dir="auto" style="flex:1;font-size:15px">${esc(q.query)}</span><a class="btn small primary" href="${xURL(q.query)}" target="_blank" rel="noopener">Open on X</a></li>`).join("")}</ul>`
+  : `<div class="callout warm"><b>No query yet.</b> Choose a case on <a href="#case">1 Case</a> and build your query on <a href="#query">3 Queries</a>.</div>`;
+$("#collect-fname").textContent = LAB.fileName("all posts");
+
+async function convert(files) {
+  $("#collect-msg").className = "msg"; $("#collect-msg").textContent = "Working…";
+  try {
+    const posts = await LAB.readFiles(files);
+    const name = LAB.fileName("all posts");
+    await LAB.saveDataset(posts, name);
+    const ds = await LAB.dataset();
+    LAB.download(name, LAB.toCSV(ds.rows, ds.cols), "text/csv");
+    LAB.done("collect.html");
+    $("#collect-msg").className = "msg ok"; $("#collect-msg").innerHTML = `<span class="loaded">${UI.icon("check", 22)}<span><b>Your CSV is loaded: ${posts.length.toLocaleString("en-US")} posts.</b> A tidy copy, "${LAB.esc(name)}", is in your Downloads folder.</span></span>`;
+  } catch (e) { $("#collect-msg").className = "msg err"; $("#collect-msg").textContent = e.message + " Ask a facilitator for help."; }
+}
+LAB.dropZone($("#collect-drop"), $("#collect-file"), convert);
+
+})();
+/* ---------- read.html ---------- */
+(() => {
+document.getElementById("read-fname").textContent = LAB.fileName("all posts");
+})();
+/* ---------- label.html ---------- */
+(() => {
+
+"use strict";
+/* case-specific suggestions for coding (from cases.js: actorHint, positionHints) */
+function hintList(k) {
+  const hc = typeof LAB !== "undefined" ? LAB.curCase() : null; if (!hc) return [];
+  if (k === "Position") return hc.positionHints || [];
+  const STD = ["Politician", "User", "News media", "Government", "Civil society", "Influencer"];
+  return String(hc.actorHint || "").replace(/\.$/, "").split(/;\s*/).filter(Boolean)
+    .flatMap(x => /type of actor/i.test(x) ? STD : x.split(/\s+or\s+/i))
+    .map(x => x.trim()).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+}
+function renderHints() {
+  const hc = LAB.curCase(), el = document.querySelector("#hints"); if (!hc || !el) return;
+  const P = hc.positionHints || [];
+  el.innerHTML = `<div class="callout" style="margin:14px 0"><b>For ${LAB.esc(hc.short)}</b>
+    <p style="margin:8px 0 4px"><b>Actor:</b> ${LAB.esc(hc.actorHint || "Type of actor: politician, user, news media, government, civil society, influencer, etc.")}</p>
+    <p style="margin:8px 0 4px"><b>Position:</b> find positions that answer your research question: <i>${LAB.esc(hc.rq)}</i></p>
+    ${P.length ? `<p style="margin:4px 0 0">For example:</p><ul style="margin:4px 0 0">${P.map(x => `<li>${LAB.esc(x)}</li>`).join("")}<li><i>…and the positions you find in your posts.</i></li></ul>` : `<p class="small muted" style="margin:4px 0 0">Write each position as a short statement, as someone in your data would say it.</p>`}
+    <p class="small muted" style="margin:8px 0 0">These suggestions appear in the Actor and Position boxes as you type.</p></div>`;
+}
+document.addEventListener("DOMContentLoaded", renderHints);
+
+const { $, $$, esc, store, copy } = LAB;
+LAB.wireSaves();
+const nf = n => (+n || 0).toLocaleString("en-US");
+const c = LAB.curCase();
+if (c) $("#label-question").innerHTML = `<div class="callout"><b>Research question:</b> ${esc(c.rq)}</div>`;
+$("#label-fname").textContent = LAB.fileName("sample tagged");
+
+
+/* ---------- data status ---------- */
+function showData() {
+  const P = LAB.posts();
+  $("#data").innerHTML = P.length
+    ? `<div class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${nf(P.length)} posts</b> from ${esc(store.get("postsName", "your file"))}.</span></div>`
+    : `<div class="callout warm"><b>No file yet?</b> Go back to <a href="#collect">4 Collect</a> and prepare your file in step 8, or use a sample dataset:
+        <div class="acts" style="margin-top:10px"><button type="button" class="btn small" disabled title="To be added">Sample dataset <span class="tbc">to come</span></button></div></div>`;
+  $("#data").innerHTML += `<details class="more"><summary>Use another file</summary><div class="drop" id="label-drop" style="margin-top:8px">
+      <label class="btn small"><input type="file" id="label-file" accept=".csv,.ndjson,.json,.xlsx,.txt" hidden>Choose a file</label>
+      <span class="small">Your prepared CSV from step 4, or a coded CSV you downloaded earlier (your codes come back).</span></div><p class="msg" id="label-msg"></p></details>`;
+
+  LAB.dropZone($("#label-drop"), $("#label-file"), async files => {
+    $("#label-msg").className = "msg"; $("#label-msg").textContent = "Opening…";
+    try { await LAB.saveDataset(await LAB.readFiles(files), files[0].name); location.reload(); }
+    catch (e) { $("#label-msg").className = "msg err"; $("#label-msg").textContent = e.message; }
+  });
+}
+showData();
+
+/* ---------- sampling ---------- */
+const METHODS = [
+  ["extremes", "Most and least engaged", "The 5 posts with the most engagement and the 5 with the least. Shows what gets attention and what is ignored, but favours loud accounts."],
+  ["random", "Random", "10 posts picked at random. Best for seeing how common a position is, but you may miss rare ones."],
+  ["accounts", "Main accounts", "2 random posts from each of the 5 most engaged accounts. Shows what the main actors say."],
+  ["time", "Spread over time", "10 posts spread evenly across the days you collected. Shows how the conversation changes."],
+];
+let method = store.get("method", "extremes");
+function renderMethods() {
+  $("#methods").innerHTML = METHODS.map(([id, t, dsc]) => `<button type="button" class="method" data-m="${id}" aria-pressed="${id === method}"><span class="w">${t}</span><span class="d">${dsc}</span></button>`).join("");
+  $$("#methods .method").forEach(b => b.onclick = () => { method = b.dataset.m; store.set("method", method); renderMethods(); });
+}
+renderMethods();
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function draw() {
+  const P = LAB.posts();
+  if (!P.length) { $("#smsg").className = "msg err"; $("#smsg").textContent = "Prepare your file in step 4 first."; return; }
+  if (store.get("sample", []).length && !confirm("Draw a new sample? Codes you already entered are kept, but the list of posts to code changes.")) return;
+  let S = [];
+  if (method === "extremes") {
+    const top = [...P].sort((a, b) => b.eng - a.eng).slice(0, 5), ids = new Set(top.map(p => p.id));
+    S = [...top.map(p => [p.id, "most engaged"]), ...[...P].sort((a, b) => a.eng - b.eng).filter(p => !ids.has(p.id)).slice(0, 5).map(p => [p.id, "least engaged"])];
+  } else if (method === "random") S = shuffle(P).slice(0, 10).map(p => [p.id, "random"]);
+  else if (method === "accounts") LAB.accounts(P).sort((a, b) => b.eng - a.eng).slice(0, 5).forEach(a => S.push(...shuffle(a.posts).slice(0, 2).map(p => [p.id, "@" + a.author])));
+  else {
+    const byDay = new Map(); P.forEach(p => { const k = (p.date || "").slice(0, 10) || "no date"; (byDay.get(k) || byDay.set(k, []).get(k)).push(p); });
+    const days = [...byDay.keys()].sort(), step = Math.max(1, days.length / 10);
+    for (let i = 0; i < Math.min(10, days.length); i++) { const k = days[Math.floor(i * step)]; S.push([shuffle(byDay.get(k))[0].id, k]); }
+    if (S.length < 10) S.push(...shuffle(P).filter(p => !S.some(x => x[0] === p.id)).slice(0, 10 - S.length).map(p => [p.id, "random"]));
+  }
+  store.set("sample", S); store.set("sampleMethod", METHODS.find(m => m[0] === method)[1]);
+  $("#smsg").className = "msg ok"; $("#smsg").textContent = `${S.length} posts drawn. Code them in step 2.`;
+  renderCoding();
+}
+$("#make").onclick = draw;
+
+/* ---------- coding table ---------- */
+let codes = store.get("codes", {});
+const saveCodes = () => { store.set("codes", codes); };
+function renderCoding() {
+  const S = store.get("sample", []), byId = new Map(LAB.posts().map(p => [p.id, p]));
+  if (!S.length) return;
+  const vals = k => [...new Set([...Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean), ...hintList(k)])];
+  $("#coding").innerHTML = `<datalist id="dlA">${vals("Actor").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+    <datalist id="dlP">${vals("Position").map(v => `<option value="${esc(v)}">`).join("")}</datalist>
+    <div class="tw tall" style="max-height:640px"><table class="codetable"><thead><tr><th>#</th><th>Post</th><th class="num">Engagement</th><th style="width:20%">Actor</th><th style="width:28%">Position</th><th>Relevant?</th></tr></thead><tbody>
+    ${S.map(([id, why], i) => { const p = byId.get(id); if (!p) return ""; const cd = codes[id] || {};
+      return `<tr data-id="${esc(id)}" class="${cd.irrelevant ? "irrel" : cd.Actor && cd.Position ? "coded" : ""}"><td class="muted">${i + 1}<div class="small">${esc(why)}</div></td>
+        <td class="txt" dir="auto"><div class="small muted">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">@${esc(p.author)}</a>` : "@" + esc(p.author)}</div>${esc(p.text)}</td>
+        <td class="num">${nf(p.eng)}</td>
+        <td><input type="text" list="dlA" data-c="Actor" value="${esc(cd.Actor || "")}" aria-label="Actor for post ${i + 1}"></td>
+        <td><input type="text" list="dlP" dir="auto" data-c="Position" value="${esc(cd.Position || "")}" aria-label="Position for post ${i + 1}" ${cd.irrelevant ? "disabled" : ""}></td>
+        <td><button type="button" class="btn small rel" aria-pressed="${!!cd.irrelevant}" title="Mark this post as not about your case">${cd.irrelevant ? "Not relevant" : "Relevant"}</button></td></tr>`; }).join("")}
+    </tbody></table></div><p class="small muted" id="count"></p>`;
+  $$("#coding .rel").forEach(b => b.onclick = () => {
+    const id = b.closest("tr").dataset.id, cd = codes[id] || {};
+    cd.irrelevant = !cd.irrelevant; codes[id] = cd; if (!cd.irrelevant && !cd.Actor && !cd.Position) delete codes[id];
+    saveCodes(); renderCoding(); updateB();
+  });
+  $$("#coding input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      const tr = inp.closest("tr"), id = tr.dataset.id;
+      codes[id] = { ...(codes[id] || {}), [inp.dataset.c]: inp.value };
+      if (!codes[id].Actor && !codes[id].Position) delete codes[id];
+      saveCodes(); tr.classList.toggle("coded", !!(codes[id] && codes[id].Actor && codes[id].Position)); count();
+      clearTimeout(window._ub); window._ub = setTimeout(updateB, 400);
+    });
+    inp.addEventListener("change", () => renderLists());
+  });
+  count();
+}
+function renderLists() {
+  const vals = k => [...new Set([...Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean), ...hintList(k)])];
+  const a = $("#dlA"), p = $("#dlP"); if (!a) return;
+  a.innerHTML = vals("Actor").map(v => `<option value="${esc(v)}">`).join("");
+  p.innerHTML = vals("Position").map(v => `<option value="${esc(v)}">`).join("");
+  updateA(); updateB();
+}
+function count() { const S = store.get("sample", []); const n = S.filter(([id]) => codes[id] && (codes[id].irrelevant || (codes[id].Actor && codes[id].Position))).length, ir = S.filter(([id]) => codes[id] && codes[id].irrelevant).length; const el = $("#count"); if (el) el.textContent = `${n} of ${S.length} posts done${ir ? `, ${ir} marked not relevant` : ""}. Saved in this browser.`; }
+renderCoding();
+
+/* ---------- download all posts with codes ---------- */
+$("#dl").onclick = async () => {
+  const ds = await LAB.dataset();
+  if (!ds) { $("#dmsg").className = "msg err"; $("#dmsg").textContent = "Prepare your file in step 4 first."; return; }
+  const sampled = new Set(store.get("sample", []).map(x => x[0]));
+  const rows = ds.rows.map(r => { const cd = codes[r.id] || {}; return { ...r, sampled: sampled.has(String(r.id)) ? "yes" : "", relevant: cd.irrelevant ? "no" : "", Actor: cd.irrelevant ? "" : (cd.Actor || ""), Position: cd.irrelevant ? "" : (cd.Position || "") }; });
+  const cols = [...ds.cols.filter(cn => !["sampled", "relevant", "Actor", "Position"].includes(cn)), "sampled", "relevant", "Actor", "Position"];
+  LAB.download(LAB.fileName("sample tagged"), LAB.toCSV(rows, cols), "text/csv");
+  const n = Object.keys(codes).length;
+  LAB.done("label.html");
+  $("#dmsg").className = "msg ok"; $("#dmsg").textContent = `Downloaded ${nf(rows.length)} posts, ${n} with your codes.`;
+};
+
+/* ---------- prompts ---------- */
+const codeList = k => [...new Set(Object.values(codes).map(x => (x[k] || "").trim()).filter(Boolean))];
+function defaultA() {
+  return `${c ? `My research question: ${c.rq}\n\n` : ""}I attached a spreadsheet of posts. I coded a sample of them (the rows marked "yes" in the "sampled" column) in two columns:
+- Actor: the type of actor who wrote it
+- Position: the position the post takes in relation to my research question
+
+1. Are there other types of actors in these posts that my codes do not cover? List them, with one example each.
+2. Are there other positions that my codes do not cover? List them as short statements, with one example each.
+
+End your reply with a final list that combines my codes and your suggestions. Write it in exactly this format, with one item per line and no comments or examples inside the list:
+
+FINAL LIST
+ACTOR TYPES
+- (actor type)
+- (actor type)
+POSITIONS
+- (position, as a short statement)
+- (position, as a short statement)
+
+Use only the posts I attached. Do not invent posts, accounts or quotes. Translate quotes into English.`;
+}
+function irrelevantBlock() {
+  const byId = new Map(LAB.posts().map(p => [p.id, p]));
+  const ex = Object.entries(codes).filter(([, c]) => c.irrelevant).map(([id]) => byId.get(id)).filter(Boolean).slice(0, 8);
+  if (!ex.length) return "";
+  return `\n\nSome posts are not about my research question. I marked these as not relevant (column "relevant" = no):\n${ex.map(p => "- " + String(p.text).replace(/\s+/g, " ").slice(0, 200)).join("\n")}\nWrite "no" in the "relevant" column for every other post that is similar to these, and leave its Actor and Position empty.`;
+}
+function defaultB() {
+  const pasted = (store.get("f:chatList", "") || "").trim();
+  const L = pasted || `ACTOR TYPES\n${codeList("Actor").map(x => "- " + x).join("\n") || "- (write the checked list here)"}\n\nPOSITIONS\n${codeList("Position").map(x => "- " + x).join("\n") || "- (write the checked list here)"}`;
+  return `I checked your final list and edited it. Use only this list:
+
+${L}
+
+Now classify every post in the spreadsheet I attached. Fill in the Actor and Position columns for all rows that are still empty, using only the list above. Use my coded rows as examples. If nothing fits, write "Other". Keep my own codes as they are, and keep all other columns and rows.${irrelevantBlock()}
+
+Give me the result as a downloadable CSV file called "${LAB.fileName("all posts tagged")}". Then show me a short table with the number of posts for each Actor and each Position.
+
+Do not invent posts or accounts. If you cannot read a post reliably, write "Unsure".`;
+}
+function editable(id, key, fn) {
+  const el = $("#" + id); let edited = store.get(key + "Edited", false);
+  el.value = edited ? store.get(key, fn()) : fn();
+  el.oninput = () => { edited = true; store.set(key + "Edited", true); store.set(key, el.value); };
+  return { update() { if (!store.get(key + "Edited", false)) el.value = fn(); }, reset() { store.set(key + "Edited", false); el.value = fn(); } };
+}
+const A = editable("askA", "promptA", defaultA), B = editable("askB", "promptB", defaultB);
+function updateA() { A.update(); } function updateB() { B.update(); }
+
+$("#resetA").onclick = () => A.reset(); $("#resetB").onclick = () => B.reset();
+$("#chatList").addEventListener("input", () => { store.set("f:chatList", $("#chatList").value); B.reset(); });
+$("#copyA").onclick = () => copy($("#askA").value, "Message copied");
+$("#copyB").onclick = () => copy($("#askB").value, "Message copied");
+
+})();
+/* ---------- visualise.html ---------- */
+(() => {
+
+"use strict";
+const { $, $$, esc, store, copy, download } = LAB;
+const PALETTES = {
+  un: ["#2F555D", "#F5613B", "#5CBECF", "#B4518E", "#4D97A4", "#5E4483", "#C98500", "#0C3E7E", "#8A9A9E", "#E8A33D", "#7FB685", "#9B6B9E"],
+  cb: ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#000000", "#999999", "#6A3D9A", "#B15928", "#1B9E77"],
+  soft: ["#8DB8C2", "#F2A58E", "#B9D7A8", "#D7B2CF", "#F4D58D", "#A9B4D9", "#C9C1B5", "#9FD3C7", "#E5A9A9", "#BFD8E8", "#D6C4E6", "#E8D0A9"],
+};
+const opt = { alLeft: "actor_type", alSize: "posts", cpGroup: "actor_type", bcPeriod: "month", tType: "bump", tLabels: "nooverlap", cpLabels: "nooverlap", alGap: "comfortable", cpGap: "comfortable", tGap: "comfortable", nwGap: "comfortable", tSize: "posts", alNums: "off", bsGroup: "none", nwSize: "engagement", nwColor: "position", nwLabels: "nooverlap", palette: store.get("vizPalette", "un") };
+let custom = store.get("vizColors", {});
+let ROWS = [];
+$("#palette").value = opt.palette;
+
+/* ---------- read the classified file ---------- */
+const pick = (cols, names) => { const low = cols.map(c => c.toLowerCase().trim()); for (const n of names) { const i = low.indexOf(n); if (i >= 0) return cols[i]; } return ""; };
+const num = v => +String(v ?? "").replace(/[, ]/g, "") || 0;
+function normalise(rows) {
+  const cols = Object.keys(rows[0] || {});
+  const m = { author: pick(cols, ["author", "username", "screen_name", "account"]), at: pick(cols, ["actor", "actor_type", "actor type"]),
+    pos: pick(cols, ["position", "narrative", "stance"]), date: pick(cols, ["date", "timestamp", "created_at"]),
+    eng: pick(cols, ["engagement"]), body: pick(cols, ["body", "text", "full_text"]), fol: pick(cols, ["followers", "author_followers", "followers_count"]), rto: pick(cols, ["reply to", "in_reply_to_screen_name", "reply_to"]), likes: pick(cols, ["likes", "like_count"]), rt: pick(cols, ["reposts", "retweet_count"]), rep: pick(cols, ["replies", "reply_count"]), q: pick(cols, ["quotes", "quote_count"]), v: pick(cols, ["views", "impression_count"]) };
+  const missing = [["Position", m.pos], ["author", m.author]].filter(x => !x[1]).map(x => x[0]);
+  if (missing.length) throw new Error(`I could not find a column called ${missing.join(" or ")}. Check that the chatbot filled in the Actor and Position columns.`);
+  return rows.map(r => {
+    const d = String(r[m.date] || "").match(/^(\d{4})-(\d{2})-(\d{2})/) || (() => { const x = new Date(r[m.date]); return isNaN(x) ? null : x.toISOString().match(/^(\d{4})-(\d{2})-(\d{2})/); })();
+    return { author: String(r[m.author] || "unknown").replace(/^@/, ""), actor_type: String((m.at && r[m.at]) || "Not coded").trim() || "Not coded",
+      position: String(r[m.pos] || "Not coded").trim() || "Not coded",
+      day: d ? `${d[1]}-${d[2]}-${d[3]}` : "", month: d ? `${d[1]}-${d[2]}-01` : "", year: d ? `${d[1]}-01-01` : "",
+      body: m.body ? String(r[m.body] || "") : "", followers: m.fol ? num(r[m.fol]) : 0, reply_to: m.rto ? String(r[m.rto] || "").replace(/^@/, "") : "",
+      engagement: m.eng ? num(r[m.eng]) : num(r[m.likes]) + num(r[m.rt]) + num(r[m.rep]) + num(r[m.q]) + num(r[m.v]), posts: 1, _raw: r };
+  });
+}
+async function open(files) {
+  const file = files[0]; if (!file) return;
+  $("#visualise-msg").className = "msg"; $("#visualise-msg").textContent = "Opening…";
+  try {
+    let rows;
+    if (/\.xlsx?$/i.test(file.name)) { const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }); }
+    else rows = Papa.parse(await file.text(), { header: true, skipEmptyLines: true }).data;
+    ROWS = normalise(rows);
+    try { await LAB.idbSet("classified", { name: file.name, rows }); } catch {}
+    LAB.done("visualise.html"); $("#visualise-msg").className = "msg"; $("#visualise-msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${ROWS.length.toLocaleString("en-US")} posts</b> from ${esc(file.name)}.</span></span>`;
+    drawAll();
+  } catch (e) { $("#visualise-msg").className = "msg err"; $("#visualise-msg").textContent = e.message; }
+}
+LAB.dropZone($("#visualise-drop"), $("#visualise-file"), open);
+
+/* ---------- colours ---------- */
+const uniq = (rows, k) => { const c = new Map(); rows.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]); };
+function colourMap(values) { const P = PALETTES[opt.palette]; const m = {}; values.forEach((v, i) => { m[v] = custom[opt.palette + "|" + v] || P[i % P.length]; }); return m; }
+const scale = (domains, cmap, prefix = "") => ({ scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: domains.map(d => ({ domain: prefix + d, range: cmap[d] })) });
+function key(id, cmap, onChange) {
+  $("#key-" + id).innerHTML = Object.entries(cmap).map(([v, col]) => `<label><input type="color" value="${col}" data-v="${esc(v)}" aria-label="Colour for ${esc(v)}"><span>${esc(v)}</span></label>`).join("");
+  $$(`#key-${id} input[type=color]`).forEach(inp => inp.addEventListener("change", () => { custom[opt.palette + "|" + inp.dataset.v] = inp.value; store.set("vizColors", custom); drawAll(); }));
+}
+
+/* ---------- size keys: what a circle or band of a given size is worth ---------- */
+const fmt = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + " million" : v >= 1e4 ? Math.round(v / 1e3) + ",000" : Math.round(v).toLocaleString("en-US");
+const nice = v => { if (v <= 0) return 0; const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f >= 5 ? 5 : f >= 2 ? 2 : 1) * e; };
+function sizeKey(id, title, items, note) {
+  const box = $("#key-" + id); if (!box) return;
+  const max = Math.max(...items.map(i => i.r), 1);
+  box.insertAdjacentHTML("beforeend", `<div class="skey"><div class="skt">${esc(title)}</div>
+    ${items.length ? `<div class="skc">${items.map(i => `<span><svg width="${Math.ceil(max * 2 + 2)}" height="${Math.ceil(max * 2 + 2)}" aria-hidden="true"><circle cx="${max + 1}" cy="${max + 1}" r="${Math.max(1, i.r)}" fill="none" stroke="#566166" stroke-width="1"/></svg>${esc(i.label)}</span>`).join("")}</div>` : ""}
+    ${note ? `<p>${note}</p>` : ""}</div>`);
+}
+const measure = id => { const svg = $("#" + id + " svg"); if (!svg) return 1; const vb = svg.viewBox && svg.viewBox.baseVal; return vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1; };
+
+/* ---------- charts ---------- */
+function topAccounts(n) { const e = new Map(); ROWS.forEach(r => e.set(r.author, (e.get(r.author) || 0) + r.engagement)); return new Set([...e.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); }
+function render(el, impl, rows, types, mapping, vo) {
+  const box = $("#" + el); box.innerHTML = "";
+  const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.max(420, Math.round(W * 0.55));
+  const parsed = raw.parseDataset(rows, types);
+  try {
+    raw.chart(impl, { data: parsed.dataset, dataTypes: parsed.dataTypes, mapping, visualOptions: { width: W, height: H, background: "#ffffff", marginTop: 24, marginRight: 24, marginBottom: 40, marginLeft: 44, ...vo } }).renderToDOM(box);
+    const svg = box.querySelector("svg"); /* scale the chart to fit its box */
+    if (svg) { svg.setAttribute("viewBox", `0 0 ${svg.getAttribute("width") || W} ${svg.getAttribute("height") || H}`); svg.style.width = "100%"; svg.style.height = "auto"; }
+  } catch (e) { box.innerHTML = `<p class="msg err">This chart could not be drawn: ${esc(e.message)}</p>`; }
+}
+/* Hide chart labels: "all" keeps them, "none" hides them, "main" keeps the 5 biggest,
+   "nooverlap" keeps the biggest first and hides any label that would cover one already kept. */
+function tidyLabels(boxId, ranked, mode) {
+  const svg = $("#" + boxId + " svg"); if (!svg) return;
+  const rank = new Map(ranked.map((v, i) => [v, i]));
+  /* account names (@…) come last: they give way to the group names */
+  const rk = t => { const v = t.textContent.trim(); return rank.has(v) ? rank.get(v) : v.startsWith("@") ? 1e6 : -1; };
+  const texts = [...svg.querySelectorAll("text")].filter(t => rk(t) >= 0);
+  texts.sort((a, b) => rk(a) - rk(b));
+  const kept = [];
+  texts.forEach(t => {
+    const r = rk(t);
+    let hide = mode === "none" || (mode === "main" && r >= 5 && r < 1e6);
+    if (!hide && mode !== "all") { const b = t.getBoundingClientRect(); if (b.width && kept.some(k => !(b.right < k.left - 2 || b.left > k.right + 2 || b.bottom < k.top - 1 || b.top > k.bottom + 1))) hide = mode === "nooverlap"; if (!hide && b.width) kept.push(b); }
+    t.classList.toggle("lab-hidden", hide);
+  });
+}
+function drawAlluvial() {
+  /* Like RAWGraphs: room for every label. The chart grows taller with the number of categories,
+     long labels are shortened (the key shows them in full), nodes are sorted by size. */
+  const top = topAccounts(12), FULL = new Map(), cut = t => { const s = t.length > 58 ? t.slice(0, 56).trim() + "…" : t; FULL.set(s, t); return s; };
+  const LK = opt.alLeft === "author" ? "Account" : "Type of actor", PK = "Position";
+  const rows = ROWS.map(r => ({ _r: r, [LK]: cut(opt.alLeft === "author" ? (top.has(r.author) ? "@" + r.author : "Other accounts") : r.actor_type), [PK]: cut(r.position), engagement: r.engagement }));
+  const L = uniq(rows, LK), N = uniq(rows, PK);
+  const cmap = colourMap([...new Set([...L, ...N])]);
+  const mapping = { steps: { value: [LK, PK] } };
+  if (opt.alSize === "engagement") mapping.size = { value: "engagement", config: { aggregation: "sum" } };
+  const nums = opt.alNums === "on", lineH = nums ? 30 : 16, gap = { compact: lineH, comfortable: lineH + 8, roomy: lineH + 20 }[opt.alGap] || lineH + 8;
+  const most = Math.max(L.length, N.length), H = Math.max(440, Math.round(most * gap * 1.35 + 80));
+  render("alluvial", rawcharts.alluvialdiagram, rows, { [LK]: "string", [PK]: "string", engagement: "number" }, mapping,
+    { colorScale: { scaleType: "ordinal", interpolator: "interpolateSpectral", userScaleValues: [...L.map(v => ({ domain: LK + " - " + v, range: cmap[v] })), ...N.map(v => ({ domain: PK + " - " + v, range: cmap[v] }))] },
+      height: H, showValues: nums, linksOpacity: 0.45, linksBlendMode: "multiply", nodesWidth: 10, nodesPadding: gap, sortNodesBy: "sizeDescending", verticalAlignment: "Top",
+      marginTop: 28, marginBottom: 12, marginLeft: 46, marginRight: 34 });
+  key("alluvial", cmap);
+  /* hover: the full labels, the size, and up to three example posts */
+  const ex = list => [...new Map([...list].sort((a, b) => b._r.engagement - a._r.engagement).map(x => [x._r.body, x])).values()].slice(0, 3).map(x => "• " + (x._r.body || "").replace(/\s+/g, " ").slice(0, 160) + ((x._r.body || "").length > 160 ? "…" : "")).join("\n");
+  const unit = opt.alSize === "engagement" ? "engagement" : "posts", sumOf = list => list.reduce((t, x) => t + (opt.alSize === "engagement" ? x.engagement : 1), 0);
+  $$("#alluvial svg path, #alluvial svg rect").forEach(el => {
+    const d = el.__data__; if (!d) return;
+    if (d.source && d.target) {
+      const a = d.source.name, b = d.target.name, list = rows.filter(r => r[LK] === a && r[PK] === b);
+      el.dataset.tip = `${FULL.get(a) || a}  →  ${FULL.get(b) || b}\n${fmt(sumOf(list))} ${unit}\n${ex(list)}`;
+    } else if (d.name !== undefined) {
+      const list = rows.filter(r => r[LK] === d.name || r[PK] === d.name);
+      el.dataset.tip = `${FULL.get(d.name) || d.name}\n${fmt(sumOf(list))} ${unit}\n${ex(list)}`;
+    }
+  });
+  { const per = new Map(); rows.forEach(r => { const k = r[LK] + "→" + r[PK]; per.set(k, (per.get(k) || 0) + (opt.alSize === "engagement" ? r.engagement : 1)); });
+    const top = [...per.entries()].sort((a, b) => b[1] - a[1])[0], total = [...per.values()].reduce((a, b) => a + b, 0);
+    $("#alNote").innerHTML = `Band thickness: ${opt.alSize === "engagement" ? "engagement" : "number of posts"}. The thickest band, ${esc(top[0].replace("→", " → "))}, stands for ${fmt(top[1])} of ${fmt(total)} ${opt.alSize === "engagement" ? "engagement in total" : "posts"}. Hover over a band to see its full labels and example posts.`; }
+}
+function drawPacking() {
+  const top = topAccounts(40), g = opt.cpGroup;
+  const named = topAccounts(10);
+  const rows = ROWS.map(r => ({ group: r[g], account: top.has(r.author) ? "@" + r.author : "Other accounts", name: named.has(r.author) ? "@" + r.author : "", engagement: r.engagement }));
+  const G = uniq(rows, "group"), cmap = colourMap(G);
+  render("packing", rawcharts.circlepacking, rows, { group: "string", account: "string", name: "string", engagement: "number" },
+    { hierarchy: { value: ["group", "account"] }, size: { value: "engagement", config: { aggregation: "sum" } }, color: { value: "group", config: { aggregation: "csvDistinct" } }, label: { value: ["name"], config: { aggregation: ["csvDistinct"] } } },
+    { colorScale: scale(G, cmap), showHierarchyLabels: true, showLegend: false, autoHideLabels: true, padding: { compact: 1, comfortable: 3, roomy: 8 }[opt.cpGap], marginTop: 20, marginRight: 20, marginBottom: 20, marginLeft: 20 });
+  key("packing", cmap);
+  /* bring the group names (actor types or positions) to the front, larger and with a white halo */
+  const svg = $("#packing svg");
+  if (svg) {
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    let host = null;
+    [...svg.querySelectorAll("g[id] > text")].forEach(t => {
+      const name = t.textContent.trim(); if (!G.includes(name)) return;
+      const m = /translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(t.parentElement.getAttribute("transform") || "") || [0, 0, 0];
+      const c = t.cloneNode(true);
+      c.setAttribute("x", +m[1] + (+t.getAttribute("x") || 0)); c.setAttribute("y", +m[2] + (+t.getAttribute("y") || 0) + 2);
+      c.setAttribute("font-size", "13"); c.setAttribute("font-weight", "600"); c.setAttribute("fill", "#1B2326");
+      c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "4"); c.setAttribute("paint-order", "stroke"); c.setAttribute("stroke-linejoin", "round");
+      host = host || t.parentElement.parentElement; layer.appendChild(c); t.remove();
+    });
+    if (host) host.appendChild(layer);
+  }
+  tidyLabels("packing", G, opt.cpLabels);
+  {
+    /* the biggest filled circle is the account (or "Other accounts") with the most engagement */
+    const radii = svg ? [...svg.querySelectorAll("path")].filter(p => p.getAttribute("fill") && p.getAttribute("fill") !== "none")
+      .map(p => parseFloat((p.getAttribute("d").match(/^M0,([\d.]+)/) || [])[1])).filter(r => r > 0) : [];
+    const sums = new Map(); rows.forEach(r => { const k = r.group + "|" + r.account; sums.set(k, (sums.get(k) || 0) + r.engagement); });
+    const leaves = radii.length && sums.size ? [{ v: Math.max(...sums.values()), r: Math.max(...radii) }] : [];
+    if (leaves.length && leaves[0].v > 0) {
+      const big = leaves[0], k = measure("packing");
+      const refs = [nice(big.v), nice(big.v / 5), nice(big.v / 25)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+      sizeKey("packing", "Circle size: engagement of the account", refs.map(v => ({ r: Math.min(40, big.r * Math.sqrt(v / big.v) * k), label: fmt(v) })),
+        "Engagement = likes + reposts + replies + quotes + views of all the account's posts. The area of a circle grows with engagement.");
+    }
+  }
+}
+const TSRC = {
+  bump: ["Bump chart", "https://www.rawgraphs.io/learning/how-to-make-a-bump-chart", "bumpchart"],
+  line: ["Line graph", "https://www.rawgraphs.io/learning/how-to-make-a-line-chart", "linechart"],
+  bar: ["Bar chart", "https://www.rawgraphs.io/learning/how-to-make-a-barchart", "barchart"],
+  beeswarm: ["Beeswarm", "https://www.rawgraphs.io/learning/how-to-make-a-beeswarm-plot", "beeswarm"],
+};
+function drawBump() {
+  const k = opt.bcPeriod, T = opt.tType, src = TSRC[T], M = opt.tSize === "engagement" ? "engagement" : "posts";
+  $("#tSrc").innerHTML = `${src[0]} by <a href="${src[1]}" target="_blank" rel="noopener">RAWGraphs</a> · <a href="https://github.com/rawgraphs/rawgraphs-charts/tree/master/src/${src[2]}" target="_blank" rel="noopener">code on GitHub</a>`;
+  $("#bsCtl").hidden = T !== "beeswarm"; $("#tSizeCtl").hidden = T === "beeswarm";
+  const dated = ROWS.filter(r => r[k]);
+  if (!dated.length) { $("#bump").innerHTML = '<p class="msg err">Your file has no dates, so this graph cannot be drawn.</p>'; $("#key-bump").innerHTML = ""; return; }
+  if (new Set(dated.map(r => r[k])).size < 2 && T !== "beeswarm") { $("#bump").innerHTML = `<p class="msg err">All your posts fall in one ${k}. Choose a shorter period to see change over time.</p>`; $("#key-bump").innerHTML = ""; return; }
+  const N = uniq(dated, "position"), cmap = colourMap(N), gap = opt.tGap;
+  const lab = p => k === "year" ? p.slice(0, 4) : k === "month" ? p.slice(0, 7) : p;
+  /* one row per period and position, with the number of posts or their engagement */
+  const agg = new Map(); dated.forEach(r => { const key = r[k] + "|" + r.position; agg.set(key, (agg.get(key) || 0) + (M === "engagement" ? r.engagement : 1)); });
+  const A = [...agg.entries()].map(([key, n]) => { const [period, position] = key.split("|"); return { period, position, [M]: n }; });
+  const types = { period: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", [M]: "number" };
+  const vo = { colorScale: scale(N, cmap), showLegend: false };
+  if (T === "bump") render("bump", rawcharts.bumpchart, A, types, { x: { value: "period" }, streams: { value: "position" }, size: { value: M, config: { aggregation: "sum" } } },
+    { ...vo, streamsPadding: { compact: 1, comfortable: 4, roomy: 10 }[gap], interpolation: "curveBumpX", marginTop: 20, marginRight: 10, marginBottom: 20, marginLeft: 10 });
+  else if (T === "line") render("bump", rawcharts.linechart, A, types, { x: { value: "period" }, y: { value: M, config: { aggregation: "sum" } }, lines: { value: "position" }, color: { value: "position", config: { aggregation: "csvDistinct" } } }, vo);
+  else if (T === "bar") {
+    /* one stacked bar per period: each position is a slice of the bar */
+    const W = new Map(); A.forEach(a => { const r = W.get(a.period) || Object.fromEntries([["period", lab(a.period)], ...N.map(n => [n, 0])]); r[a.position] = a[M]; W.set(a.period, r); });
+    const wide = [...W.keys()].sort().map(p => W.get(p));
+    render("bump", rawcharts.barchartstacked, wide, { period: "string", ...Object.fromEntries(N.map(n => [n, "number"])) },
+      { stacks: { value: "period" }, bars: { value: N, config: { aggregation: N.map(() => "sum") } } }, { ...vo, SortXAxisBy: "Original", barsPadding: { compact: 0.05, comfortable: 0.2, roomy: 0.4 }[gap] });
+  }
+  else {
+    /* beeswarm, as in RAWGraphs: one dot per post, on its date; group by any column; size by any number */
+    const G = $("#bsGroup").value || "", S = $("#bsSize").value || "engagement";
+    const val = r => S === "engagement" ? r.engagement : S === "followers" ? (r.followers || 0) : (+String((r._raw || {})[S] ?? "").replace(/[, ]/g, "") || 0);
+    const grp = r => !G ? "" : G === "actor_type" ? r.actor_type : G === "position" ? r.position : String((r._raw || {})[G] ?? "").trim() || "(empty)";
+    const pts = dated.filter(r => r.day).map(r => ({ date: r.day, position: r.position, group: grp(r), size: val(r) })).sort((a, b) => b.size - a.size).slice(0, 2500);
+    const groups = G ? new Set(pts.map(b => b.group)).size : 1;
+    const map = { xValue: { value: "date" }, size: { value: "size" }, color: { value: "position", config: { aggregation: "csvDistinct" } } };
+    if (G) map.series = { value: "group" };
+    render("bump", rawcharts.beeswarm, pts, { date: { type: "date", dateFormat: "YYYY-MM-DD" }, position: "string", group: "string", size: "number" }, map,
+      { ...vo, height: Math.max(420, groups * 150 + 60), minDiameter: 1, maxDiameter: 20, nodePadding: { compact: 0.5, comfortable: 1.5, roomy: 4 }[gap], forceOnlyY: true, marginTop: 10, marginRight: 50, marginBottom: 50, marginLeft: 50 });
+    key("bump", cmap);
+    const mx = Math.max(...pts.map(p => p.size), 0), sc = measure("bump"), name = $("#bsSize").selectedOptions[0]?.textContent.toLowerCase() || "engagement";
+    const refs = [nice(mx), nice(mx / 10)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    sizeKey("bump", "Dot size: " + name, refs.map(v => ({ r: Math.max(1, 10 * Math.sqrt(v / mx) * sc), label: fmt(v) })),
+      `Each dot is one post, placed on its date${G ? ", in rows by " + esc($("#bsGroup").selectedOptions[0].textContent.toLowerCase()) : ""}.${pts.length >= 2500 ? " Only the 2,500 biggest posts are shown." : ""}`);
+    return;
+  }
+  key("bump", cmap);
+  const unit = M === "engagement" ? "engagement" : "posts";
+  const topA = A.reduce((a, b) => b[M] > a[M] ? b : a, A[0]);
+  if (T === "bump") sizeKey("bump", `Stream thickness: ${unit} per ${k}`, [], `The thickest point is ${fmt(topA[M])} ${unit}: ${esc(topA.position)}, ${esc(lab(topA.period))}. Streams are ranked by size in each ${k}: the biggest is on top.`);
+  else sizeKey("bump", `${T === "line" ? "Height of a line" : "Height of a slice"}: ${unit} per ${k}`, [], `The highest value is ${fmt(topA[M])} ${unit}: ${esc(topA.position)}, ${esc(lab(topA.period))}.`);
+  if (T === "bump" || T === "line") tidyLabels("bump", N, opt.tLabels);
+}
+/* beeswarm menus: any column with a few distinct values can group the dots; any numeric column can size them */
+function fillBeeswarmMenus() {
+  const raw = ROWS.slice(0, 2000).map(r => r._raw || {}), cols = Object.keys(raw[0] || {});
+  const skip = /^(body|text|full_text|post link|author link|link|url|id|date|timestamp|created_at|actor|position)$/i;
+  const groupCols = cols.filter(c => !skip.test(c)).filter(c => { const n = new Set(raw.map(r => String(r[c] ?? "").trim()).filter(Boolean)).size; return n >= 2 && n <= 25; });
+  const numCols = cols.filter(c => !skip.test(c) && !/engagement|followers/i.test(c)).filter(c => raw.filter(r => String(r[c] ?? "").trim() !== "").every(r => !isNaN(+String(r[c]).replace(/[, ]/g, ""))) && raw.some(r => +r[c] > 0));
+  const g = $("#bsGroup"), sz = $("#bsSize"), gv = g.value, sv = sz.value;
+  g.innerHTML = `<option value="">None</option><option value="actor_type">Type of actor</option><option value="position">Position</option>` + groupCols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  sz.innerHTML = `<option value="engagement">Engagement</option><option value="followers">Followers</option>` + numCols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  if ([...g.options].some(o => o.value === gv)) g.value = gv; if ([...sz.options].some(o => o.value === sv)) sz.value = sv;
+}
+$("#bsGroup").onchange = () => drawBump(); $("#bsSize").onchange = () => drawBump();
+/* Louvain community detection (Blondel et al. 2008): move each node to the neighbouring community
+   that raises modularity most, then merge communities into single nodes and repeat. */
+function louvain(n, links) {
+  let comm = Array.from({ length: n }, (_, i) => i), nodesOf = comm.map(i => [i]);
+  let E = links.map(l => [l.s, l.t, l.w]), size = n;
+  for (let level = 0; level < 5; level++) {
+    const adj = Array.from({ length: size }, () => new Map()), deg = new Array(size).fill(0); let m2 = 0;
+    E.forEach(([a, b, w]) => { adj[a].set(b, (adj[a].get(b) || 0) + w); adj[b].set(a, (adj[b].get(a) || 0) + w); deg[a] += w; deg[b] += w; m2 += 2 * w; });
+    if (!m2) break;
+    const c = Array.from({ length: size }, (_, i) => i), tot = deg.slice();
+    let moved = true, any = false, pass = 0;
+    while (moved && pass++ < 20) {
+      moved = false;
+      for (let i = 0; i < size; i++) {
+        const ci = c[i], kin = new Map();
+        adj[i].forEach((w, j) => { if (j !== i) kin.set(c[j], (kin.get(c[j]) || 0) + w); });
+        tot[ci] -= deg[i];
+        let best = ci, gain = (kin.get(ci) || 0) - tot[ci] * deg[i] / m2;
+        kin.forEach((w, cj) => { const g = w - tot[cj] * deg[i] / m2; if (g > gain + 1e-12) { gain = g; best = cj; } });
+        tot[best] += deg[i]; if (best !== ci) { c[i] = best; moved = true; any = true; }
+      }
+    }
+    if (!any) break;
+    const ids = [...new Set(c)], re = new Map(ids.map((x, k) => [x, k]));
+    const next = ids.map(() => []); nodesOf.forEach((members, i) => next[re.get(c[i])].push(...members));
+    const EM = new Map(); E.forEach(([a, b, w]) => { const x = re.get(c[a]), y = re.get(c[b]); if (x === y) return; const key = x < y ? x + "|" + y : y + "|" + x; EM.set(key, (EM.get(key) || 0) + w); });
+    E = [...EM.entries()].map(([key, w]) => { const [x, y] = key.split("|").map(Number); return [x, y, w]; });
+    nodesOf = next; size = ids.length;
+  }
+  const out = new Array(n); nodesOf.forEach((members, k) => members.forEach(i => out[i] = k)); return out;
+}
+
+/* ---------- network: accounts linked by replies and mentions ---------- */
+function drawNetwork() {
+  const box = $("#network"), mode = (a, k) => { const c = new Map(); a.forEach(r => c.set(r[k], (c.get(r[k]) || 0) + 1)); return [...c.entries()].sort((x, y) => y[1] - x[1])[0][0]; };
+  const by = new Map(); ROWS.forEach(r => { const k = r.author.toLowerCase(); if (!by.has(k)) by.set(k, []); by.get(k).push(r); });
+  const E = new Map(), deg = new Map(), add = (a, b) => { if (!a || !b || a === b) return; const k = a < b ? a + "|" + b : b + "|" + a; E.set(k, (E.get(k) || 0) + 1); deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1); };
+  ROWS.forEach(r => { const a = r.author.toLowerCase(), t = new Set((r.body.match(/@(\w{1,15})/g) || []).map(x => x.slice(1).toLowerCase())); if (r.reply_to) t.add(r.reply_to.toLowerCase()); t.forEach(b => add(a, b)); });
+  if (!E.size) { box.innerHTML = '<p class="msg err">No replies or mentions between accounts were found in your file, so there is no network to draw.</p>'; $("#key-network").innerHTML = ""; $("#nwNote").textContent = ""; return; }
+  const keep = new Set([...deg.entries()].sort((x, y) => y[1] - x[1]).slice(0, 120).map(x => x[0]));
+  const N = [...keep].map(id => { const rs = by.get(id) || []; return { id, name: rs.length ? rs[0].author : id, post: rs.length ? [...rs].sort((a, b) => b.engagement - a.engagement)[0] : null, cat: rs.length ? mode(rs, opt.nwColor) : "Not in your data", pos: rs.length ? mode(rs, "position") : "Not in your data", size: rs.length ? (opt.nwSize === "followers" ? Math.max(...rs.map(r => r.followers || 0)) : rs.reduce((s, r) => s + r.engagement, 0)) : 0 }; });
+  const idx = new Map(N.map((n, i) => [n.id, i]));
+  const L = [...E.entries()].map(([k, w]) => { const [a, b] = k.split("|"); return { s: idx.get(a), t: idx.get(b), w }; }).filter(l => l.s !== undefined && l.t !== undefined);
+  /* communities: number them by size, biggest first */
+  const cm = louvain(N.length, L), csize = new Map(); cm.forEach(x => csize.set(x, (csize.get(x) || 0) + 1));
+  const crank = new Map([...csize.entries()].sort((a, b) => b[1] - a[1]).map(([x], r) => [x, r]));
+  N.forEach((nd, i) => { nd.comm = crank.get(cm[i]); });
+  /* for each community: how many accounts, and the share of each position */
+  const COM = new Map(); N.forEach(nd => { const c = COM.get(nd.comm) || { n: 0, pos: new Map() }; c.n++; c.pos.set(nd.pos, (c.pos.get(nd.pos) || 0) + 1); COM.set(nd.comm, c); });
+  const shares = c => [...c.pos.entries()].sort((a, b) => b[1] - a[1]).map(([p, k]) => [p, Math.round(100 * k / c.n)]);
+  const comLine = i => { const c = COM.get(i); return `Community ${i + 1} (${c.n} accounts): ` + shares(c).slice(0, 3).map(([p, v]) => `${v}% ${p}`).join(", "); };
+  const rep0 = { compact: 600, comfortable: 900, roomy: 1700 }[opt.nwGap], len0 = { compact: 45, comfortable: 60, roomy: 85 }[opt.nwGap];
+  /* simple force layout: repel all nodes, pull linked nodes together, keep everything near the centre */
+  const W = Math.max(560, Math.min(1000, box.clientWidth - 30)), H = Math.round(W * 0.68), cx = W / 2, cy = H / 2;
+  const maxS = Math.max(1, ...N.map(n => n.size)), rad = n => 3 + 17 * Math.sqrt(n.size / maxS);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  N.forEach(n => { n.x = cx + (rnd() - .5) * W * .6; n.y = cy + (rnd() - .5) * H * .6; n.r = rad(n); });
+  for (let it = 0; it < 320; it++) {
+    const a = 1 - it / 320;
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const p = N[i], q = N[j]; let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy + .01, d = Math.sqrt(d2);
+      const f = ((p.comm === q.comm ? rep0 : rep0 * 1.8) / d2 + (d < p.r + q.r + 4 ? (p.r + q.r + 4 - d) * .5 : 0)) * a; dx /= d; dy /= d;
+      p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f;
+    }
+    L.forEach(l => { const p = N[l.s], q = N[l.t], dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - len0) * .02 * a; p.x += dx / d * f; p.y += dy / d * f; q.x -= dx / d * f; q.y -= dy / d * f; });
+    N.forEach(n => { n.x += (cx - n.x) * .012 * a; n.y += (cy - n.y) * .012 * a; });
+    { const cen = new Map(); N.forEach(n => { const c = cen.get(n.comm) || { x: 0, y: 0, k: 0 }; c.x += n.x; c.y += n.y; c.k++; cen.set(n.comm, c); });
+      N.forEach(n => { const c = cen.get(n.comm); n.x += (c.x / c.k - n.x) * .03 * a; n.y += (c.y / c.k - n.y) * .03 * a; }); }
+  }
+  const xs = N.map(n => n.x), ys = N.map(n => n.y), pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((W - 2 * pad) / ((x1 - x0) || 1), (H - 2 * pad) / ((y1 - y0) || 1)), X = x => pad + (x - x0) * sc + ((W - 2 * pad) - (x1 - x0) * sc) / 2, Y = y => pad + (y - y0) * sc + ((H - 2 * pad) - (y1 - y0) * sc) / 2;
+  const cats = uniq(N, "cat"), cmap = colourMap(cats); if (cmap["Not in your data"]) cmap["Not in your data"] = "#C4CBCC";
+  const order = [...N].sort((a, b) => b.size - a.size), maxW = Math.max(...L.map(l => l.w));
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:#fff" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#8A9A9E" stroke-opacity=".35">${L.map(l => `<line x1="${X(N[l.s].x).toFixed(1)}" y1="${Y(N[l.s].y).toFixed(1)}" x2="${X(N[l.t].x).toFixed(1)}" y2="${Y(N[l.t].y).toFixed(1)}" stroke-width="${(0.6 + 2.4 * l.w / maxW).toFixed(2)}"/>`).join("")}</g>
+    <g>${order.slice().reverse().map(n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.r.toFixed(1)}" fill="${cmap[n.cat]}" stroke="#fff" stroke-width="1.2"><title>@${esc(n.name)} · ${esc(n.cat)}\n${n.post ? esc("“" + String(n.post.body || "").replace(/\s+/g, " ").slice(0, 240) + ((n.post.body || "").length > 240 ? "…" : "") + "”" + (n.post.day ? " (" + n.post.day + ")" : "")) + "\n" : "Mentioned, but did not post in your data.\n"}${esc(comLine(n.comm))}</title></circle>`).join("")}</g>
+    <g font-size="11" fill="#1B2326" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${order.slice(0, 40).map(n => `<text x="${X(n.x).toFixed(1)}" y="${(Y(n.y) - n.r - 3).toFixed(1)}">@${esc(n.name)}</text>`).join("")}</g>
+    <g font-size="15" font-weight="700" fill="#2F555D" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">${[...COM.keys()].filter(i => COM.get(i).n >= 2).slice(0, 8).map(i => { const M = N.filter(nd => nd.comm === i); const x = M.reduce((t, nd) => t + X(nd.x), 0) / M.length, y = Math.min(...M.map(nd => Y(nd.y) - nd.r)) - 6; return `<text x="${x.toFixed(1)}" y="${Math.max(14, y).toFixed(1)}">${i + 1}</text>`; }).join("")}</g></svg>`;
+  key("network", Object.fromEntries(cats.map(cc => [cc, cmap[cc]])));
+  /* communities and the positions they gather around */
+  const comIds = [...COM.keys()].sort((a, b) => a - b).filter(i => COM.get(i).n >= 2).slice(0, 8);
+  $("#key-network").insertAdjacentHTML("beforeend", `<div class="skey"><div class="skt">Communities</div>
+    <p style="margin:0 0 6px">Accounts are grouped into communities (Louvain method): those that reply to and mention each other most sit together. ${opt.nwColor === "position" ? "Colours show positions, so a community mostly in one colour forms around that position." : ""}</p>
+    ${comIds.map(i => { const top = shares(COM.get(i))[0]; return `<p style="margin:4px 0 0"><b>${i + 1}</b> · ${COM.get(i).n} accounts · ${top[1]}% ${esc(top[0])}</p>`; }).join("")}</div>`);
+  tidyLabels("network", order.map(n => "@" + n.name), opt.nwLabels);
+  { const k = measure("network"), refs = [nice(maxS), nice(maxS / 10)].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    sizeKey("network", "Circle size: " + (opt.nwSize === "followers" ? "followers" : "engagement"), refs.map(v => ({ r: Math.min(40, (3 + 17 * Math.sqrt(v / maxS)) * k), label: fmt(v) })),
+      "Line thickness: how often two accounts reply to or mention each other."); }
+  $("#nwNote").textContent = `${N.length} accounts and ${L.length} links${deg.size > N.length ? ` (the ${N.length} most connected of ${deg.size} accounts)` : ""}. Grey circles are accounts that were mentioned but did not post in your data.`;
+}
+function drawAll() { if (!ROWS.length) return; fillBeeswarmMenus(); drawAlluvial(); drawPacking(); drawBump(); drawNetwork(); }
+$$("[data-opt]").forEach(seg => {
+  const name = seg.dataset.opt;
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => { opt[name] = b.dataset.v; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
+});
+$("#palette").onchange = () => { opt.palette = $("#palette").value; store.set("vizPalette", opt.palette); drawAll(); };
+$$("[data-svg]").forEach(b => b.onclick = () => { const s = $("#" + b.dataset.svg + " svg"); if (!s) return LAB.toast("Upload your file first."); download(b.dataset.svg + ".svg", clean(s), "image/svg+xml"); });
+/* describe what a chart shape stands for, from the data the chart attached to it (for tooltips in exported reports) */
+function describe(d) {
+  if (!d || typeof d !== "object") return "";
+  const num = x => typeof x === "number" ? Math.round(x).toLocaleString("en-US") : x;
+  if (d.source && d.target) return `${d.source.name ?? d.source.id ?? ""} → ${d.target.name ?? d.target.id ?? ""}: ${num(d.value)}`;
+  if (d.data && d.data.data !== undefined) { const path = d.ancestors ? d.ancestors().map(a => a.data && a.data[0]).filter(x => typeof x === "string").reverse().join(" › ") : ""; return `${path || ""}${d.value != null ? ": " + num(d.value) : ""}`; }
+  if (d.name !== undefined) return `${d.name}${d.value != null ? ": " + num(d.value) : ""}`;
+  const parts = Object.entries(d.data && typeof d.data === "object" ? d.data : d).filter(([k, x]) => ["string", "number"].includes(typeof x) && !/^(x|y|x0|x1|y0|y1|index|depth|height|r|vx|vy)$/.test(k)).slice(0, 4).map(([k, x]) => `${k}: ${x instanceof Date ? x.toISOString().slice(0, 10) : num(x)}`);
+  return parts.join(" · ");
+}
+const clean = s => { const c = s.cloneNode(true);
+  const O = [...s.querySelectorAll("path,rect,circle,line")], C = [...c.querySelectorAll("path,rect,circle,line")];
+  O.forEach((el, i) => { if (!C[i] || C[i].querySelector("title") || C[i].hasAttribute("data-tip")) return; const t = describe(el.__data__); if (t) { const tt = document.createElementNS("http://www.w3.org/2000/svg", "title"); tt.textContent = t; C[i].appendChild(tt); } });
+  c.querySelectorAll("text.lab-hidden").forEach(t => t.remove()); c.querySelectorAll("text").forEach(t => t.setAttribute("font-family", "National Book, National, sans-serif")); return new XMLSerializer().serializeToString(c); };
+const REP_TITLES = { network: () => `Who talks to whom (network, coloured by ${opt.nwColor === "position" ? "position" : "type of actor"})`, alluvial: () => "Actor types and positions (alluvial diagram)", packing: () => `Engagement by ${opt.cpGroup === "position" ? "position" : "type of actor"} (circle packing)`, bump: () => `Positions over time, per ${opt.bcPeriod} (${TSRC[opt.tType][0].toLowerCase()})` };
+$$("[data-rep]").forEach(b => b.onclick = () => {
+  const id = b.dataset.rep, s = $("#" + id + " svg"); if (!s) return LAB.toast("Upload your file first.");
+  const keyList = $$(`#key-${id} label`).map(l => ({ c: l.querySelector("input").value, t: l.textContent.trim() }));
+  const list = store.get("reportCharts", []);
+  if (list.length >= 6) return LAB.toast("Your report already has 6 charts. Remove one on the Report page first.");
+  list.push({ id: Date.now().toString(36), title: REP_TITLES[id](), svg: clean(s), key: keyList, note: "" });
+  if (!store.set("reportCharts", list)) return LAB.toast("This chart is too big to keep. Download it instead.");
+  LAB.toast("Added to your report");
+});
+/* hover details on the charts, from the data each shape stands for */
+const tipEl = document.createElement("div"); tipEl.id = "chartTip"; document.body.appendChild(tipEl);
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest && e.target.closest(".chartbox svg path, .chartbox svg rect, .chartbox svg circle");
+  let txt = "";
+  if (el) { const ti = el.querySelector("title"); txt = el.dataset.tip || (ti && ti.textContent) || describe(el.__data__); }
+  if (!txt) { tipEl.style.display = "none"; return; }
+  tipEl.textContent = txt; tipEl.style.display = "block";
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; tipEl.style.top = (e.clientY + 14) + "px";
+});
+document.addEventListener("scroll", () => { tipEl.style.display = "none"; }, true);
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 300); });
+
+/* ---------- chatbot requests ---------- */
+const VP = [
+`I attached a CSV of social media posts that I classified, with the columns author, Actor, Position and date. Make a stacked bar chart: one bar per type of actor (Actor), split by Position, showing the number of posts. Write the number of posts the chart is based on in the title. Label both axes, and give me the chart as an image I can download.`,
+`I attached a CSV of social media posts that I classified, with the columns author, Actor, Position and engagement. Make a horizontal bar chart of the 15 accounts with the most total engagement, coloured by their Actor type. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+`I attached a CSV of social media posts that I classified, with a date column and a Position column. Make a line chart with one line per position, showing the number of posts per month. Mark the three biggest peaks and list their dates. Write the number of posts the chart is based on in the title, and give me the chart as an image I can download.`,
+];
+$("#vp").value = VP[0];
+$$("#vpPick button").forEach(b => b.onclick = () => { $$("#vpPick button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#vp").value = VP[+b.dataset.v]; });
+/* reopen the last classified file loaded in this browser (also kept in saved work files) */
+LAB.idbGet("classified").then(cl => {
+  if (!cl || !cl.rows || !cl.rows.length || ROWS.length) return;
+  try { ROWS = normalise(cl.rows); $("#visualise-msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Your CSV is loaded: ${ROWS.length.toLocaleString("en-US")} posts</b> from ${esc(cl.name || "your file")}.</span></span>`; drawAll(); } catch {}
+}).catch(() => {});
+if (store.get("demoKind", "") === "venezuela" && !ROWS.length) {
+  ROWS = normalise(LAB_DEMO.classified());
+  $("#visualise-msg").innerHTML = `<span class="loaded">${UI.icon("check", 24)}<span><b>Demo file loaded: ${ROWS.length} classified posts</b> (invented, Venezuela case).</span></span>`;
+  setTimeout(drawAll, 50);
+}
+$("#copyVp").onclick = () => copy($("#vp").value, "Request copied");
+
+})();
+/* ---------- report.html ---------- */
+(() => {
+
+"use strict";
+const { $, $$, esc, store } = LAB;
+const c = LAB.curCase();
+function query() {
+  const conf = store.get("confirmed", []).filter(q => !c || !q.caseId || q.caseId === c.id).map(q => q.query);
+  if (conf.length) return conf.join("\n\n");
+  return c ? (store.get("master:" + c.id, "") || store.get("master3:" + c.id, "") || c.master || "") : "";
+}
+function finalList() {
+  const pasted = (store.get("f:chatList", "") || "").trim();
+  if (pasted) return pasted.replace(/^FINAL LIST\s*\n?/i, "");
+  const codeVals = k => [...new Set(Object.values(store.get("codes", {})).map(x => (x[k] || "").trim()).filter(Boolean))];
+  return [codeVals("Actor").length ? "Actor types:\n" + codeVals("Actor").map(v => "- " + v).join("\n") : "", codeVals("Position").length ? "Positions:\n" + codeVals("Position").map(v => "- " + v).join("\n") : ""].filter(Boolean).join("\n\n");
+}
+function auto() {
+  const P = LAB.posts();
+  const dates = P.map(p => p.date).filter(d => /^\d{4}-/.test(d)).sort();
+  return {
+    v_title: c ? `Online positions on ${c.short}` : "",
+    v_case: c ? `${c.title}\n${c.summary}` : "",
+    v_rq: c ? c.rq : "",
+    v_platform: "X", v_tool: "Zeeschuimer",
+    v_r3: query(),
+    v_r4: P.length ? `${P.length.toLocaleString("en-US")} posts from ${LAB.accounts(P).length.toLocaleString("en-US")} accounts${dates.length ? `, ${dates[0].slice(0, 10)} to ${dates[dates.length - 1].slice(0, 10)}` : ""}.` : "",
+    v_class: [store.get("sampleMethod", null) ? `Sample: ${store.get("sampleMethod")} (${Object.keys(store.get("codes", {})).length} posts coded by hand).` : "",
+      finalList() ? "Final list used to classify all posts:\n" + finalList() : ""].filter(Boolean).join("\n\n"),
+  };
+}
+function fill(force) { Object.entries(auto()).forEach(([k, v]) => { if (v && (force || !store.get("f:" + k))) store.set("f:" + k, v); }); }
+/* platform and tool menus, from the list of platforms and collection tools */
+(() => {
+  const plats = [...new Set(PLATFORM_TOOLS.flatMap(t => t.platform.replace(/\(.*\)/, "").split(/,\s*/).map(x => x.trim()).filter(Boolean)))];
+  $("#plat").innerHTML = plats.map(x => `<option>${esc(x)}</option>`).join("");
+  const tools = pl => PLATFORM_TOOLS.filter(t => t.platform.includes(pl)).map(t => t.tool);
+  const fillTools = () => { const cur = $("#tool").value || store.get("f:v_tool", ""); const T = [...new Set(tools($("#plat").value))]; $("#tool").innerHTML = T.map(x => `<option>${esc(x)}</option>`).join("") || "<option>Other</option>"; if (T.includes(cur)) $("#tool").value = cur; store.set("f:v_tool", $("#tool").value); };
+  $("#plat").addEventListener("change", fillTools);
+  window.__fillTools = fillTools;
+})();
+fill(false);
+LAB.wireSaves();
+window.__fillTools();
+$("#tool").addEventListener("change", () => store.set("f:v_tool", $("#tool").value));
+/* the query, coloured and keyed as on page 3 */
+$("#qcss").textContent = QCOLOR.CSS;
+const qview = () => { $("#qview").innerHTML = $("#r4").value.trim() ? QCOLOR.colorize($("#r4").value.trim(), (c && c.colorGroups) || []) : '<span class="muted">No query yet.</span>'; };
+$("#r4").addEventListener("input", qview); qview();
+$("#refill").onclick = () => { if (confirm("Replace the title and parts 1 to 6 with the information from the earlier steps?")) { fill(true); location.reload(); } };
+
+/* ---------- charts chosen on the Visualise page ---------- */
+const charts = () => store.get("reportCharts", []);
+function renderFigs() {
+  const F = charts();
+  $("#figs").innerHTML = F.map((f, i) => `<div class="fig"><div class="thumb">${f.svg}</div><div>
+    <h3>Figure ${i + 1}. ${esc(f.title)}</h3>
+    <label class="f" for="fn${i}" style="margin-top:0">What does this chart show?</label>
+    <textarea id="fn${i}" data-i="${i}" placeholder="e.g. Most posts against independence come from Australian media accounts.">${esc(f.note || "")}</textarea>
+    <button type="button" class="rm" data-rm="${i}">Remove from report</button></div></div>`).join("");
+  $("#figHint").innerHTML = F.length ? `To add another chart, click <b>Add it to my report</b> under a chart on <a href="#visualise">7 Visualise</a>.` : `No charts yet. On <a href="#visualise">7 Visualise</a>, click <b>Add it to my report</b> under the charts you want to show.`;
+  $$("#figs textarea").forEach(t => t.addEventListener("input", () => { const L = charts(); L[+t.dataset.i].note = t.value; store.set("reportCharts", L); }));
+  $$("#figs [data-rm]").forEach(b => b.onclick = () => { const L = charts(); L.splice(+b.dataset.rm, 1); store.set("reportCharts", L); renderFigs(); });
+}
+renderFigs();
+
+/* ---------- output ---------- */
+const titles = ["Case study", "Research question", "Platform and tool", "Query", "Results: data", "Classification", "Figures and findings", "Limitations"];
+const v = id => ($("#" + id) ? $("#" + id).value.trim() : "");
+const platText = () => `${$("#plat").value} · ${$("#tool").value}${v("r3") ? "\n" + v("r3") : ""}`;
+/* turn plain text into paragraphs, lists ("- item") and small headings ("Label:" on its own line) */
+function rich(s) {
+  if (!s) return `<p style="color:#8A9A9E">Not filled in.</p>`;
+  const out = []; let list = null;
+  s.split("\n").forEach(line => {
+    const l = line.trim();
+    if (/^[-•*]\s+/.test(l)) { if (!list) { list = []; out.push(list); } list.push(l.replace(/^[-•*]\s+/, "")); return; }
+    list = null;
+    if (!l) return;
+    if (/^[^.]{2,60}:$/.test(l)) out.push(`<h3>${esc(l.slice(0, -1))}</h3>`);
+    else out.push(`<p>${esc(l)}</p>`);
+  });
+  return out.map(x => Array.isArray(x) ? `<ul>${x.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : x).join("");
+}
+/* the classification as tables: types of actor, then positions grouped by theme */
+function classTables(s) {
+  if (!s) return rich("");
+  const intro = [], actors = [], pos = []; let theme = "", inList = false;
+  const lines = s.split("\n").map(l => l.trim());
+  lines.forEach((l, i) => {
+    if (!l) return;
+    if (/^final list|^actor types:?$|^positions:?$|^types of actor:?$/i.test(l)) { inList = true; return; }
+    const m = l.replace(/^[-•*]\s+/, "").match(/^(P\d+)[.:)]?\s+(.*)$/);
+    if (m) { pos.push([m[1], m[2], theme]); return; }
+    const nextIsP = (lines.slice(i + 1).find(x => x) || "").match(/^[-•*]?\s*P\d+\b/);
+    if (inList && nextIsP && !pos.length || inList && nextIsP && /^[A-Z][.)]\s|:$/.test(l)) { theme = l.replace(/^[A-Z][.)]\s*/, "").replace(/:$/, ""); return; }
+    if (!inList) { intro.push(l); return; }
+    const a = l.replace(/^[-•*]\s+/, "").match(/^([^(]+?)\s*(?:\((.*)\))?$/);
+    actors.push([a ? a[1] : l, a && a[2] ? a[2] : ""]);
+  });
+  if (!actors.length && !pos.length) return rich(s);
+  const tb = (head, rows) => `<table class="ctab"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  return rich(intro.join("\n")) +
+    (actors.length ? `<h3>Types of actor</h3>` + tb(["Type of actor", "Notes"], actors) : "") +
+    (pos.length ? `<h3>Positions</h3>` + tb(pos.some(p => p[2]) ? ["Code", "Position", "Theme"] : ["Code", "Position"], pos.map(p => p[2] ? p : p.slice(0, 2))) : "");
+}
+function body() {
+  const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const sec = (i, html) => `<h2 id="s${i}"><span class="n">${i}</span>${esc(titles[i - 1])}</h2>${html}`;
+  const figs = charts().map((f, i) => `<div class="figrow" id="fig${i + 1}"><figure>${f.svg}
+      <figcaption><b>Figure ${i + 1}. ${esc(f.title)}.</b></figcaption></figure>
+      <div class="finding">${f.note ? rich(f.note) : `<p style="color:#8A9A9E">No findings written for this figure.</p>`}</div></div>`).join("") || `<p style="color:#8A9A9E">No figures.</p>`;
+  return `<div class="band"></div>
+    <div class="kick">UNHQ E-Analytics 2026 · Social media analysis</div>
+    <h1>${esc(v("rt") || "Social media analysis report")}</h1>
+    <div class="meta">${c ? esc(c.title) + " · " : ""}${date}</div>
+    ${sec(1, rich(v("r1")))}${sec(2, rich(v("r2")))}${sec(3, rich(platText()))}
+    ${sec(4, v("r4") ? QCOLOR.colorize(v("r4"), (c && c.colorGroups) || []) : rich(""))}
+    ${sec(5, rich(v("r5")))}${sec(6, classTables(v("r6")))}${sec(7, figs)}${sec(8, rich(v("fb")))}
+    <div class="foot">Made in the social media lab of the UNHQ E-Analytics 2026 workshop, New York, 1–4 December 2026.</div>`;
+}
+function text() {
+  const parts = [v("r1"), v("r2"), platText(), v("r4"), v("r5"), v("r6"), charts().map((f, i) => `Figure ${i + 1}. ${f.title}\n${f.note || ""}`).join("\n\n"), v("fb")];
+  return [(v("rt") || "Social media analysis report").toUpperCase(), new Date().toISOString().slice(0, 10), "",
+    ...titles.flatMap((t, i) => [`${i + 1}. ${t.toUpperCase()}`, parts[i] || "(not filled in)", ""])].join("\n");
+}
+$("#copy").onclick = () => { LAB.copy(text(), "Report copied"); LAB.done("report.html"); };
+$("#pdf").onclick = () => { $("#printdoc").innerHTML = body(); LAB.done("report.html"); setTimeout(() => window.print(), 150); };
+/* hover details on the figures, as on Visualise */
+const tipEl = document.createElement("div"); tipEl.id = "chartTip"; document.body.appendChild(tipEl);
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest && e.target.closest("#figs svg path, #figs svg rect, #figs svg circle");
+  const ti = el && el.querySelector("title"), txt = el ? (el.getAttribute("data-tip") || (ti && ti.textContent) || "") : "";
+  if (!txt) { tipEl.style.display = "none"; return; }
+  tipEl.textContent = txt; tipEl.style.display = "block";
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; tipEl.style.top = (e.clientY + 14) + "px";
+});
+document.addEventListener("scroll", () => { tipEl.style.display = "none"; }, true);
+/* a standalone web page: same report, with tooltips on the figures */
+$("#html").onclick = () => {
+  const SITE = new URL("../", location.href).href;
+  const css = [...document.styleSheets].flatMap(sh => { try { return [...sh.cssRules]; } catch { return []; } })
+    .filter(r => r.media && r.media.mediaText === "print").flatMap(r => [...r.cssRules]).filter(r => !(r instanceof CSSPageRule) && !/^(html|body)\b/.test(r.selectorText || "")).map(r => r.cssText).join("\n");
+  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(v("rt") || "Social media analysis report")}</title>
+<style>body{margin:0;background:#F6F7F6}${css.replace(/#printdoc/g, "#doc")}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Light"),local("ABCOttoTrial-Light"),url("${SITE}assets/fonts/ABCOtto-Light.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Regular"),local("ABCOttoTrial-Regular"),url("${SITE}assets/fonts/ABCOtto-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Medium"),local("ABCOttoTrial-Medium"),url("${SITE}assets/fonts/ABCOtto-Medium.woff2") format("woff2");font-weight:500 600}
+@font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-SemiBold.woff2") format("woff2");font-weight:500 700}
+@font-face{font-family:"National Book";src:local("Test National Book"),local("TestNational-Book"),url("${SITE}assets/fonts/National-Book.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Quattro";src:url("${SITE}assets/fonts/iAWriterQuattroV.woff2") format("woff2");font-weight:400 700}
+#doc{font-family:"National Book","National",-apple-system,"Helvetica Neue",Arial,sans-serif!important}
+#doc h1,#doc h2,#doc h3,#doc figcaption b{font-family:"ABC Otto","New Spirit",Georgia,serif}
+#doc figure svg text{font-family:"National Book","National","Helvetica Neue",Arial,sans-serif!important}
+
+#doc{display:block;max-width:980px;margin:40px auto;padding:40px 48px;background:#fff;border-radius:12px;font-size:16px;flex:1;min-width:0}
+.layout{display:flex;gap:28px;align-items:flex-start;max-width:1320px;margin:0 auto;padding:0 20px}
+#toc{position:sticky;top:40px;margin-top:40px;width:230px;flex:none;font-family:"National Book","National",-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.35}
+#toc b{display:block;font-family:"ABC Otto","New Spirit",Georgia,serif;font-size:15px;color:#1B2326;margin-bottom:10px}
+#toc a{display:block;color:#364145;text-decoration:none;padding:5px 8px;border-left:2px solid #DADFDF}
+#toc a:hover,#toc a.on{color:#2F555D;border-left-color:#4D97A4;background:#EEF2F2}
+#toc a.sub{padding-left:20px;font-size:13px;color:#566166}
+#toc .n{color:#4D97A4;margin-right:6px}
+@media (max-width:900px){.layout{display:block}#toc{display:none}}
+#doc .figrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start;margin:22px 0 30px}
+#doc .finding{font-size:16px;padding-top:4px}
+@media (max-width:1100px){#doc .figrow{display:block}}
+#doc .ctab{font-size:14px}
+#doc h1{font-size:34px}#doc h2{font-size:21px}#doc figure svg{max-height:none}#doc ul{columns:2}
+${QCOLOR.CSS}
+#tip{position:fixed;pointer-events:none;background:#1B2326;color:#fff;font:14px/1.4 "National Book","National",system-ui,sans-serif;padding:7px 10px;border-radius:7px;max-width:340px;display:none;z-index:9;white-space:pre-line}
+#doc figure svg [data-tip]:hover{opacity:.75;cursor:default}</style></head>
+<body><div class="layout"><nav id="toc"><b>Contents</b>${titles.map((t, i) => `<a href="#s${i + 1}"><span class="n">${i + 1}</span>${esc(t)}</a>` + (i === 6 ? charts().map((f, j) => `<a class="sub" href="#fig${j + 1}">Figure ${j + 1}</a>`).join("") : "")).join("")}</nav><div id="doc">${body()}</div></div><div id="tip"></div>
+<script>(function(){var tip=document.getElementById("tip");document.querySelectorAll("#doc figure svg title").forEach(function(t){var p=t.parentNode;if(!p.hasAttribute("data-tip"))p.setAttribute("data-tip",t.textContent);t.remove();});
+var L=[].slice.call(document.querySelectorAll("#toc a"));function onScroll(){var cur=null;L.forEach(function(a){var t=document.querySelector(a.getAttribute("href"));if(t&&t.getBoundingClientRect().top<120)cur=a;});L.forEach(function(a){a.classList.toggle("on",a===cur);});}document.addEventListener("scroll",onScroll);onScroll();
+document.addEventListener("mousemove",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(!el){tip.style.display="none";return;}tip.textContent=el.getAttribute("data-tip");tip.style.display="block";tip.style.left=Math.min(e.clientX+14,innerWidth-340)+"px";tip.style.top=(e.clientY+14)+"px";});})();<\/script></body></html>`;
+  LAB.download((v("rt") || "Social media analysis report").replace(/[\/\\?%*:|"<>]/g, "-") + ".html", page, "text/html");
+  LAB.done("report.html");
+};
+
+})();
+/* ---------- start ---------- */
+document.getElementById("demoBtn").onclick = () => { if (confirm("Open the demo? Your own work in this browser is kept and comes back when you leave the demo.")) LAB_DEMO.open().catch(e => alert(e.message)); };
+document.getElementById("saveWork").onclick = () => LAB.exportWork();
+document.getElementById("openWork").onchange = e => { const f = e.target.files[0]; if (f && confirm("Open this saved work as a demo? Your own work in this browser is kept and comes back when you leave the demo.")) LAB.importWork(f).catch(err => alert(err.message)); };
+</script>
+</body>
+</html>

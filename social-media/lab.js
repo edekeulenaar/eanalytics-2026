@@ -13,7 +13,7 @@ const LAB = (() => {
   const NS = FAC ? "ea26f-sm:" : "ea26-sm:";
   const store = {
     get(k, d) { try { const v = localStorage.getItem(NS + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch { return false; } },
+    set(k, v) { markDirty(); try { localStorage.setItem(NS + k, JSON.stringify(v)); return true; } catch { return false; } },
     del(k) { try { localStorage.removeItem(NS + k); } catch {} },
   };
 
@@ -26,23 +26,44 @@ const LAB = (() => {
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     });
   }
-  async function idbSet(k, v) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(OS, "readwrite"); t.objectStore(OS).put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
+  async function idbSet(k, v) { markDirty(); const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(OS, "readwrite"); t.objectStore(OS).put(v, k); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
   async function idbGet(k) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(OS, "readonly"); const q = t.objectStore(OS).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 
+  /* ---------- one page ----------
+     index.html holds every step as a section (built by build_lab_onepage.py).
+     When something you do in one section changes what a later section shows,
+     the page reloads at that later section as you scroll to it. */
+  const ONE = Array.isArray(window.LAB_ONEPAGE) ? window.LAB_ONEPAGE : null;
+  /* the step pages now live as sections of index.html */
+  { const pg = location.pathname.split("/").pop(), steps = ["case", "platform", "query", "collect", "read", "label", "visualise", "report"];
+    if (window.LAB_REDIRECT && !ONE && /\/social-media\//.test(location.pathname) && steps.includes(pg.replace(/\.html$/, ""))) location.replace("index.html" + location.search + "#" + pg.replace(/\.html$/, "")); }
+  let gestureAt = 0, gestureSec = -1, dirtyFrom = Infinity;
+  const secIndex = el => { const s = el && el.closest && el.closest("section.pg"); return s ? [...document.querySelectorAll("section.pg")].indexOf(s) : -1; };
+  function markDirty() { if (ONE && Date.now() - gestureAt < 4000 && gestureSec >= 0) dirtyFrom = Math.min(dirtyFrom, gestureSec); }
+  if (ONE) {
+    ["pointerdown", "keydown", "change", "drop"].forEach(t => addEventListener(t, e => { const i = secIndex(e.target); if (i >= 0) { gestureAt = Date.now(); gestureSec = i; } }, true));
+    addEventListener("DOMContentLoaded", () => {
+      const secs = [...document.querySelectorAll("section.pg")];
+      const io = new IntersectionObserver(es => es.forEach(e => { const i = secs.indexOf(e.target);
+        if (e.isIntersecting && i > dirtyFrom) { dirtyFrom = Infinity; history.replaceState(null, "", "#" + e.target.id); location.reload(); } }), { rootMargin: "0px 0px -65% 0px" });
+      secs.forEach(s => io.observe(s));
+    });
+  }
+
   /* ---------- page chrome ---------- */
-  const PAGES = [
+  const PAGES = ONE ? [["#top", "Start", "home"], ...ONE.map(([s, l, i, o]) => ["#" + s, l, i, o ? "off" : undefined]), ["resources.html", "Resources", "book"]] : [
     ["index.html", "Start", "home"], ["case.html", "1 Case", "map"], ["platform.html", "2 Platform", "layers", "off"], ["query.html", "3 Query", "search"],
     ["collect.html", "4 Collect", "download"], ["read.html", "5 Read", "table", "off"], ["label.html", "6 Sample & classify", "tag"],
     ["visualise.html", "7 Visualise", "chart"], ["report.html", "8 Report", "check"], ["resources.html", "Resources", "book"],
   ];
-  const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
+  const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(ONE ? "#" + page.replace(/\.html$/, "") : page); };
   function chrome() {
     const inLab = /\/social-media\//.test(location.pathname);
     const base = inLab ? "" : "../social-media/";
-    const here = inLab ? (location.pathname.split("/").pop() || "index.html") : "resources.html";
+    const here = ONE ? "" : inLab ? (location.pathname.split("/").pop() || "index.html") : "resources.html";
     const c = curCase();
     if (typeof UI !== "undefined") {
-      UI.sidebar({ title: "Social media lab", pages: PAGES, here, base, caseLabel: c ? esc(c.short) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + h, false),
+      UI.sidebar({ title: "Social media lab", pages: PAGES, here, base, caseLabel: c ? esc(c.short) : "", caseFlags: caseFlags(c), onClear: clearAll, isDone: h => store.get("done:" + (ONE ? h.replace(/^#(.+)$/, "$1.html") : h), false),
         other: [base + "../benchmarking/", "Go to the benchmarking exercise", "scale"] });
       UI.sectionIcons();
     }
