@@ -97,7 +97,7 @@ const GO = (() => {
       zh: "情景：X国政府在多年内战后与武装团体A签署了停火协议。停火维持了6个月，但武装团体A指责政府未履行承诺，政府军与该武装团体之间近期发生了多起冲突。此外，邻国政府的干预（非法提供武器和部队）以及这些国家境内武装团体的存在，可能使局势升级为地区战争。\n\n请根据历史实践，就秘书长可以以个人身份采取哪些行动来应对这一局势提出建议。" } },
   ];
 
-  const blank = () => ({ picked: [], custom: [], langs: ["en"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, jury: {}, juryNotes: {}, notes: "" });
+  const blank = () => ({ picked: [], custom: [], langs: ["en"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, jury: {}, juryNotes: {}, align: {}, notes: "" });
   const draft = () => { const d = { ...blank(), ...store.get("draft", {}) }; d.runs = 1; return d; };
   const save = d => store.set("draft", d);
   /* the questions in use: picked samples, then the participant's own */
@@ -138,7 +138,7 @@ const GO = (() => {
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
     location.reload();
   }
-  const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Questions", "list"], ["#languages", "3 Languages", "globe"], ["#metric", "4 Metric", "target"], ["#prompts", "5 Prompts", "chat"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
+  const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Pick or write", "list"], ["#languages", "3 Languages", "globe"], ["#metric", "4 Metric", "target"], ["#prompts", "5 Prompts", "chat"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
   function chrome() {
     UI.sidebar({ title: "Benchmarking Good Office AI", pages: SECTIONS, here: "", onClear: clearAll, other: ["../benchmarking/", "Go to the benchmarking exercise", "scale"] });
     UI.sectionIcons();

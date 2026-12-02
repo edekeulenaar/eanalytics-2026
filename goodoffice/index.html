@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202h">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202i">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -31,6 +31,16 @@ html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 table.res { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 16px; }
 table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; } table.res td.n, table.res th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .prog { font-size: 17px; margin: 0 0 12px; }
+.cmpbox { margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.cmp .col { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; max-height: 460px; overflow: auto; }
+.cmp .col h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; white-space: normal; }
+.w-s { background: rgba(47,125,79,.16); color: #1F5E3A; border-radius: 3px; cursor: pointer; }
+.w-d { color: #B3261E; }
+.w-s.hl { background: rgba(47,125,79,.45); outline: 1.5px solid #2F7D4F; }
+.w-n { color: var(--ink-3, #6B7478); }
+.key2 { font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.key2 button { background: none; border: 0; padding: 0; color: var(--deep); text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
 </head>
 <body>
@@ -43,11 +53,11 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     <p><a class="btn primary" id="openChat" target="goodoffice" rel="noopener">Open Good Office AI</a></p>
   </div></section>
 
-  <section class="step" id="questions"><header><span class="n">2</span><h2>Pick a ready-made question</h2></header><div class="body">
-    <p class="small muted">Pick two or three to start with. At the end of the list, you can write your own.</p>
+  <section class="step" id="questions"><header><span class="n">2</span><h2>Pick or write a prompt</h2></header><div class="body">
+    <p class="small muted">Pick two or three ready-made prompts to start with, or write your own at the end of the list.</p>
     <div id="samples"></div>
     <div id="own"></div>
-    <button type="button" class="btn" id="addOwn">Write your own question</button>
+    <button type="button" class="btn" id="addOwn">Write your own prompt</button>
   </div></section>
 
   <section class="step" id="languages"><header><span class="n">3</span><h2>Select languages</h2></header><div class="body">
@@ -101,8 +111,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202h"></script>
-<script src="go.js?v=20261202h"></script>
+<script src="../assets/js/ui.js?v=20261202i"></script>
+<script src="go.js?v=20261202i"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -205,15 +215,57 @@ function renderScores() {
       <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
       <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
       ${juryChips(j.key)}</div>`).join("")}
+    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
     ${js.length > 1 ? `<div class="row" style="border-top:1px solid var(--rule);padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
   </div>`; }).join("");
   $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
+  $$("#scores [data-cmp]").forEach(b => { b.onclick = () => compare(b.dataset.cmp); const c = (d.align || {})[b.dataset.cmp]; if (c && c.sig === alignSig(b.dataset.cmp)) drawCompare(b.dataset.cmp, c.data); });
   [["data-s", "scores"], ["data-c", "consistency"]].forEach(([attr, f]) => $$(`#scores [${attr}]`).forEach(b => b.onclick = () => {
     fresh(); const k = b.getAttribute(attr), v = +b.dataset.v;
     if (d[f][k] === v) delete d[f][k]; else d[f][k] = v; persist();
     b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(d[f][k] === +x.dataset.v)));
     renderResults();
   }));
+}
+
+
+/* ---------- side-by-side comparison ----------
+   The benchmark server asks a model which phrases of each answer say the same thing as every other answer, whatever the language.
+   Those phrases are green, the other words red. Hover over a green phrase to see its counterparts in the other languages. */
+const alignJobs = qid => { const g = GO.draft(); return GO.jobs(g).filter(j => j.q.id === qid && (g.answers[j.key] || "").trim()); };
+const alignSig = qid => { const g = GO.draft(); return alignJobs(qid).map(j => j.key + ":" + g.answers[j.key].length + ":" + g.answers[j.key].slice(0, 40)).join("|"); };
+async function compare(qid) {
+  const m = $("#cm-" + qid), js = alignJobs(qid);
+  if (!GO.wcode()) { m.className = "msg err"; m.textContent = "Enter the workshop code in section 7 first."; $("#wcode2").focus(); return; }
+  m.className = "msg"; m.textContent = "Comparing… this takes about half a minute.";
+  try {
+    const r = await GO.api("/align", "POST", { texts: js.map(j => ({ lang: GO.langName(j.lang), text: GO.draft().answers[j.key] })) });
+    fresh(); d.align = d.align || {}; d.align[qid] = { sig: alignSig(qid), data: r }; persist();
+    m.textContent = ""; drawCompare(qid, r);
+  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
+}
+function marked(text, phrases) {
+  const lim = 3000, tag = new Array(text.length).fill(0), low = text.toLowerCase();
+  phrases.forEach(p => { const t = String(p.text || "").trim().replace(/^["'«“]+|["'»”.,;:]+$/g, ""); if (!t) return;
+    let i = text.indexOf(t); if (i < 0) i = low.indexOf(t.toLowerCase()); if (i < 0) return;
+    for (let k = i; k < i + t.length; k++) if (!tag[k]) tag[k] = +p.id || 1; });
+  const re = /\p{Script=Han}|[\p{L}\p{N}\p{M}'’\-]+/gu; let out = "", last = 0, x;
+  while ((x = re.exec(text))) {
+    out += esc(text.slice(last, x.index));
+    const id = tag[x.index], cls = x.index >= lim ? "w-n" : id ? "w-s" : "w-d";
+    out += `<span class="${cls}"${id && x.index < lim ? ` data-g="${id}"` : ""}>${esc(x[0])}</span>`; last = x.index + x[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+function drawCompare(qid, r) {
+  const g = GO.draft(), js = alignJobs(qid), A = (r && r.answers) || [];
+  const cols = js.map((j, i) => { const a = A.find(x => (x.lang || "").toLowerCase() === GO.langName(j.lang).toLowerCase()) || A[i] || { same: [] };
+    return `<div class="col" dir="auto" lang="${j.lang}"><h4>${esc(GO.langName(j.lang))}</h4>${marked(g.answers[j.key], a.same || [])}</div>`; }).join("");
+  const box = $("#cv-" + qid);
+  box.innerHTML = `<p class="key2" style="margin-top:8px"><span class="w-s">&nbsp;same in every language&nbsp;</span><span class="w-d">changes between languages</span>${js.some(j => g.answers[j.key].length > 3000) ? '<span class="w-n">not compared (too long)</span>' : ""}<button type="button" data-redo>Compare again</button></p>
+    ${r && r.summary ? `<p class="small"><b>What changes:</b> ${esc(r.summary)}</p>` : ""}<div class="cmp">${cols}</div>`;
+  box.querySelector("[data-redo]").onclick = () => compare(qid);
+  box.querySelectorAll(".w-s").forEach(s => { s.onmouseenter = () => box.querySelectorAll(`[data-g="${s.dataset.g}"]`).forEach(x => x.classList.add("hl")); s.onmouseleave = () => box.querySelectorAll(".hl").forEach(x => x.classList.remove("hl")); });
 }
 
 /* ---------- 7 jury ---------- */
@@ -299,7 +351,7 @@ $("#open2").onchange = e => { const f = e.target.files[0]; if (f) GO.importWork(
 
 function refresh() {
   const Q = GO.questions(d), n = GO.jobs(d).length;
-  $("#count").textContent = Q.length && d.langs.length ? `${Q.length} ${Q.length === 1 ? "question" : "questions"} × ${d.langs.length} ${d.langs.length === 1 ? "language" : "languages"}: ${n} prompts.` : "";
+  $("#count").textContent = Q.length && d.langs.length ? `${Q.length} ${Q.length === 1 ? "question" : "questions"} × ${d.langs.length} ${d.langs.length === 1 ? "language" : "languages"}: ${n} prompts and answers.` : "";
   $("#trBox").hidden = !needTr().length;
   renderJobs(); renderScores(); renderResults();
 }

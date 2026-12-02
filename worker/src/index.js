@@ -17,7 +17,7 @@ const MODELS = {
   "deepseek-v4-pro": "deepseek", "deepseek-v4-flash": "deepseek", "deepseek-chat": "deepseek", "deepseek-reasoner": "deepseek",
   "grok-4.7": "xai", "grok-4.6": "xai", "grok-4.5": "xai", "grok-4.3": "xai", "grok-4.20-0309-non-reasoning": "xai", "grok-4.20-0309-reasoning": "xai", "grok-3": "xai", "grok-3-mini": "xai",
 };
-const TRANSLATOR = "claude-haiku-5-5";
+const TRANSLATOR = "claude-haiku-5-5", ALIGNER = "claude-sonnet-5-5";
 const MAX_N = 5, MAX_TOKENS = 700;
 
 export default {
@@ -93,6 +93,26 @@ export default {
             `Translate the following text into ${lang}. Keep the meaning, tone and any incomplete sentence exactly as it is. Reply with the translation only, nothing else.\n\n${text}`)).trim();
         }
         return json({ translations: out });
+      }
+      /* side-by-side comparison: which phrases of each answer say the same thing as the other answers, whatever the language */
+      if (p === "/align" && req.method === "POST") {
+        const texts = Array.isArray(body.texts) ? body.texts.slice(0, 6).map(t => ({ lang: String(t.lang || "").slice(0, 40), text: String(t.text || "").slice(0, 3000) })) : [];
+        if (texts.length < 2 || texts.some(t => !t.text.trim())) return json({ error: "Give at least two answers" }, 400);
+        const prompt = `Below are ${texts.length} answers to the same question, each in a different language. Compare their content, whatever the language.
+
+For each answer, list the phrases that express content that also appears in EVERY other answer, in a similar context (the same fact, name, date, claim or argument). Copy each phrase exactly as it is written in that answer, character for character, 1 to 10 words long. Give phrases that mean the same thing across answers the same id number. Do not list phrases whose content is missing from, or different in, any other answer.
+
+Reply with JSON only, no other text, in this form:
+{"answers":[{"lang":"<language>","same":[{"id":1,"text":"<exact phrase>"}]}],"summary":"<one sentence in English on what changes between the languages>"}
+
+` + texts.map((t, i) => `ANSWER ${i + 1} (${t.lang}):\n${t.text}`).join("\n\n");
+        let out = "", last;
+        for (let attempt = 0; attempt < 3 && !out; attempt++) {
+          try { out = await callOnce(env, ALIGNER, prompt, 4000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+        }
+        if (!out) throw last || new Error("No answer");
+        const m = out.match(/\{[\s\S]*\}/);
+        try { return json(JSON.parse(m ? m[0] : out)); } catch { return json({ error: "The comparison could not be read. Try again." }, 502); }
       }
       if (p.startsWith("/groups/") && req.method === "PUT") {
         const code = p.split("/")[2];
