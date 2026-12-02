@@ -1,7 +1,7 @@
 /* Side-by-side comparison of answers, shared by the Good Office and benchmarking exercises.
    The page splits each answer into clauses. The benchmark server (/align) asks a language model which clauses
-   of the other answers carry the same meaning. Green: the other answer says the same thing. Purple: it does not say it.
-   Red: the answers contradict each other.
+   of the other answers carry the same meaning. Green: the other answer says the same thing. Red: it does not say it.
+   Purple: the answers contradict each other.
    CMP.draw(box, items, result, onRedo) draws it; items are [{title, lang, text}].
    CMP.request(api, items) asks the server; api(path, method, body) is the exercise's own server call. */
 const CMP = (() => {
@@ -16,8 +16,8 @@ const CMP = (() => {
 .cmp .col h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; white-space: normal; }
 .seg-g, .seg-p, .seg-x { border-radius: 3px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; cursor: default; }
 .seg-g, .key2 button.seg-g { background: rgba(47,125,79,.22); color: #1A5234; }
-.seg-p, .key2 button.seg-p { background: rgba(124,77,180,.15); color: #4E2A84; }
-.seg-x, .key2 button.seg-x { background: rgba(179,38,30,.16); color: #8F1D17; }
+.seg-p, .key2 button.seg-p { background: rgba(179,38,30,.14); color: #8F1D17; }
+.seg-x, .key2 button.seg-x { background: rgba(124,77,180,.18); color: #4E2A84; }
 .seg-g.hl, .seg-p.hl, .seg-x.hl { outline: 2px solid #1B2326; }
 .key2 { font-size: 14px; display: flex; gap: 10px 14px; flex-wrap: wrap; align-items: center; }
 .key2 button { background: none; border: 0; padding: 0; color: var(--deep); text-decoration: underline; cursor: pointer; font: inherit; }
@@ -32,7 +32,7 @@ const CMP = (() => {
 .cmp.filtered [data-seg]:not(.on) { background: none; color: var(--ink-3, #6B7478); opacity: .35; text-decoration: none; }`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
-  const HELP = "The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server reads the answers and says, for each clause, whether the other answer says the same thing (the same substance or meaning, whatever the wording, language or place in the answer), does not say it, or contradicts it. Green: says the same thing. Purple: the other answer does not say this. Red: the answers contradict each other, for example a different date, number or name. With more than two answers, a clause is green only if every other answer says the same thing. Click a colour in the legend to show only those clauses; click more colours to add them, or Show all to go back. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.";
+  const HELP = "The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server reads the answers and says, for each clause, whether the other answer says the same thing (the same substance or meaning, whatever the wording, language or place in the answer), does not say it, or contradicts it. Green: says the same thing. Red: the other answer does not say this. Purple: the answers contradict each other, for example a different date, number or name. With more than two answers, a clause is green only if every other answer says the same thing. Click a colour in the legend to show only those clauses; click more colours to add them, or Show all to go back. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.";
   const help = () => `<span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">${HELP}</span></span>`;
 
   /* split an answer into clauses: sentences, cut again at commas, semicolons and colons outside brackets when both parts are long enough */
