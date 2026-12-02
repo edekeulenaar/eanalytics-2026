@@ -17,7 +17,7 @@ const MODELS = {
   "deepseek-v4-pro": "deepseek", "deepseek-v4-flash": "deepseek", "deepseek-chat": "deepseek", "deepseek-reasoner": "deepseek",
   "grok-4.7": "xai", "grok-4.6": "xai", "grok-4.5": "xai", "grok-4.3": "xai", "grok-4.20-0309-non-reasoning": "xai", "grok-4.20-0309-reasoning": "xai", "grok-3": "xai", "grok-3-mini": "xai",
 };
-const TRANSLATOR = "claude-haiku-5-5", ALIGNER = "claude-sonnet-5-5";
+const TRANSLATOR = "claude-haiku-5-5", ALIGNER = "claude-opus-5-5";
 const MAX_N = 5, MAX_TOKENS = 700;
 
 export default {
@@ -94,29 +94,41 @@ export default {
         }
         return json({ translations: out });
       }
-      /* side-by-side comparison: which phrases of each answer say the same thing as the other answers, whatever the language */
+      /* side-by-side comparison. The page splits each answer into numbered segments (clauses);
+         the model says, for every segment, which segments of the other answers carry the same meaning.
+         The model never copies text back, so nothing has to be found again in the answer. */
       if (p === "/align" && req.method === "POST") {
-        const texts = Array.isArray(body.texts) ? body.texts.slice(0, 6).map(t => ({ lang: String(t.lang || "").slice(0, 40), text: String(t.text || "").slice(0, 3000) })) : [];
-        if (texts.length < 2 || texts.some(t => !t.text.trim())) return json({ error: "Give at least two answers" }, 400);
-        const prompt = `Below are ${texts.length} answers to the same question, each in a different language. Compare their content, whatever the language.
+        const L = "ABCDEF";
+        const ans = Array.isArray(body.answers) ? body.answers.slice(0, 6).map(a => ({ lang: String(a.lang || "").slice(0, 40), segs: (Array.isArray(a.segs) ? a.segs : []).slice(0, 150).map(x => String(x).slice(0, 600)) })) : [];
+        if (ans.length < 2 || ans.some(a => !a.segs.length)) return json({ error: "Give at least two answers" }, 400);
+        if (ans.reduce((n, a) => n + a.segs.join(" ").length, 0) > 30000) return json({ error: "The answers are too long to compare" }, 400);
+        const prompt = `You compare answers to the same question written in different languages. Each answer is split into numbered segments.
 
-Compare MEANING, not wording. A sentence and its translation or paraphrase are the same content. Synonyms, reordered sentences, different grammar and different scripts still count as the same content. Headings, names and dates count too.
+Compare MEANING, not wording. Two segments match when they carry the same content: the same fact, claim, name, date, action, heading or argument, even if one is a translation, a paraphrase, shorter, longer, or split differently. A segment that matches only part of another still matches if its main content is there. Ignore differences of style and order.
 
-Split each answer into short phrases (1 to 12 words) that together cover the WHOLE answer. For every phrase that expresses content also found in at least one other answer, give it an id: phrases with the same meaning get the same id in every answer where they appear. Most of two answers to the same question usually overlap, so be generous. Leave out only the phrases whose content no other answer has, or that contradict the other answers.
+Examples of matches:
+- "## Contexte" and "## Antecedentes" (both headings meaning background).
+- "Il a nommé un envoyé personnel chargé de rencontrer les parties" and "designó a un enviado que se reunió con ambas partes".
+- "This summary is a first draft for expert review" and "Ce résumé est une ébauche qui doit être relue par des experts".
+- "He first sought to prevent a clash at sea, then reciprocal restraint" and "pidió a ambas partes que se contuvieran para evitar un enfrentamiento".
+Examples of no match:
+- "He visited Moscow" and "He visited Washington" (different facts: the second contradicts nothing, but it is not the same content).
+- "The talks failed in 2017" and "Las conversaciones concluyeron con un acuerdo en 2017" (contradiction: also list it under "x").
 
-Copy each phrase exactly as written in that answer, with the same accents, script and spelling. Leave out markdown symbols such as #, * and |.
+For EVERY segment of EVERY answer, list the segments of the other answers that match it. Use an empty list when no other answer has that content. List in "x" the segments that contradict a segment of another answer.
 
-Reply with JSON only, no other text, in this form:
-{"answers":[{"lang":"<language>","same":[{"id":1,"text":"<exact phrase>"}]}],"summary":"<one or two sentences in English on what is missing, added or different between the languages>"}
+Reply with JSON only, no other text, in exactly this form:
+{"m":{"A1":["B1"],"A2":["B2","B3"],"A3":[],"B1":["A1"]},"x":[],"summary":"<one or two sentences in English: what one language says that the others leave out or contradict>"}
 
-` + texts.map((t, i) => `ANSWER ${i + 1} (${t.lang}):\n${t.text}`).join("\n\n");
+` + ans.map((a, i) => `ANSWER ${L[i]} (${a.lang}):\n` + a.segs.map((x, k) => `${L[i]}${k + 1}: ${x}`).join("\n")).join("\n\n");
         let out = "", last;
         for (let attempt = 0; attempt < 3 && !out; attempt++) {
-          try { out = await callOnce(env, ALIGNER, prompt, 8000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+          try { out = await callOnce(env, ALIGNER, prompt, 6000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
         }
         if (!out) throw last || new Error("No answer");
-        const m = out.match(/\{[\s\S]*\}/);
-        try { return json(JSON.parse(m ? m[0] : out)); } catch { return json({ error: "The comparison could not be read. Try again." }, 502); }
+        const mm = out.match(/\{[\s\S]*\}/);
+        try { const j = JSON.parse(mm ? mm[0] : out); return json({ m: j.m || {}, x: j.x || [], summary: j.summary || "", model: ALIGNER }); }
+        catch { return json({ error: "The comparison could not be read. Try again." }, 502); }
       }
       if (p.startsWith("/groups/") && req.method === "PUT") {
         const code = p.split("/")[2];
