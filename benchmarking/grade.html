@@ -41,10 +41,10 @@
 .rnav { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; max-width: 760px; margin-top: 18px; }
 .rnav .muted { margin-right: auto; }
 .pills button { font: 500 15px var(--body); }
-.cmppick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 24px; }
+.cmppick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px;  margin-top: 24px; }
 .cmppick .cmpt { font-weight: 600; color: var(--ink); margin-right: 2px; }
 .cmppick .qhelp { margin-right: 8px; }
-.cmppick select { width: auto; max-width: 260px; font-family: var(--body) !important; font-size: 15px; padding: 4px 8px; border-radius: 8px; }
+.cmppick select { width: auto; max-width: 215px; font-family: var(--body) !important; font-size: 15px; padding: 4px 8px; border-radius: 8px; }
 .cmppick .lnkbtn { background: none; border: 0; padding: 0 2px; color: var(--deep); text-decoration: underline; cursor: pointer; font: 500 15px var(--body); }
 @media (max-width: 760px) { .reader { grid-template-columns: 1fr; } .mrail { position: static; flex-direction: row; overflow-x: auto; } .mrail button { white-space: nowrap; } }
 </style>
@@ -194,7 +194,7 @@ function renderAnswers(scroll) {
    Pick any two answers to the current prompt: the same model in two languages, two models, or two runs. */
 const cmpSel = {};
 const cmpOpts = () => R().filter(r => r.i === cur).flatMap(r => r.outputs.map((o, k) => isErr(o) ? null : { v: `${r.model}|${r.lang}|${k}`, r, k,
-  label: `${B.modelName(r.model)} · ${r.lang}${r.outputs.length > 1 ? ` · run ${k + 1}` : ""}` })).filter(Boolean);
+  label: `${B.modelName(r.model).replace(/^Claude /, "")} · ${r.lang}${r.outputs.length > 1 ? ` · run ${k + 1}` : ""}` })).filter(Boolean);
 function cmpPair() {
   const O = cmpOpts(); if (O.length < 2) return null;
   let [a, b] = cmpSel[cur] || [];
