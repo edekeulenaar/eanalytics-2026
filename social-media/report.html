@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8 Report · Social media lab</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261201r">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202a">
 <style id="qcss"></style>
 <style>
 .rep textarea, .rep input { font-family: var(--display); font-size: 17px; line-height: 1.5; }
@@ -113,10 +113,10 @@
   <nav class="next"></nav>
 </main>
 <div id="printdoc"></div>
-<script src="cases.js?v=20261201r"></script>
-<script src="../assets/js/ui.js?v=20261201r"></script>
-<script src="lab.js?v=20261201r"></script>
-<script src="../assets/js/qcolor.js?v=20261201r"></script>
+<script src="cases.js?v=20261202a"></script>
+<script src="../assets/js/ui.js?v=20261202a"></script>
+<script src="lab.js?v=20261202a"></script>
+<script src="../assets/js/qcolor.js?v=20261202a"></script>
 <script>
 "use strict";
 const { $, $$, esc, store } = LAB;
@@ -261,12 +261,12 @@ $("#html").onclick = () => {
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(v("rt") || "Social media analysis report")}</title>
 <style>body{margin:0;background:#F6F7F6}${css.replace(/#printdoc/g, "#doc")}
-@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Light"),local("ABCOttoTrial-Light");font-weight:300}
-@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Regular"),local("ABCOttoTrial-Regular");font-weight:400}
-@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Medium"),local("ABCOttoTrial-Medium");font-weight:500 600}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Light"),local("ABCOttoTrial-Light"),url("${SITE}assets/fonts/ABCOtto-Light.woff2") format("woff2");font-weight:300}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Regular"),local("ABCOttoTrial-Regular"),url("${SITE}assets/fonts/ABCOtto-Regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"ABC Otto";src:local("ABC Otto Trial Medium"),local("ABCOttoTrial-Medium"),url("${SITE}assets/fonts/ABCOtto-Medium.woff2") format("woff2");font-weight:500 600}
 @font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-Regular.woff2") format("woff2");font-weight:400}
 @font-face{font-family:"New Spirit";src:url("${SITE}assets/fonts/NewSpirit-SemiBold.woff2") format("woff2");font-weight:500 700}
-@font-face{font-family:"National Book";src:local("Test National Book"),local("TestNational-Book");font-weight:400}
+@font-face{font-family:"National Book";src:local("Test National Book"),local("TestNational-Book"),url("${SITE}assets/fonts/National-Book.woff2") format("woff2");font-weight:400}
 @font-face{font-family:"Quattro";src:url("${SITE}assets/fonts/iAWriterQuattroV.woff2") format("woff2");font-weight:400 700}
 #doc{font-family:"National Book","National",-apple-system,"Helvetica Neue",Arial,sans-serif!important}
 #doc h1,#doc h2,#doc h3,#doc figcaption b{font-family:"ABC Otto","New Spirit",Georgia,serif}
