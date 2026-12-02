@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarking Good Office AI · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202f">
+</head>
+<body>
+<main class="wrap">
+  <h1>Benchmarking Good Office AI</h1>
+  <p class="lede">Good Office AI is a chatbot made for questions about UN diplomatic processes. In this exercise you ask it the same questions in several languages, then score its answers. Does it give accurate, balanced and consistent answers whatever the language?</p>
+
+  <section class="step"><header><span class="n">1</span><h2>Before you start</h2></header><div class="body">
+    <p>Open Good Office AI in another tab and log in. Keep that tab open and come back here.</p>
+    <p><a class="btn" id="openChat" target="goodoffice" rel="noopener">Open Good Office AI</a></p>
+    <p class="small muted">Good Office AI cannot be connected to this site. So you copy each question into it with one click, and paste its answer back here with one click.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>How it works</h2></header><div class="body">
+    <ol>
+      <li><b>Questions.</b> Pick ready-made questions on UN diplomatic processes, or write your own. Choose the languages to ask them in.</li>
+      <li><b>Metric.</b> Decide what a good answer looks like, and what a bad one looks like.</li>
+      <li><b>Ask.</b> For each question, click <b>Copy and open Good Office AI</b>, paste it into the chat, then copy the answer and click <b>Paste the answer</b> here.</li>
+      <li><b>Score.</b> Give each answer a score from 1 to 5, and say how consistent the answers are across languages. See the results by language.</li>
+    </ol>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Save your work</h2></header><div class="body">
+    <p class="small muted">Your work stays in this browser. Save it as a file to keep it or to share it with your group.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn" id="save">Save my work as a file</button>
+      <label class="btn" style="cursor:pointer">Open a saved work file<input type="file" id="open" accept=".json,application/json" hidden></label>
+    </div>
+  </div></section>
+  <nav class="next" data-next="Choose your questions"></nav>
+</main>
+<script src="../assets/js/ui.js?v=20261202f"></script>
+<script src="go.js?v=20261202f"></script>
+<script>
+"use strict";
+GO.$("#openChat").href = GO.CHAT;
+GO.$("#save").onclick = GO.exportWork;
+GO.$("#open").onchange = e => { const f = e.target.files[0]; if (f) GO.importWork(f).catch(err => alert(err.message)); };
+</script>
+</body>
+</html>

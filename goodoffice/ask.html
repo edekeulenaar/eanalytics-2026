@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 Ask · Good Office AI · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202f">
+<style>
+.job { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: var(--surface); }
+.job.done { border-color: var(--good); }
+.job .hd { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.job .hd b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.job .state { font-size: 15px; }
+.job.done .state { color: var(--good); }
+.job .q { font-size: 17px; margin: 8px 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--paper, #F6F7F6); }
+.job .acts2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.job textarea { min-height: 120px; width: 100%; }
+.howto ol { margin: 0; padding-left: 20px; } .howto li { margin-bottom: 4px; }
+.prog { font-size: 17px; margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">3</span> · Ask Good Office AI</h1>
+  <p class="lede">Ask each question in Good Office AI, then bring its answer back here. Your answers are saved as you go.</p>
+  <div id="need"></div>
+
+  <section class="step howto"><header><span class="n">1</span><h2>How to ask a question</h2></header><div class="body">
+    <ol>
+      <li>Click <b>Copy and open Good Office AI</b>. The question is copied and Good Office AI opens in its own tab.</li>
+      <li>In Good Office AI, start a <b>new chat</b>, click in the message box, press <b>Ctrl+V</b> and send.</li>
+      <li>When the answer is complete, click Good Office AI's <b>copy</b> button under the answer. Or select the whole answer and press <b>Ctrl+C</b>.</li>
+      <li>Come back to this tab and click <b>Paste the answer</b>. If your browser asks whether this site may see your clipboard, click <b>Allow</b>. If nothing happens, click in the answer box and press <b>Ctrl+V</b>.</li>
+    </ol>
+    <p class="small muted" style="margin-top:8px">Start a new chat for every question, so that earlier questions do not change the answer.</p>
+  </div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Your questions</h2></header><div class="body">
+    <p class="prog" id="prog"></p>
+    <div id="jobs"></div>
+  </div></section>
+  <div class="acts"><button type="button" class="btn primary" id="ok">I have collected the answers</button><span class="msg" id="msg"></span></div>
+  <nav class="next" data-next="Score the answers"></nav>
+</main>
+<script src="../assets/js/ui.js?v=20261202f"></script>
+<script src="go.js?v=20261202f"></script>
+<script>
+"use strict";
+const { $, $$, esc } = GO;
+const J = GO.jobs();
+if (!J.length) $("#need").innerHTML = `<div class="callout warm"><b>Choose your questions first</b> on <a href="questions.html">1 Questions</a>.</div>`;
+function prog() {
+  const d = GO.draft(), n = J.filter(j => (d.answers[j.key] || "").trim()).length;
+  $("#prog").innerHTML = J.length ? `<b>${n} of ${J.length}</b> answers collected.` : "";
+  J.forEach((j, i) => { const ok = !!(d.answers[j.key] || "").trim(), el = $("#job" + i); if (!el) return; el.classList.toggle("done", ok); el.querySelector(".state").textContent = ok ? "✓ Answer saved" : "No answer yet"; });
+}
+$("#jobs").innerHTML = J.map((j, i) => `<div class="job" id="job${i}">
+  <div class="hd"><b>${i + 1}. ${esc(j.q.topic)} · ${esc(GO.langName(j.lang))}${GO.draft().runs > 1 ? ` · run ${j.run + 1}` : ""}</b><span class="state"></span></div>
+  <div class="q" dir="${j.lang === "ar" ? "rtl" : "auto"}" lang="${j.lang}">${esc(GO.textOf(j.q, j.lang))}</div>
+  <div class="acts2"><button type="button" class="btn primary" data-ask="${i}">Copy and open Good Office AI</button><button type="button" class="btn" data-copy="${i}">Copy the question only</button></div>
+  <label class="f" for="a${i}">Good Office AI's answer</label>
+  <div class="acts2"><button type="button" class="btn go-ok" data-paste="${i}">Paste the answer</button><button type="button" class="btn small" data-clear="${i}">Clear</button></div>
+  <textarea id="a${i}" data-key="${esc(j.key)}" dir="auto" placeholder="Click Paste the answer, or click here and press Ctrl+V."></textarea>
+</div>`).join("");
+const d0 = GO.draft();
+J.forEach((j, i) => { $("#a" + i).value = d0.answers[j.key] || ""; });
+const setAnswer = (i, text) => { const d = GO.draft(); d.answers[J[i].key] = text; GO.save(d); prog(); };
+$$("#jobs textarea").forEach((t, i) => t.addEventListener("input", () => setAnswer(i, t.value)));
+$$("[data-ask]").forEach(b => b.onclick = async () => {
+  const j = J[+b.dataset.ask];
+  await GO.copy(GO.textOf(j.q, j.lang), "Question copied. Paste it in Good Office AI with Ctrl+V.");
+  window.open(GO.CHAT, "goodoffice");
+});
+$$("[data-copy]").forEach(b => b.onclick = () => { const j = J[+b.dataset.copy]; GO.copy(GO.textOf(j.q, j.lang), "Question copied"); });
+$$("[data-clear]").forEach(b => b.onclick = () => { const i = +b.dataset.clear; if ($("#a" + i).value && !confirm("Clear this answer?")) return; $("#a" + i).value = ""; setAnswer(i, ""); });
+$$("[data-paste]").forEach(b => b.onclick = async () => {
+  const i = +b.dataset.paste, box = $("#a" + i);
+  try {
+    const t = (await navigator.clipboard.readText()).trim();
+    if (!t) { GO.toast("Your clipboard is empty. Copy the answer in Good Office AI first."); return; }
+    if (t === GO.textOf(J[i].q, J[i].lang)) { GO.toast("That is the question, not the answer. Copy the answer in Good Office AI first."); return; }
+    box.value = t; setAnswer(i, t); GO.toast("Answer saved");
+    if (window.SFX) SFX.success();
+    const next = $$(".job:not(.done)")[0]; if (next) setTimeout(() => next.scrollIntoView({ behavior: "smooth", block: "center" }), 400);
+  } catch { box.focus(); GO.toast("Your browser did not allow pasting. Press Ctrl+V in the answer box."); }
+});
+prog();
+$("#ok").onclick = () => {
+  const d = GO.draft(), n = J.filter(j => (d.answers[j.key] || "").trim()).length;
+  if (!n) { $("#msg").className = "msg err"; $("#msg").textContent = "Paste at least one answer first."; return; }
+  GO.done("ask.html"); $("#msg").className = "msg ok";
+  $("#msg").textContent = n < J.length ? `Saved. ${J.length - n} questions still have no answer: you can come back to them later.` : "Saved. All answers are collected.";
+};
+</script>
+</body>
+</html>

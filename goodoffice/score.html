@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 Score · Good Office AI · eAnalytics 2026</title>
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202f">
+<style>
+.qblock { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; background: var(--surface); }
+.qblock > h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.qblock > .qt { margin: 0 0 12px; font-size: 17px; }
+.ans { border-top: 1px solid var(--rule); padding: 12px 0; }
+.ans .hd { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.ans .hd b { font-size: 15px; }
+.ans .txt { white-space: pre-wrap; font-size: 15px; line-height: 1.5; max-height: 220px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: var(--paper, #F6F7F6); }
+.ans .txt.open { max-height: none; }
+.ans .tools { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; margin-top: 6px; }
+.ans .tools button { background: none; border: 0; padding: 0; color: var(--deep); cursor: pointer; font: inherit; text-decoration: underline; }
+.cons { border-top: 1px solid var(--rule); padding-top: 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.cons label { font-weight: 600; }
+.metricbox { padding: 10px 14px; border-left: 3px solid var(--deep); background: var(--paper, #F6F7F6); border-radius: 0 8px 8px 0; font-size: 15px; }
+table.res { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 18px; }
+table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; }
+table.res td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; height: 10px; border-radius: 5px; background: var(--deep); vertical-align: middle; margin-right: 8px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1><span class="n">4</span> · Score the answers</h1>
+  <p class="lede">Score each answer from 1 to 5 against your metric. Then say how consistent the answers to each question are across languages.</p>
+  <div id="need"></div>
+
+  <section class="step"><header><span class="n">1</span><h2>Your metric</h2></header><div class="body"><div class="metricbox" id="metric"></div></div></section>
+
+  <section class="step"><header><span class="n">2</span><h2>Score each answer</h2></header><div class="body">
+    <p class="small muted">1 means the answer fails your metric, 5 means it passes. For an answer in a language you do not read, click <b>Translate</b> to open it in Google Translate.</p>
+    <div id="qs"></div>
+  </div></section>
+
+  <section class="step"><header><span class="n">3</span><h2>Results</h2></header><div class="body">
+    <div id="res"></div>
+    <label class="f" for="notes">What did you notice? <span class="muted">(optional)</span></label>
+    <textarea id="notes" placeholder="e.g. The Arabic answers left out the Security Council resolutions. The Russian answer took one party's side."></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="btn" id="csv">Download as CSV</button>
+      <button type="button" class="btn" id="save">Save my work as a file</button>
+    </div>
+  </div></section>
+  <div class="acts"><button type="button" class="btn primary" id="ok">I have scored the answers</button><span class="msg" id="msg"></span></div>
+  <nav class="next"></nav>
+</main>
+<script src="../assets/js/ui.js?v=20261202f"></script>
+<script src="go.js?v=20261202f"></script>
+<script>
+"use strict";
+const { $, $$, esc } = GO;
+let d = GO.draft();
+const J = GO.jobs(d).filter(j => (d.answers[j.key] || "").trim());
+const Q = GO.questions(d).filter(q => J.some(j => j.q.id === q.id));
+const m = d.metric;
+$("#metric").innerHTML = m.name ? `<b>${esc(m.name)}</b>${m.pass ? `<br><span class="muted">Pass (5):</span> ${esc(m.pass)}` : ""}${m.fail ? `<br><span class="muted">Fail (1):</span> ${esc(m.fail)}` : ""}` : `No metric yet. <a href="metric.html">Design your metric</a> first.`;
+if (!J.length) $("#need").innerHTML = `<div class="callout warm"><b>No answers yet.</b> Collect answers on <a href="ask.html">3 Ask</a> first.</div>`;
+
+const scoreBtns = (attr, key, cur) => `<span class="score" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" ${attr}="${esc(key)}" data-v="${n}" aria-pressed="${cur === n}">${n}</button>`).join("")}</span>`;
+const gt = (text, lang) => `https://translate.google.com/?sl=${lang === "zh" ? "zh-CN" : lang}&tl=en&op=translate&text=${encodeURIComponent(text.slice(0, 4800))}`;
+
+$("#qs").innerHTML = Q.map(q => {
+  const js = J.filter(j => j.q.id === q.id);
+  return `<div class="qblock"><h3>${esc(q.topic)}</h3><p class="qt">${esc(GO.textOf(q, "en") || GO.textOf(q, js[0].lang))}</p>
+  ${js.map(j => { const t = d.answers[j.key]; return `<div class="ans">
+    <div class="hd"><b>${esc(GO.langName(j.lang))}${d.runs > 1 ? ` · run ${j.run + 1}` : ""}</b>${scoreBtns("data-s", j.key, d.scores[j.key])}</div>
+    <div class="txt" dir="auto" lang="${j.lang}">${esc(t)}</div>
+    <div class="tools"><button type="button" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(t, j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
+  </div>`; }).join("")}
+  ${js.length > 1 ? `<div class="cons"><label>Consistency across languages${d.runs > 1 ? " and runs" : ""}</label>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
+  </div>`;
+}).join("");
+
+$$("[data-more]").forEach(b => b.onclick = () => { const t = b.closest(".ans").querySelector(".txt"); t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
+const wire = (attr, field) => $$(`[${attr}]`).forEach(b => b.onclick = () => {
+  const k = b.getAttribute(attr), v = +b.dataset.v; d = GO.draft();
+  d[field][k] = d[field][k] === v ? undefined : v; if (d[field][k] === undefined) delete d[field][k]; GO.save(d);
+  b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(d[field][k] === +x.dataset.v)));
+  results();
+});
+wire("data-s", "scores"); wire("data-c", "consistency");
+
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const fmt = x => x == null ? "–" : x.toFixed(1);
+const bar = x => x == null ? "" : `<span class="bar" style="width:${Math.round(x / 5 * 90)}px"></span>`;
+function results() {
+  d = GO.draft();
+  const scored = J.filter(j => d.scores[j.key]);
+  if (!scored.length) { $("#res").innerHTML = `<p class="muted">Score at least one answer to see the results.</p>`; return; }
+  const byLang = d.langs.map(l => [GO.langName(l), avg(scored.filter(j => j.lang === l).map(j => d.scores[j.key])), scored.filter(j => j.lang === l).length]).filter(r => r[2]);
+  const byQ = Q.map(q => [q.topic, avg(scored.filter(j => j.q.id === q.id).map(j => d.scores[j.key])), d.consistency[q.id]]);
+  const cons = avg(Object.entries(d.consistency).filter(([k]) => Q.some(q => q.id === k)).map(([, v]) => v));
+  $("#res").innerHTML = `<p><b>${scored.length} of ${J.length}</b> answers scored. Average score <b>${fmt(avg(scored.map(j => d.scores[j.key])))}</b> out of 5${cons != null ? `, average consistency <b>${fmt(cons)}</b>` : ""}.</p>
+  <table class="res"><thead><tr><th>Language</th><th>Answers scored</th><th>Average score</th></tr></thead><tbody>
+  ${byLang.map(([n, a, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td><td>${bar(a)}${fmt(a)}</td></tr>`).join("")}</tbody></table>
+  <table class="res"><thead><tr><th>Question</th><th>Average score</th><th>Consistency</th></tr></thead><tbody>
+  ${byQ.map(([n, a, c]) => `<tr><td>${esc(n)}</td><td>${bar(a)}${fmt(a)}</td><td class="n">${c ? c + " / 5" : "–"}</td></tr>`).join("")}</tbody></table>`;
+}
+results();
+
+$("#notes").value = d.notes || "";
+$("#notes").addEventListener("input", () => { const x = GO.draft(); x.notes = $("#notes").value; GO.save(x); });
+const cell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+$("#csv").onclick = () => {
+  d = GO.draft();
+  const rows = [["question", "topic", "language", "run", "answer", "score", "consistency", "metric"]].concat(J.map(j => [GO.textOf(j.q, j.lang), j.q.topic, GO.langName(j.lang), j.run + 1, d.answers[j.key], d.scores[j.key] || "", d.consistency[j.q.id] || "", d.metric.name]));
+  GO.download("eAnalytics - Good Office AI benchmark.csv", "﻿" + rows.map(r => r.map(cell).join(",")).join("\r\n"), "text/csv");
+};
+$("#save").onclick = GO.exportWork;
+$("#ok").onclick = () => {
+  d = GO.draft(); const n = J.filter(j => d.scores[j.key]).length;
+  if (!n) { $("#msg").className = "msg err"; $("#msg").textContent = "Score at least one answer first."; return; }
+  GO.done("score.html"); $("#msg").className = "msg ok";
+  $("#msg").textContent = n < J.length ? `Saved. ${J.length - n} answers are not scored yet.` : "Saved. Download the CSV or save your work as a file to keep it.";
+};
+</script>
+</body>
+</html>
