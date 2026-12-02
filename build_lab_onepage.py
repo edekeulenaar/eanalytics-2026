@@ -8,7 +8,7 @@ inline script runs in its own scope. Links between pages become links to section
 import re, pathlib
 
 D = pathlib.Path(__file__).parent / "social-media"
-V = "20261202k"
+V = "20261202l"
 # (page, section id, sidebar label, icon, optional)
 STEPS = [("case.html", "case", "1 Case", "map", False), ("platform.html", "platform", "2 Platform", "layers", True),
          ("query.html", "query", "3 Query", "search", False), ("collect.html", "collect", "4 Collect", "download", False),
