@@ -36,7 +36,7 @@ const LAB = (() => {
   const ONE = Array.isArray(window.LAB_ONEPAGE) ? window.LAB_ONEPAGE : null;
   /* the step pages now live as sections of index.html */
   { const pg = location.pathname.split("/").pop(), steps = ["case", "platform", "query", "collect", "read", "label", "visualise", "report"];
-    if (window.LAB_REDIRECT && !ONE && /\/social-media\//.test(location.pathname) && steps.includes(pg.replace(/\.html$/, ""))) location.replace("index.html" + location.search + "#" + pg.replace(/\.html$/, "")); }
+    if (!ONE && /\/social-media\//.test(location.pathname) && steps.includes(pg.replace(/\.html$/, ""))) location.replace("index.html" + location.search + "#" + pg.replace(/\.html$/, "")); }
   let gestureAt = 0, gestureSec = -1, dirtyFrom = Infinity;
   const secIndex = el => { const s = el && el.closest && el.closest("section.pg"); return s ? [...document.querySelectorAll("section.pg")].indexOf(s) : -1; };
   function markDirty() { if (ONE && Date.now() - gestureAt < 4000 && gestureSec >= 0) dirtyFrom = Math.min(dirtyFrom, gestureSec); }
