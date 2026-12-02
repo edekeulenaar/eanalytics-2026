@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202z">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202za">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -111,9 +111,9 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202z"></script>
-<script src="go.js?v=20261202z"></script>
-<script src="../assets/js/compare.js?v=20261202z"></script>
+<script src="../assets/js/ui.js?v=20261202za"></script>
+<script src="go.js?v=20261202za"></script>
+<script src="../assets/js/compare.js?v=20261202za"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -408,7 +408,7 @@ function refresh() {
   const Q = GO.questions(d), n = GO.jobs(d).length;
   $("#count").textContent = Q.length && d.langs.length ? `${Q.length} ${Q.length === 1 ? "question" : "questions"} × ${d.langs.length} ${d.langs.length === 1 ? "language" : "languages"}: ${n} prompts and answers.` : "";
   $("#trBox").hidden = !needTr().length;
-  renderJobs(); runCount(); renderScores(); renderResults();
+  renderJobs(); runCount(); renderScores(); renderResults(); GO.sidePrompts(d);
 }
 renderOwn(); refresh();
 </script>

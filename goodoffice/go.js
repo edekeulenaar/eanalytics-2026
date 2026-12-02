@@ -158,6 +158,7 @@ const GO = (() => {
   const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Pick or write", "list"], ["#languages", "3 Languages", "globe"], ["#prompts", "4 Prompts", "chat"], ["#models", "5 Other models", "layers"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
   function chrome() {
     UI.sidebar({ title: "Benchmarking Good Office AI", pages: SECTIONS, here: "", onClear: clearAll, other: ["../benchmarking/", "Go to the benchmarking exercise", "scale"] });
+    sidePrompts();
     UI.sectionIcons();
     const foot = document.createElement("footer"); foot.className = "foot";
     foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
@@ -171,5 +172,18 @@ const GO = (() => {
     if (!j || !j.goodoffice) throw new Error("This is not a saved Good Office AI benchmark.");
     save(j.goodoffice); location.reload();
   }
-  return { CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, allJobs, MODELS, modelName, JURORS, jurorName, wcode, setWcode, api, toast, copy, download, exportWork, importWork };
+  /* the sidebar shows the prompts in use, with a Clear button, like the case study in the other exercises */
+  function sidePrompts(d = draft()) {
+    const Q = questions(d); let el = document.querySelector(".sn-prompts");
+    if (!document.querySelector(".sn-head")) return;
+    if (!Q.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.className = "sn-case sn-prompts"; document.querySelector(".sn-head").after(el); }
+    el.innerHTML = `<span class="sn-cl"><a href="#questions" style="color:inherit;text-decoration:none"><b>${Q.length} ${Q.length === 1 ? "prompt" : "prompts"}</b></a><span class="sn-pl">${Q.map(q => `<span>${esc(q.topic === "Your question" ? (textOf(q, "en") || q.topic).slice(0, 48) + ((textOf(q, "en") || "").length > 48 ? "…" : "") : q.topic)}</span>`).join("")}</span></span><button type="button" class="sn-clear" title="Clear the prompts you picked and wrote">Clear</button>`;
+    el.querySelector(".sn-clear").onclick = () => {
+      if (!confirm("Clear the prompts you picked and wrote, and start again? Your pasted answers and scores are kept and come back if you pick the same prompts again.")) return;
+      const x = draft(); x.picked = []; x.custom = []; save(x); location.reload();
+    };
+  }
+  const st = document.createElement("style"); st.textContent = ".sn-prompts { align-items: flex-start !important; } .sn-pl { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 13px; color: var(--ink-2); } .sn-pl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"; document.head.appendChild(st);
+  return { sidePrompts, CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, allJobs, MODELS, modelName, JURORS, jurorName, wcode, setWcode, api, toast, copy, download, exportWork, importWork };
 })();
