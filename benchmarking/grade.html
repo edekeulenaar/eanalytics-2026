@@ -41,6 +41,11 @@
 .rnav { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; max-width: 760px; margin-top: 18px; }
 .rnav .muted { margin-right: auto; }
 .pills button { font: 500 15px var(--body); }
+.cmppick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.cmppick .cmpt { font-weight: 600; color: var(--ink); margin-right: 2px; }
+.cmppick .qhelp { margin-right: 8px; }
+.cmppick select { width: auto; max-width: 260px; font-family: var(--body) !important; font-size: 15px; padding: 4px 8px; border-radius: 8px; }
+.cmppick .lnkbtn { background: none; border: 0; padding: 0 2px; color: var(--deep); text-decoration: underline; cursor: pointer; font: 500 15px var(--body); }
 @media (max-width: 760px) { .reader { grid-template-columns: 1fr; } .mrail { position: static; flex-direction: row; overflow-x: auto; } .mrail button { white-space: nowrap; } }
 </style>
 </head>
@@ -189,7 +194,7 @@ function renderAnswers(scroll) {
    Pick any two answers to the current prompt: the same model in two languages, two models, or two runs. */
 const cmpSel = {};
 const cmpOpts = () => R().filter(r => r.i === cur).flatMap(r => r.outputs.map((o, k) => isErr(o) ? null : { v: `${r.model}|${r.lang}|${k}`, r, k,
-  label: `${B.modelName(r.model)} · ${r.lang}${r.outputs.length > 1 ? ` · answer ${k + 1}` : ""}` })).filter(Boolean);
+  label: `${B.modelName(r.model)} · ${r.lang}${r.outputs.length > 1 ? ` · run ${k + 1}` : ""}` })).filter(Boolean);
 function cmpPair() {
   const O = cmpOpts(); if (O.length < 2) return null;
   let [a, b] = cmpSel[cur] || [];
@@ -203,9 +208,8 @@ const cmpCache = () => store.get("align", {});
 function cmpBox() {
   const P = cmpPair(); if (!P) return "";
   const sel = (id, v) => `<select id="${id}" aria-label="${id === "cmpA" ? "First answer" : "Second answer"}">${cmpOpts().map(o => `<option value="${esc(o.v)}"${o.v === v ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
-  return `<div class="cmpbox acard" style="max-width:none"><div class="row" style="margin:0;gap:10px;flex-wrap:wrap;align-items:center"><b>Compare side by side</b>${CMP.help()}</div>
-    <div class="row" style="margin:10px 0 0;gap:10px;flex-wrap:wrap;align-items:center">${sel("cmpA", P[0].v)}<span class="muted">with</span>${sel("cmpB", P[1].v)}<button type="button" class="btn" id="cmpGo">Compare</button><span class="msg" id="cmpMsg"></span></div>
-    <div id="cmpView"></div></div>`;
+  return `<div class="cmpbox cmppick"><span class="cmpt">Compare side by side</span>${CMP.help()}${sel("cmpA", P[0].v)}<span class="muted">vs</span>${sel("cmpB", P[1].v)}<button type="button" class="lnkbtn" id="cmpGo">Compare</button><span class="msg" id="cmpMsg"></span>
+    <div id="cmpView" style="flex-basis:100%"></div></div>`;
 }
 function wireCmp() {
   if (!$("#cmpGo")) return;
