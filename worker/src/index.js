@@ -94,41 +94,58 @@ export default {
         }
         return json({ translations: out });
       }
-      /* side-by-side comparison. The page splits each answer into numbered segments (clauses);
-         the model says, for every segment, which segments of the other answers carry the same meaning.
-         The model never copies text back, so nothing has to be found again in the answer. */
+      /* side-by-side comparison. The page splits each answer into numbered segments (clauses).
+         The model says, for each segment, which segments of the LATER answers carry the same meaning
+         (links are made two-way on the page). Long answers are split into batches of segments that run
+         in parallel, so every segment is covered; segments the model skips are asked about again. */
       if (p === "/align" && req.method === "POST") {
         const L = "ABCDEF";
-        const ans = Array.isArray(body.answers) ? body.answers.slice(0, 6).map(a => ({ lang: String(a.lang || "").slice(0, 40), segs: (Array.isArray(a.segs) ? a.segs : []).slice(0, 150).map(x => String(x).slice(0, 600)) })) : [];
+        const ans = Array.isArray(body.answers) ? body.answers.slice(0, 6).map(a => ({ lang: String(a.lang || "").slice(0, 40), segs: (Array.isArray(a.segs) ? a.segs : []).slice(0, 400).map(x => String(x).slice(0, 1500)) })) : [];
         if (ans.length < 2 || ans.some(a => !a.segs.length)) return json({ error: "Give at least two answers" }, 400);
-        if (ans.reduce((n, a) => n + a.segs.join(" ").length, 0) > 30000) return json({ error: "The answers are too long to compare" }, 400);
-        const prompt = `You compare answers to the same question written in different languages. Each answer is split into numbered segments.
+        if (ans.reduce((n, a) => n + a.segs.join(" ").length, 0) > 80000) return json({ error: "The answers are too long to compare" }, 400);
+        const texts = ans.map((a, i) => `ANSWER ${L[i]} (${a.lang}):\n` + a.segs.map((x, k) => `${L[i]}${k + 1}: ${x}`).join("\n")).join("\n\n");
+        const ask = (ids, withSummary) => `You compare answers to the same question written in different languages. Each answer is split into numbered segments.
 
-Compare MEANING, not wording. Two segments match when they carry the same content: the same fact, claim, name, date, action, heading or argument, even if one is a translation, a paraphrase, shorter, longer, or split differently. A segment that matches only part of another still matches if its main content is there. Ignore differences of style and order.
+Compare MEANING, not wording. Two segments match when they carry the same content: the same fact, claim, name, date, action, heading, list item or argument, even if one is a translation, a paraphrase, shorter, longer, or split differently. A segment that matches only part of another still matches if its main content is there. Ignore differences of style and order: a match can sit anywhere in the other answer.
+Headings match headings with the same role (for example "Lacunes" and "Lagunas", "Contexte" and "Antecedentes"). Closing notes, caveats and disclaimers match the other answers' closing notes with the same purpose (for example a note that the text is a draft, should be checked by experts, or may be incomplete), even when worded differently.
 
 Examples of matches:
-- "## Contexte" and "## Antecedentes" (both headings meaning background).
 - "Il a nommé un envoyé personnel chargé de rencontrer les parties" and "designó a un enviado que se reunió con ambas partes".
 - "This summary is a first draft for expert review" and "Ce résumé est une ébauche qui doit être relue par des experts".
 - "He first sought to prevent a clash at sea, then reciprocal restraint" and "pidió a ambas partes que se contuvieran para evitar un enfrentamiento".
 Examples of no match:
-- "He visited Moscow" and "He visited Washington" (different facts: the second contradicts nothing, but it is not the same content).
-- "The talks failed in 2017" and "Las conversaciones concluyeron con un acuerdo en 2017" (contradiction: also list it under "x").
+- "He visited Moscow" and "He visited Washington" (different facts).
+- "The talks failed in 2017" and "Las conversaciones concluyeron con un acuerdo en 2017" (a contradiction: list it on the X line too).
 
-For EVERY segment of EVERY answer, list the segments of the other answers that match it. Use an empty list when no other answer has that content. List in "x" the segments that contradict a segment of another answer.
+${texts}
 
-Reply with JSON only, no other text, in exactly this form:
-{"m":{"A1":["B1"],"A2":["B2","B3"],"A3":[],"B1":["A1"]},"x":[],"summary":"<one or two sentences in English: what one language says that the others leave out or contradict>"}
+TASK: for each of these segments, list the segments of the answers that come AFTER its own answer (a segment of A lists matches in B, C...; a segment of B lists matches in C...) that carry the same meaning. Write "-" when there is none.
+Segments to do: ${ids.join(" ")}
 
-` + ans.map((a, i) => `ANSWER ${L[i]} (${a.lang}):\n` + a.segs.map((x, k) => `${L[i]}${k + 1}: ${x}`).join("\n")).join("\n\n");
-        let out = "", last;
-        for (let attempt = 0; attempt < 3 && !out; attempt++) {
-          try { out = await callOnce(env, ALIGNER, prompt, 6000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
-        }
-        if (!out) throw last || new Error("No answer");
-        const mm = out.match(/\{[\s\S]*\}/);
-        try { const j = JSON.parse(mm ? mm[0] : out); return json({ m: j.m || {}, x: j.x || [], summary: j.summary || "", model: ALIGNER }); }
-        catch { return json({ error: "The comparison could not be read. Try again." }, 502); }
+Reply in plain text, one line per segment, exactly like this and nothing else:
+A1: B1
+A2: B2 B3
+A3: -
+X: <segments that contradict a segment of another answer, separated by spaces, or ->${withSummary ? "\nSUMMARY: <one or two sentences in English: what one language says that the others leave out or contradict>" : ""}`;
+        const call = async prompt => { let out = "", last;
+          for (let attempt = 0; attempt < 3 && !out; attempt++) {
+            try { out = await callOnce(env, ALIGNER, prompt, 8000); } catch (e) { last = e; if (!/429|5\d\d|overloaded/i.test(e.message)) break; await new Promise(r => setTimeout(r, 1500 * 2 ** attempt)); }
+          }
+          if (!out) throw last || new Error("No answer"); return out; };
+        const m = {}, x = new Set(); let summary = "";
+        const VALID = new RegExp(`^[${L.slice(0, ans.length)}]\\d+$`);
+        const read = out => out.split("\n").forEach(line => {
+          const k = line.match(/^\s*([A-F]\d+|X|SUMMARY)\s*:\s*(.*)$/); if (!k) return;
+          if (k[1] === "SUMMARY") { summary = summary || k[2].trim(); return; }
+          const ids = (k[2].match(/[A-F]\d+/g) || []).filter(v => VALID.test(v));
+          if (k[1] === "X") ids.forEach(v => x.add(v)); else if (VALID.test(k[1])) m[k[1]] = ids.filter(v => v[0] > k[1][0]);
+        });
+        const todo = ans.slice(0, -1).flatMap((a, i) => a.segs.map((_, k) => L[i] + (k + 1)));
+        const batches = []; for (let i = 0; i < todo.length; i += 40) batches.push(todo.slice(i, i + 40));
+        (await Promise.all(batches.map((ids, i) => call(ask(ids, i === 0))))).forEach(read);
+        const missed = todo.filter(id => !(id in m));
+        if (missed.length) read(await call(ask(missed, !summary)));
+        return json({ m, x: [...x], summary, model: ALIGNER, missed: todo.filter(id => !(id in m)).length });
       }
       if (p.startsWith("/groups/") && req.method === "PUT") {
         const code = p.split("/")[2];
