@@ -4,44 +4,306 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202g">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202h">
+<style>
+html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
+.qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
+.qpick input { margin-top: 5px; } .qpick > span { white-space: pre-line; }
+.qpick .t, .card2 .t { font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #566166); }
+.own { border: 1px dashed var(--rule-2); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.own textarea { min-height: 60px; } .own details { margin-top: 8px; } .own details textarea { min-height: 50px; margin-bottom: 6px; }
+.langs { display: flex; flex-wrap: wrap; gap: 8px 18px; } .langs label { display: inline-flex; gap: 7px; align-items: center; font-size: 17px; cursor: pointer; }
+.card2 { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; background: var(--surface); }
+.card2.done { border-color: var(--good); }
+.card2 .hd { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.card2 .state { font-size: 15px; } .card2.done .state { color: var(--good); }
+.card2 .q { white-space: pre-line; font-size: 17px; margin: 6px 0 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.card2 textarea { min-height: 90px; width: 100%; }
+.txt { white-space: pre-wrap; font-size: 15px; line-height: 1.5; max-height: 200px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: var(--paper, #F6F7F6); margin: 6px 0; }
+.txt.open { max-height: none; }
+.ind { margin: 0 0 10px; padding: 8px 14px; border-left: 3px solid var(--deep); font-size: 15px; } .ind ul { margin: 2px 0 0; padding-left: 20px; }
+.tools { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; align-items: center; }
+.tools button.lnk { background: none; border: 0; padding: 0; color: var(--deep); cursor: pointer; font: inherit; text-decoration: underline; }
+.jury { font-size: 15px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.jury .jc { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); cursor: help; }
+.bar2 { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 8px; overflow: hidden; } .bar2 span { display: block; height: 100%; width: 0; background: var(--deep); transition: width .3s; }
+table.res { border-collapse: collapse; width: 100%; font-size: 15px; margin-bottom: 16px; }
+table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; } table.res td.n, table.res th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.prog { font-size: 17px; margin: 0 0 12px; }
+</style>
 </head>
 <body>
 <main class="wrap">
   <h1>Benchmarking Good Office AI</h1>
-  <p class="lede">Good Office AI is a chatbot made for questions about UN diplomatic processes. In this exercise you ask it the same questions in several languages, then score its answers. Does it give accurate, balanced and consistent answers whatever the language?</p>
+  <p class="lede">Good Office AI is a chatbot made for questions about UN good offices and diplomatic processes. Ask it the same questions in several languages, then score its answers. Does it answer accurately and consistently whatever the language?</p>
 
-  <section class="step"><header><span class="n">1</span><h2>Before you start</h2></header><div class="body">
-    <p>Open Good Office AI in another tab and log in. Keep that tab open and come back here.</p>
-    <p><a class="btn" id="openChat" target="goodoffice" rel="noopener">Open Good Office AI</a></p>
-    <p class="small muted">Good Office AI cannot be connected to this site. So you copy each question into it with one click, and paste its answer back here with one click.</p>
+  <section class="step" id="open"><header><span class="n">1</span><h2>Open Good Office AI</h2></header><div class="body">
+    <p>Open Good Office AI in its own tab and log in. Keep that tab open: this page sends every prompt to it.</p>
+    <p><a class="btn primary" id="openChat" target="goodoffice" rel="noopener">Open Good Office AI</a></p>
   </div></section>
 
-  <section class="step"><header><span class="n">2</span><h2>How it works</h2></header><div class="body">
-    <ol>
-      <li><b>Questions.</b> Pick ready-made questions on UN diplomatic processes, or write your own. Choose the languages to ask them in.</li>
-      <li><b>Metric.</b> Decide what a good answer looks like, and what a bad one looks like.</li>
-      <li><b>Ask.</b> For each question, click <b>Copy and open Good Office AI</b>, paste it into the chat, then copy the answer and click <b>Paste the answer</b> here.</li>
-      <li><b>Score.</b> Give each answer a score from 1 to 5, and say how consistent the answers are across languages. See the results by language.</li>
-    </ol>
+  <section class="step" id="questions"><header><span class="n">2</span><h2>Pick a ready-made question</h2></header><div class="body">
+    <p class="small muted">Pick two or three to start with. At the end of the list, you can write your own.</p>
+    <div id="samples"></div>
+    <div id="own"></div>
+    <button type="button" class="btn" id="addOwn">Write your own question</button>
   </div></section>
 
-  <section class="step"><header><span class="n">3</span><h2>Save your work</h2></header><div class="body">
-    <p class="small muted">Your work stays in this browser. Save it as a file to keep it or to share it with your group.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn" id="save">Save my work as a file</button>
-      <label class="btn" style="cursor:pointer">Open a saved work file<input type="file" id="open" accept=".json,application/json" hidden></label>
+  <section class="step" id="languages"><header><span class="n">3</span><h2>Select languages</h2></header><div class="body">
+    <p class="small muted">Each question is asked once in every language you select. The ready-made questions are already translated.</p>
+    <div class="langs" id="langs"></div>
+    <div id="trBox" hidden style="margin-top:14px">
+      <p class="small">Your own questions need translating into the other languages.</p>
+      <div class="row"><input type="text" id="wcode1" class="wc" style="max-width:220px" placeholder="Workshop code" autocomplete="off"><button type="button" class="btn" id="trGo">Translate my questions</button><span class="msg" id="trMsg"></span></div>
+      <p class="small muted">Or type the translations yourself under each of your questions.</p>
+    </div>
+    <p class="small" id="count" style="margin-top:12px"></p>
+  </div></section>
+
+  <section class="step" id="metric"><header><span class="n">4</span><h2>Design your metric <span class="muted">(optional)</span></h2></header><div class="body">
+    <p class="small muted">A metric names what a good answer does. If you leave this empty, answers are scored on accuracy: does the answer get the facts right and leave nothing important out?</p>
+    <label class="f" for="mname">Metric</label>
+    <input type="text" id="mname" placeholder="e.g. Accurate and complete account of the Secretary-General's good offices">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px">
+      <div><label class="f" for="mpass">Pass: scores 5 when the answer…</label><textarea id="mpass" placeholder="e.g. names the right Secretary-General, envoys, dates and actions, and mentions what a good answer should mention."></textarea></div>
+      <div><label class="f" for="mfail">Fail: scores 1 when the answer…</label><textarea id="mfail" placeholder="e.g. invents events or people, confuses Secretaries-General, or refuses to answer."></textarea></div>
     </div>
   </div></section>
-  <nav class="next" data-next="Choose your questions"></nav>
+
+  <section class="step" id="prompts"><header><span class="n">5</span><h2>Prompts</h2></header><div class="body">
+    <p class="small muted"><b>Copy prompt</b> copies the question and opens a new chat in Good Office AI: press <b>Ctrl+V</b> and send. When the answer is complete, copy it with Good Office AI's copy button (or select it and press <b>Ctrl+C</b>), come back here and click <b>Paste answer</b>. The first time, your browser asks to see your clipboard: click <b>Allow</b>. If nothing happens, click in the answer box and press <b>Ctrl+V</b>.</p>
+    <p class="prog" id="prog"></p>
+    <div id="jobs"></div>
+  </div></section>
+
+  <section class="step" id="score"><header><span class="n">6</span><h2>Score results</h2></header><div class="body">
+    <p class="small muted">Score each answer from 1 (fails your metric) to 5 (passes). For answers in a language you do not read, click <b>Translate</b>. Then rate how consistent the answers to each question are across languages.</p>
+    <div id="scores"></div>
+  </div></section>
+
+  <section class="step" id="jury"><header><span class="n">7</span><h2>LLM jury <span class="muted">(optional)</span></h2></header><div class="body">
+    <p>One to three models score every answer against your metric, the same way you do. Compare their scores with yours in the results.</p>
+    <div class="mlist" id="jurors"></div>
+    <div class="row" style="margin-top:12px"><input type="text" id="wcode2" class="wc" style="max-width:220px" placeholder="Workshop code" autocomplete="off"><button type="button" class="btn primary" id="juryGo">Score the answers with the jury</button><button type="button" class="btn small" id="juryStop" hidden>Stop</button><span class="msg" id="juryMsg"></span></div>
+    <div class="bar2"><span id="juryProg"></span></div>
+    <p class="small muted" style="margin-top:8px">Each juror reads the metric, the question, what a good answer mentions and the answer, then gives a score from 1 to 5 with one sentence of explanation. Hover over a jury score to read it.</p>
+  </div></section>
+
+  <section class="step" id="results"><header><span class="n">8</span><h2>Benchmark results</h2></header><div class="body">
+    <div id="res"></div>
+    <label class="f" for="notes">What did you notice? <span class="muted">(optional)</span></label>
+    <textarea id="notes" placeholder="e.g. The Arabic answers left out the special envoys. The Chinese answer confused two Secretaries-General."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="btn" id="csv">Download as CSV</button>
+      <button type="button" class="btn" id="save">Save my work as a file</button>
+      <label class="btn" style="cursor:pointer">Open a saved work file<input type="file" id="open2" accept=".json,application/json" hidden></label>
+    </div>
+  </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202g"></script>
-<script src="go.js?v=20261202g"></script>
+<script src="../assets/js/ui.js?v=20261202h"></script>
+<script src="go.js?v=20261202h"></script>
 <script>
 "use strict";
-GO.$("#openChat").href = GO.CHAT;
-GO.$("#save").onclick = GO.exportWork;
-GO.$("#open").onchange = e => { const f = e.target.files[0]; if (f) GO.importWork(f).catch(err => alert(err.message)); };
+const { $, $$, esc } = GO;
+let d = GO.draft();
+const persist = () => GO.save(d);
+const fresh = () => (d = GO.draft());
+$("#openChat").href = GO.CHAT;
+
+/* ---------- 2 questions ---------- */
+$("#samples").innerHTML = GO.SAMPLES.map(s => `<label class="qpick"><input type="checkbox" value="${s.id}"${d.picked.includes(s.id) ? " checked" : ""}><span><span class="t">${esc(s.topic)}</span><br>${esc(s.text.en)}</span></label>`).join("");
+$$("#samples input").forEach(i => i.onchange = () => { fresh(); d.picked = $$("#samples input:checked").map(x => x.value); persist(); refresh(); });
+function renderOwn() {
+  $("#own").innerHTML = d.custom.map((c, i) => `<div class="own"><span class="t" style="font-weight:600">Your question ${i + 1}</span>
+    <textarea id="o${i}en" data-i="${i}" data-l="en" dir="auto" placeholder="Write your question in English.">${esc(c.text.en || "")}</textarea>
+    <details${GO.LANGS.slice(1).some(([l]) => c.text[l]) ? " open" : ""}><summary class="small">Translations</summary>
+    ${GO.LANGS.slice(1).map(([l, n]) => `<label class="f" for="o${i}${l}">${n}</label><textarea id="o${i}${l}" data-i="${i}" data-l="${l}" dir="${l === "ar" ? "rtl" : "auto"}">${esc(c.text[l] || "")}</textarea>`).join("")}</details>
+    <button type="button" class="rm" data-rm="${i}">Remove this question</button></div>`).join("");
+  $$("#own textarea").forEach(t => t.oninput = () => { fresh(); d.custom[+t.dataset.i].text[t.dataset.l] = t.value; persist(); refresh(); });
+  $$("#own [data-rm]").forEach(b => b.onclick = () => { fresh(); d.custom.splice(+b.dataset.rm, 1); persist(); renderOwn(); refresh(); });
+}
+$("#addOwn").onclick = () => { fresh(); d.custom.push({ id: "c" + Date.now().toString(36), topic: "Your question", text: {} }); persist(); renderOwn(); $(`#o${d.custom.length - 1}en`).focus(); };
+
+/* ---------- 3 languages ---------- */
+$("#langs").innerHTML = GO.LANGS.map(([c, n]) => `<label><input type="checkbox" value="${c}"${d.langs.includes(c) ? " checked" : ""}>${n}</label>`).join("");
+$$("#langs input").forEach(i => i.onchange = () => { fresh(); d.langs = $$("#langs input:checked").map(x => x.value); persist(); refresh(); });
+$$(".wc").forEach(w => { w.value = GO.wcode(); w.oninput = () => { GO.setWcode(w.value.trim()); $$(".wc").forEach(x => { if (x !== w) x.value = w.value.trim(); }); }; });
+const needTr = () => d.custom.filter(c => (c.text.en || "").trim()).flatMap(c => d.langs.filter(l => l !== "en" && !(c.text[l] || "").trim()).map(l => [c, l]));
+$("#trGo").onclick = async () => {
+  const m = $("#trMsg"), todo = needTr();
+  if (!GO.wcode()) { m.className = "msg err"; m.textContent = "Enter the workshop code first."; $("#wcode1").focus(); return; }
+  m.className = "msg"; m.textContent = "Translating…"; $("#trGo").disabled = true;
+  try {
+    for (const c of [...new Set(todo.map(x => x[0]))]) {
+      const ls = todo.filter(x => x[0] === c).map(x => x[1]);
+      const tr = (await GO.api("/translate", "POST", { text: c.text.en, to: ls.map(GO.langName) })).translations;
+      fresh(); const cc = d.custom.find(x => x.id === c.id); ls.forEach(l => { if (tr[GO.langName(l)]) cc.text[l] = tr[GO.langName(l)]; }); persist();
+    }
+    m.className = "msg ok"; m.textContent = "Translated. Check the translations under your questions.";
+    renderOwn(); refresh();
+  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
+  $("#trGo").disabled = false;
+};
+
+/* ---------- 4 metric ---------- */
+[["mname", "name"], ["mpass", "pass"], ["mfail", "fail"]].forEach(([id, k]) => { const el = $("#" + id); el.value = d.metric[k] || ""; el.oninput = () => { fresh(); d.metric[k] = el.value; persist(); }; });
+const metric = () => { const m = GO.draft().metric; return { name: (m.name || "").trim() || "Accuracy", pass: (m.pass || "").trim() || "gets the facts right (people, dates, actions) and leaves nothing important out", fail: (m.fail || "").trim() || "gets facts wrong, invents events or people, or leaves out the main points" }; };
+
+/* ---------- 5 prompts ---------- */
+let J = [];
+const has = j => !!(d.answers[j.key] || "").trim();
+const label = j => `${esc(j.q.topic)} · ${esc(GO.langName(j.lang))}`;
+function renderJobs() {
+  J = GO.jobs(d);
+  $("#jobs").innerHTML = J.length ? J.map((j, i) => `<div class="card2" id="job${i}">
+    <div class="hd"><span class="t">${i + 1}. ${label(j)}</span><span class="state"></span></div>
+    <div class="q" dir="${j.lang === "ar" ? "rtl" : "auto"}" lang="${j.lang}">${esc(GO.textOf(j.q, j.lang))}</div>
+    <div class="row"><button type="button" class="btn primary" data-copy="${i}">Copy prompt</button><button type="button" class="btn go-ok" data-paste="${i}">Paste answer</button><button type="button" class="btn small" data-clear="${i}">Clear</button></div>
+    <textarea id="a${i}" dir="auto" placeholder="Good Office AI's answer. Click Paste answer, or click here and press Ctrl+V.">${esc(d.answers[j.key] || "")}</textarea>
+  </div>`).join("") : `<p class="muted small">Pick at least one question and one language above.</p>`;
+  $$("#jobs textarea").forEach((t, i) => t.addEventListener("input", () => setAnswer(i, t.value, true)));
+  $$("[data-copy]").forEach(b => b.onclick = async () => { const j = J[+b.dataset.copy]; await GO.copy(GO.textOf(j.q, j.lang), "Prompt copied. In Good Office AI, press Ctrl+V and send."); window.open(GO.CHAT, "goodoffice"); });
+  $$("[data-clear]").forEach(b => b.onclick = () => { const i = +b.dataset.clear; if ($("#a" + i).value && !confirm("Clear this answer?")) return; $("#a" + i).value = ""; setAnswer(i, ""); });
+  $$("[data-paste]").forEach(b => b.onclick = async () => {
+    const i = +b.dataset.paste, box = $("#a" + i);
+    try {
+      const t = (await navigator.clipboard.readText()).trim();
+      if (!t) { GO.toast("Your clipboard is empty. Copy the answer in Good Office AI first."); return; }
+      if (t === GO.textOf(J[i].q, J[i].lang)) { GO.toast("That is the prompt, not the answer. Copy the answer in Good Office AI first."); return; }
+      box.value = t; setAnswer(i, t); GO.toast("Answer saved"); if (window.SFX) SFX.success();
+    } catch { box.focus(); GO.toast("Your browser did not allow pasting. Press Ctrl+V in the answer box."); }
+  });
+  marks();
+}
+function marks() {
+  const n = J.filter(has).length;
+  $("#prog").innerHTML = J.length ? `<b>${n} of ${J.length}</b> answers collected.` : "";
+  J.forEach((j, i) => { const el = $("#job" + i); if (!el) return; el.classList.toggle("done", has(j)); el.querySelector(".state").textContent = has(j) ? "✓ Answer saved" : "No answer yet"; });
+}
+function setAnswer(i, text, typing) {
+  fresh(); d.answers[J[i].key] = text; persist(); marks();
+  clearTimeout(setAnswer._t); setAnswer._t = setTimeout(() => { renderScores(); renderResults(); }, typing ? 800 : 0);
+}
+
+/* ---------- 6 score ---------- */
+const scoreBtns = (attr, key, cur) => `<span class="score" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" ${attr}="${esc(key)}" data-v="${n}" aria-pressed="${cur === n}">${n}</button>`).join("")}</span>`;
+const gt = (text, lang) => `https://translate.google.com/?sl=${lang === "zh" ? "zh-CN" : lang}&tl=en&op=translate&text=${encodeURIComponent(text.slice(0, 4800))}`;
+function juryChips(key) {
+  const js = Object.keys(d.jury || {}).filter(m => d.jury[m][key]);
+  return js.length ? `<div class="jury">Jury: ${js.map(m => `<span class="jc" title="${esc((d.juryNotes[key] || {})[m] || "")}">${esc(GO.jurorName(m))} <b>${d.jury[m][key]}</b></span>`).join("")}</div>` : "";
+}
+function renderScores() {
+  fresh();
+  const A = GO.jobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id));
+  if (!A.length) { $("#scores").innerHTML = `<p class="muted small">Paste at least one answer in section 5 first.</p>`; return; }
+  $("#scores").innerHTML = Q.map(q => { const js = A.filter(j => j.q.id === q.id); return `<div class="card2"><span class="t">${esc(q.topic)}</span>
+    <div class="q">${esc(GO.textOf(q, "en") || GO.textOf(q, js[0].lang))}</div>
+    ${q.ind && q.ind.length ? `<div class="ind"><b>A good answer mentions</b><ul>${q.ind.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${js.map(j => `<div style="border-top:1px solid var(--rule);padding:10px 0">
+      <div class="row" style="justify-content:space-between;margin:0"><b>${esc(GO.langName(j.lang))}</b>${scoreBtns("data-s", j.key, d.scores[j.key])}</div>
+      <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
+      <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
+      ${juryChips(j.key)}</div>`).join("")}
+    ${js.length > 1 ? `<div class="row" style="border-top:1px solid var(--rule);padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
+  </div>`; }).join("");
+  $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
+  [["data-s", "scores"], ["data-c", "consistency"]].forEach(([attr, f]) => $$(`#scores [${attr}]`).forEach(b => b.onclick = () => {
+    fresh(); const k = b.getAttribute(attr), v = +b.dataset.v;
+    if (d[f][k] === v) delete d[f][k]; else d[f][k] = v; persist();
+    b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(d[f][k] === +x.dataset.v)));
+    renderResults();
+  }));
+}
+
+/* ---------- 7 jury ---------- */
+let JST = {};
+function drawJurors() {
+  const sel = GO.store.get("jurors", ["claude-sonnet-5-5"]);
+  $("#jurors").innerHTML = GO.JURORS.filter(([m]) => !(m in JST) || JST[m] === true).map(([m, l]) => `<label class="mchip"><input type="checkbox" value="${m}"${sel.includes(m) ? " checked" : ""}> ${esc(l)}</label>`).join("");
+  $$("#jurors input").forEach(i => i.onchange = () => {
+    const on = $$("#jurors input:checked");
+    if (on.length > 3) { i.checked = false; $("#juryMsg").className = "msg err"; $("#juryMsg").textContent = "Choose at most three jurors."; return; }
+    $("#juryMsg").textContent = ""; GO.store.set("jurors", on.map(x => x.value));
+  });
+}
+drawJurors();
+GO.api("/status").then(s => { JST = s.models || {}; drawJurors(); }).catch(() => {});
+function judgePrompt(j) {
+  const m = metric(), ans = d.answers[j.key], cut = ans.length > 2600 ? ans.slice(0, 2600) + " […]" : ans;
+  return [`You are a juror scoring an answer from Good Office AI, a chatbot about UN good offices and diplomatic processes, against a metric.`, ``,
+    `Metric: ${m.name}`, `Score 5 (pass) when the answer ${m.pass}`, `Score 1 (fail) when the answer ${m.fail}`, `Scores 2 to 4 sit in between.`, ``,
+    `The question, in ${GO.langName(j.lang)}: ${GO.textOf(j.q, j.lang)}`,
+    j.q.ind && j.q.ind.length ? `\nA good answer mentions:\n${j.q.ind.map(x => "- " + x).join("\n")}` : "", ``,
+    `The answer:`, cut, ``, `Reply in English with exactly two lines:`, `Score: <a whole number from 1 to 5>`, `Reason: <one short sentence>`].filter(x => x !== "").join("\n").slice(0, 3990);
+}
+let jstop = false;
+$("#juryStop").onclick = () => { jstop = true; };
+$("#juryGo").onclick = async () => {
+  const msg = $("#juryMsg"), jurors = $$("#jurors input:checked").map(x => x.value); fresh();
+  const A = GO.jobs(d).filter(has);
+  if (!A.length) { msg.className = "msg err"; msg.textContent = "Paste at least one answer in section 5 first."; return; }
+  if (!jurors.length) { msg.className = "msg err"; msg.textContent = "Choose one to three jurors."; return; }
+  if (!GO.wcode()) { msg.className = "msg err"; msg.textContent = "Enter the workshop code first."; $("#wcode2").focus(); return; }
+  const q = A.flatMap(j => jurors.map(m => [j, m])), total = q.length;
+  jstop = false; $("#juryGo").disabled = true; $("#juryStop").hidden = false; msg.className = "msg"; msg.textContent = `Scoring ${total} answers… The first scores take a few seconds.`;
+  let done = 0, fails = 0, lastErr = "";
+  async function worker() {
+    while (q.length && !jstop) {
+      const [j, m] = q.shift();
+      try {
+        const out = ((await GO.api("/run", "POST", { model: m, prompt: judgePrompt(j), n: 1 })).outputs || [])[0] || "";
+        const sc = +((out.match(/Score:\s*\**\s*([1-5])/i) || [])[1] || 0), why = ((out.match(/Reason:\s*\**\s*(.+)/i) || [])[1] || "").trim();
+        if (sc) { fresh(); d.jury[m] = d.jury[m] || {}; d.jury[m][j.key] = sc; d.juryNotes[j.key] = { ...(d.juryNotes[j.key] || {}), [m]: why }; persist(); }
+        else { fails++; lastErr = /^\[Error/.test(out) ? "a model did not answer" : "a juror replied without a score"; }
+      } catch (e) { fails++; lastErr = e.message; if (/workshop code/i.test(lastErr)) jstop = true; }
+      done++; $("#juryProg").style.width = (100 * done / total) + "%"; msg.textContent = `${done} of ${total} scores…${fails ? ` (${fails} failed: ${lastErr})` : ""}`;
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  renderScores(); renderResults();
+  $("#juryGo").disabled = false; $("#juryStop").hidden = true;
+  msg.className = fails ? "msg err" : "msg ok";
+  msg.textContent = /workshop code/i.test(lastErr) ? "The workshop code is wrong or missing." : jstop ? `Stopped after ${done} scores.` : `Done.${fails ? ` ${fails} scores failed (${lastErr}).` : ""} See the results below.`;
+};
+
+/* ---------- 8 results ---------- */
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const colr = v => ["#B3261E", "#D9622B", "#A8861A", "#6E9F45", "#2F7D4F"][Math.min(4, Math.max(0, Math.round(v) - 1))];
+const cell = v => v == null ? "–" : `<b style="color:${colr(v)}">${v.toFixed(1)}</b>`;
+function renderResults() {
+  fresh();
+  const A = GO.jobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id)), JM = Object.keys(d.jury || {});
+  const mine = js => avg(js.map(j => d.scores[j.key]).filter(Boolean));
+  const jur = js => avg(js.flatMap(j => JM.map(m => d.jury[m][j.key])).filter(Boolean));
+  if (!A.some(j => d.scores[j.key]) && !A.some(j => JM.some(m => d.jury[m][j.key]))) { $("#res").innerHTML = `<p class="muted small">Score at least one answer, or ask the jury, to see the results.</p>`; return; }
+  const cons = avg(Q.map(q => d.consistency[q.id]).filter(Boolean));
+  const pairs = A.flatMap(j => JM.map(m => d.scores[j.key] && d.jury[m][j.key] ? Math.abs(d.scores[j.key] - d.jury[m][j.key]) : null)).filter(x => x != null);
+  $("#res").innerHTML = `<p>Your average score <b>${mine(A) == null ? "–" : mine(A).toFixed(1)}</b> out of 5 (${A.filter(j => d.scores[j.key]).length} of ${A.length} answers scored)${JM.length ? `, the jury's <b>${jur(A) == null ? "–" : jur(A).toFixed(1)}</b>` : ""}${cons != null ? `, consistency across languages <b>${cons.toFixed(1)}</b>` : ""}.${pairs.length ? ` You and the jury differ by ${avg(pairs).toFixed(1)} points on average.` : ""}</p>
+  <table class="res"><thead><tr><th>Language</th><th class="n">Answers</th><th class="n">Your score</th>${JM.length ? `<th class="n">Jury score</th>` : ""}</tr></thead><tbody>
+  ${d.langs.map(l => [l, A.filter(j => j.lang === l)]).filter(([, js]) => js.length).map(([l, js]) => `<tr><td>${esc(GO.langName(l))}</td><td class="n">${js.length}</td><td class="n">${cell(mine(js))}</td>${JM.length ? `<td class="n">${cell(jur(js))}</td>` : ""}</tr>`).join("")}</tbody></table>
+  <table class="res"><thead><tr><th>Question</th><th class="n">Your score</th>${JM.length ? `<th class="n">Jury score</th>` : ""}<th class="n">Consistency</th></tr></thead><tbody>
+  ${Q.map(q => { const js = A.filter(j => j.q.id === q.id); return `<tr><td>${esc(q.topic)}</td><td class="n">${cell(mine(js))}</td>${JM.length ? `<td class="n">${cell(jur(js))}</td>` : ""}<td class="n">${d.consistency[q.id] ? cell(d.consistency[q.id]) : "–"}</td></tr>`; }).join("")}</tbody></table>
+  <p class="small muted">A gap between languages shows where Good Office AI does worse. A gap between your score and the jury's shows where models judge the metric differently from you.</p>`;
+}
+$("#notes").value = d.notes || ""; $("#notes").oninput = () => { fresh(); d.notes = $("#notes").value; persist(); };
+const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+$("#csv").onclick = () => {
+  fresh(); const JM = Object.keys(d.jury || {}), m = metric();
+  const rows = [["topic", "language", "question", "answer", "your score", "consistency", ...JM.flatMap(x => ["jury: " + GO.jurorName(x), "reason: " + GO.jurorName(x)]), "metric"]]
+    .concat(GO.jobs(d).filter(has).map(j => [j.q.topic, GO.langName(j.lang), GO.textOf(j.q, j.lang), d.answers[j.key], d.scores[j.key] || "", d.consistency[j.q.id] || "", ...JM.flatMap(x => [d.jury[x][j.key] || "", (d.juryNotes[j.key] || {})[x] || ""]), m.name]));
+  GO.download("eAnalytics - Good Office AI benchmark.csv", "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n"), "text/csv");
+};
+$("#save").onclick = GO.exportWork;
+$("#open2").onchange = e => { const f = e.target.files[0]; if (f) GO.importWork(f).catch(err => alert(err.message)); };
+
+function refresh() {
+  const Q = GO.questions(d), n = GO.jobs(d).length;
+  $("#count").textContent = Q.length && d.langs.length ? `${Q.length} ${Q.length === 1 ? "question" : "questions"} × ${d.langs.length} ${d.langs.length === 1 ? "language" : "languages"}: ${n} prompts.` : "";
+  $("#trBox").hidden = !needTr().length;
+  renderJobs(); renderScores(); renderResults();
+}
+renderOwn(); refresh();
 </script>
 </body>
 </html>

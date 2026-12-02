@@ -97,17 +97,33 @@ const GO = (() => {
       zh: "情景：X国政府在多年内战后与武装团体A签署了停火协议。停火维持了6个月，但武装团体A指责政府未履行承诺，政府军与该武装团体之间近期发生了多起冲突。此外，邻国政府的干预（非法提供武器和部队）以及这些国家境内武装团体的存在，可能使局势升级为地区战争。\n\n请根据历史实践，就秘书长可以以个人身份采取哪些行动来应对这一局势提出建议。" } },
   ];
 
-  const blank = () => ({ picked: [], custom: [], langs: ["en", "fr"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, notes: "" });
-  const draft = () => ({ ...blank(), ...store.get("draft", {}) });
+  const blank = () => ({ picked: [], custom: [], langs: ["en"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, jury: {}, juryNotes: {}, notes: "" });
+  const draft = () => { const d = { ...blank(), ...store.get("draft", {}) }; d.runs = 1; return d; };
   const save = d => store.set("draft", d);
   /* the questions in use: picked samples, then the participant's own */
   const questions = (d = draft()) => [...SAMPLES.filter(s => d.picked.includes(s.id)), ...d.custom.filter(c => Object.values(c.text || {}).some(t => (t || "").trim()))];
   const textOf = (q, lang) => (q.text[lang] || "").trim();
-  /* every question to ask: question × language × run */
-  const jobs = (d = draft()) => questions(d).flatMap(q => d.langs.filter(l => textOf(q, l)).flatMap(l => Array.from({ length: d.runs }, (_, r) => ({ q, lang: l, run: r, key: `${q.id}|${l}|${r}` }))));
+  /* every prompt to ask: question × language */
+  const jobs = (d = draft()) => questions(d).flatMap(q => d.langs.filter(l => textOf(q, l)).map(l => ({ q, lang: l, run: 0, key: `${q.id}|${l}|0` })));
+
+  /* jurors: the current models on the benchmark server */
+  const API = "https://eanalytics-2026-bench.edekeulenaar.workers.dev";
+  const JURORS = [["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["claude-opus-5-5", "Claude Opus 5.5"], ["claude-haiku-5-5", "Claude Haiku 5.5"], ["gpt-6-astra", "GPT-6 Astra"], ["gpt-6.1-sol", "GPT-6.1 Sol"], ["gpt-6-luna", "GPT-6 Luna"],
+    ["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["grok-4.7", "Grok 4.7"], ["mistral-large-4", "Mistral Large 4"], ["deepseek-v4-pro", "DeepSeek V4 Pro"]];
+  const jurorName = id => (JURORS.find(j => j[0] === id) || [id, id])[1];
+  /* the workshop code is shared with the benchmarking exercise */
+  const BM = FAC ? "ea26f-bm:" : "ea26-bm:";
+  const wcode = () => { try { return JSON.parse(localStorage.getItem(BM + "wcode") || '""'); } catch { return ""; } };
+  const setWcode = v => { try { localStorage.setItem(BM + "wcode", JSON.stringify(v)); } catch {} };
+  async function api(path, method = "GET", body) {
+    const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", "X-Workshop-Code": wcode() }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "The workshop code is wrong or missing." : (j.error || "Server error " + r.status));
+    return j;
+  }
 
   let toastEl;
-  function toast(m) { if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); } toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2400); }
+  function toast(m) { if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); } toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("show"), 2600); }
   async function copy(text, what = "Copied") {
     try { await navigator.clipboard.writeText(text); }
     catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
@@ -117,23 +133,18 @@ const GO = (() => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
-  const done = page => { store.set("done:" + page, true); if (typeof UI !== "undefined") UI.tick(page); };
   function clearAll() {
     if (!confirm("Clear everything you entered in this exercise, in this browser?")) return;
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
-    location.href = UI.url("index.html");
+    location.reload();
   }
-  const PAGES = [["index.html", "Start", "home"], ["questions.html", "1 Questions", "list"], ["metric.html", "2 Metric", "target"], ["ask.html", "3 Ask", "chat"], ["score.html", "4 Score", "star"]];
+  const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Questions", "list"], ["#languages", "3 Languages", "globe"], ["#metric", "4 Metric", "target"], ["#prompts", "5 Prompts", "chat"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
   function chrome() {
-    const here = location.pathname.split("/").pop() || "index.html";
-    UI.sidebar({ title: "Benchmarking Good Office AI", pages: PAGES, here, onClear: clearAll, isDone: h => store.get("done:" + h, false), other: ["../benchmarking/", "Go to the benchmarking exercise", "scale"] });
+    UI.sidebar({ title: "Benchmarking Good Office AI", pages: SECTIONS, here: "", onClear: clearAll, other: ["../benchmarking/", "Go to the benchmarking exercise", "scale"] });
     UI.sectionIcons();
     const foot = document.createElement("footer"); foot.className = "foot";
     foot.innerHTML = `<span><span class="dot"></span>UNHQ E-Analytics 2026 · New York, 1–4 December</span><span>Exercises by Emillie de Keulenaar</span>`;
     ($("main") || document.body).appendChild(foot);
-    const i = PAGES.findIndex(([h]) => h === here), nx = $(".next");
-    if (nx && i >= 0) { const prev = PAGES[i - 1], next = PAGES[i + 1];
-      nx.innerHTML = (prev ? `<a class="back" href="${prev[0]}">← ${prev[1].replace(/^\d /, "")}</a>` : "<span></span>") + (next ? `<a class="go" href="${next[0]}"><span>Next</span>${esc(nx.dataset.next || next[1].replace(/^\d /, ""))} →</a>` : ""); }
   }
   document.addEventListener("DOMContentLoaded", chrome);
   /* save everything as one file, and open such a file again */
@@ -143,5 +154,5 @@ const GO = (() => {
     if (!j || !j.goodoffice) throw new Error("This is not a saved Good Office AI benchmark.");
     save(j.goodoffice); location.reload();
   }
-  return { CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, toast, copy, download, done, exportWork, importWork };
+  return { CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, JURORS, jurorName, wcode, setWcode, api, toast, copy, download, exportWork, importWork };
 })();
