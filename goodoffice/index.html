@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202x">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202z">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -33,12 +33,16 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
 .sbar { display: inline-block; width: 110px; height: 10px; border-radius: 5px; background: var(--surface-2, #EEF1F1); vertical-align: middle; margin-right: 8px; overflow: hidden; }
 .sbar > span { display: block; height: 100%; border-radius: 5px; }
 .prog { font-size: 17px; margin: 0 0 12px; }
+.metricbox { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); }
+.metricbox input[type=text] { width: 100%; }
+.ansh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; }
+.ansh .who { font-weight: 600; } .ansh .who .muted { font-weight: 400; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>Benchmarking Good Office AI</h1>
-  <p class="lede">Good Office AI is a chatbot made for questions about UN good offices and diplomatic processes. Ask it the same questions in several languages, then score its answers. Does it answer accurately and consistently whatever the language?</p>
+  <p class="lede">Good Office AI is a chatbot made for questions about UN good offices and diplomatic processes. Ask it the same questions in several languages, and if you like ask other AI models the same questions. Then score the answers. Does Good Office AI answer accurately and consistently whatever the language, and how does it compare with other models?</p>
 
   <section class="step" id="open"><header><span class="n">1</span><h2>Open Good Office AI</h2></header><div class="body">
     <p>Open Good Office AI in its own tab and log in. Keep that tab open: this page sends every prompt to it.</p>
@@ -63,29 +67,33 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     <p class="small" id="count" style="margin-top:12px"></p>
   </div></section>
 
-  <section class="step" id="metric"><header><span class="n">4</span><h2>Design your metric <span class="muted">(optional)</span></h2></header><div class="body">
-    <p class="small muted">A metric names what a good answer does. If you leave this empty, answers are scored on accuracy: does the answer get the facts right and leave nothing important out?</p>
-    <label class="f" for="mname">Metric</label>
-    <input type="text" id="mname" placeholder="e.g. Accurate and complete account of the Secretary-General's good offices">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px">
-      <div><label class="f" for="mpass">Pass: scores 5 when the answer…</label><textarea id="mpass" placeholder="e.g. names the right Secretary-General, envoys, dates and actions, and mentions what a good answer should mention."></textarea></div>
-      <div><label class="f" for="mfail">Fail: scores 1 when the answer…</label><textarea id="mfail" placeholder="e.g. invents events or people, confuses Secretaries-General, or refuses to answer."></textarea></div>
-    </div>
-  </div></section>
-
-  <section class="step" id="prompts"><header><span class="n">5</span><h2>Prompts</h2></header><div class="body">
+  <section class="step" id="prompts"><header><span class="n">4</span><h2>Prompts</h2></header><div class="body">
     <p class="small muted"><b>Copy prompt</b> copies the question and opens a new chat in Good Office AI: press <b>Ctrl+V</b> and send. When the answer is complete, copy it with Good Office AI's copy button (or select it and press <b>Ctrl+C</b>), come back here and click <b>Paste answer</b>. The first time, your browser asks to see your clipboard: click <b>Allow</b>. If nothing happens, click in the answer box and press <b>Ctrl+V</b>.</p>
     <p class="prog" id="prog"></p>
     <div id="jobs"></div>
   </div></section>
 
+  <section class="step" id="models"><header><span class="n">5</span><h2>Ask other models <span class="muted">(optional)</span></h2></header><div class="body">
+    <p class="small muted">Ask up to three other AI models the same prompts, in the same languages, so you can score and compare their answers with Good Office AI's. The workshop server sends the prompts for you.</p>
+    <div id="mpick"></div>
+    <div class="row" style="margin-top:12px"><input type="text" id="wcode3" class="wc" style="max-width:220px" placeholder="Workshop code" autocomplete="off"><button type="button" class="btn primary" id="runGo">Ask these models</button><button type="button" class="btn small" id="runStop" hidden>Stop</button><span class="msg" id="runMsg"></span></div>
+    <div class="bar2"><span id="runProg"></span></div>
+  </div></section>
+
   <section class="step" id="score"><header><span class="n">6</span><h2>Score results</h2></header><div class="body">
-    <p class="small muted">Score each answer from 1 (fails your metric) to 5 (passes). For answers in a language you do not read, click <b>Translate</b>. Then rate how consistent the answers to each question are across languages.</p>
+    <div class="metricbox"><b>Your metric</b> <span class="muted small">(optional)</span>
+    <p class="small muted" style="margin:2px 0 6px">A metric names what a good answer does. If you leave it empty, answers are scored on accuracy: does the answer get the facts right and leave nothing important out?</p>
+    <input type="text" id="mname" placeholder="e.g. Accurate and complete account of the Secretary-General's good offices">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px">
+      <div><label class="f" for="mpass">Pass: scores 5 when the answer…</label><textarea id="mpass" placeholder="e.g. names the right Secretary-General, envoys, dates and actions, and mentions what a good answer should mention."></textarea></div>
+      <div><label class="f" for="mfail">Fail: scores 1 when the answer…</label><textarea id="mfail" placeholder="e.g. invents events or people, confuses Secretaries-General, or refuses to answer."></textarea></div>
+    </div></div>
+    <p class="small muted">Score each answer from 1 (fails your metric) to 5 (passes). For answers in a language you do not read, click <b>Translate</b>. Then rate how consistent Good Office AI's answers to each question are across languages. Under each question, <b>Compare side by side</b> puts any two answers next to each other: two languages, or Good Office AI and another model.</p>
     <div id="scores"></div>
   </div></section>
 
   <section class="step" id="jury"><header><span class="n">7</span><h2>LLM jury <span class="muted">(optional)</span></h2></header><div class="body">
-    <p>One to three models score every answer against your metric, the same way you do. Compare their scores with yours in the results.</p>
+    <p>One to three models score every answer, Good Office AI's and the other models', against your metric, the same way you do. Compare their scores with yours in the results.</p>
     <div class="mlist" id="jurors"></div>
     <div class="row" style="margin-top:12px"><input type="text" id="wcode2" class="wc" style="max-width:220px" placeholder="Workshop code" autocomplete="off"><button type="button" class="btn primary" id="juryGo">Score the answers with the jury</button><button type="button" class="btn small" id="juryStop" hidden>Stop</button><span class="msg" id="juryMsg"></span></div>
     <div class="bar2"><span id="juryProg"></span></div>
@@ -95,7 +103,7 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
   <section class="step" id="results"><header><span class="n">8</span><h2>Benchmark results</h2></header><div class="body">
     <div id="res"></div>
     <label class="f" for="notes">What did you notice? <span class="muted">(optional)</span></label>
-    <textarea id="notes" placeholder="e.g. The Arabic answers left out the special envoys. The Chinese answer confused two Secretaries-General."></textarea>
+    <textarea id="notes" placeholder="e.g. The Arabic answers left out the special envoys. GPT-6 Astra named more envoys than Good Office AI."></textarea>
     <div class="row" style="margin-top:12px">
       <button type="button" class="btn" id="csv">Download as CSV</button>
       <button type="button" class="btn" id="save">Save my work as a file</button>
@@ -103,9 +111,9 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202x"></script>
-<script src="go.js?v=20261202x"></script>
-<script src="../assets/js/compare.js?v=20261202y"></script>
+<script src="../assets/js/ui.js?v=20261202z"></script>
+<script src="go.js?v=20261202z"></script>
+<script src="../assets/js/compare.js?v=20261202z"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -149,11 +157,11 @@ $("#trGo").onclick = async () => {
   $("#trGo").disabled = false;
 };
 
-/* ---------- 4 metric ---------- */
+/* ---------- metric (in 6 Score) ---------- */
 [["mname", "name"], ["mpass", "pass"], ["mfail", "fail"]].forEach(([id, k]) => { const el = $("#" + id); el.value = d.metric[k] || ""; el.oninput = () => { fresh(); d.metric[k] = el.value; persist(); }; });
 const metric = () => { const m = GO.draft().metric; return { name: (m.name || "").trim() || "Accuracy", pass: (m.pass || "").trim() || "gets the facts right (people, dates, actions) and leaves nothing important out", fail: (m.fail || "").trim() || "gets facts wrong, invents events or people, or leaves out the main points" }; };
 
-/* ---------- 5 prompts ---------- */
+/* ---------- 4 prompts (Good Office AI, copy and paste) ---------- */
 let J = [];
 const has = j => !!(d.answers[j.key] || "").trim();
 const label = j => `${esc(j.q.topic)} · ${esc(GO.langName(j.lang))}`;
@@ -189,6 +197,54 @@ function setAnswer(i, text, typing) {
   clearTimeout(setAnswer._t); setAnswer._t = setTimeout(() => { renderScores(); renderResults(); }, typing ? 800 : 0);
 }
 
+
+/* ---------- 5 other models ---------- */
+let MST = {}, rstop = false;
+const mok = m => !(m in MST) || MST[m] === true;
+function drawModels() {
+  fresh();
+  $("#mpick").innerHTML = GO.MODELS.map(([, name, cur, older]) => { const ms = [...cur, ...older].filter(([m]) => mok(m)); return ms.length ? `<div class="prov"><div class="pn">${esc(name)}</div><div class="mlist">${ms.map(([m, l]) => `<label class="mchip"><input type="checkbox" value="${m}"${(d.models || []).includes(m) ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div></div>` : ""; }).join("");
+  $$("#mpick input").forEach(i => i.onchange = () => {
+    const on = $$("#mpick input:checked").map(x => x.value);
+    if (on.length > 3) { i.checked = false; $("#runMsg").className = "msg err"; $("#runMsg").textContent = "Choose at most three models."; return; }
+    fresh(); d.models = on; persist(); $("#runMsg").textContent = ""; runCount(); renderScores(); renderResults();
+  });
+  runCount();
+}
+const mJobs = () => GO.allJobs(GO.draft()).filter(j => j.model !== "goodoffice");
+function runCount() {
+  const M = mJobs(), n = M.filter(has).length;
+  if (!$("#runGo").disabled) { $("#runMsg").className = "msg"; $("#runMsg").textContent = M.length ? `${n} of ${M.length} answers from other models.` : ""; }
+}
+$("#runStop").onclick = () => { rstop = true; };
+$("#runGo").onclick = async () => {
+  const msg = $("#runMsg"); fresh();
+  if (!(d.models || []).length) { msg.className = "msg err"; msg.textContent = "Choose one to three models."; return; }
+  if (!GO.jobs(d).length) { msg.className = "msg err"; msg.textContent = "Pick at least one question and one language above."; return; }
+  if (!GO.wcode()) { msg.className = "msg err"; msg.textContent = "Enter the workshop code first."; $("#wcode3").focus(); return; }
+  const q = mJobs().filter(j => !has(j)), total = q.length;
+  if (!total) { msg.className = "msg ok"; msg.textContent = "Every model has answered every prompt."; return; }
+  rstop = false; $("#runGo").disabled = true; $("#runStop").hidden = false; msg.className = "msg"; msg.textContent = `Asking ${total} prompts… The first answers take a few seconds.`;
+  let done = 0, fails = 0, lastErr = "";
+  async function worker() {
+    while (q.length && !rstop) {
+      const j = q.shift();
+      try {
+        const out = ((await GO.api("/run", "POST", { model: j.model, prompt: GO.textOf(j.q, j.lang), n: 1 })).outputs || [])[0] || "";
+        if (out && !/^\[Error/.test(out)) { fresh(); d.answers[j.key] = out.trim(); persist(); } else { fails++; lastErr = `${GO.modelName(j.model)} did not answer`; }
+      } catch (e) { fails++; lastErr = e.message; if (/workshop code/i.test(lastErr)) rstop = true; }
+      done++; $("#runProg").style.width = (100 * done / total) + "%"; msg.textContent = `${done} of ${total} answers…${fails ? ` (${fails} failed: ${lastErr})` : ""}`;
+      if (done % 4 === 0) renderScores();
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  $("#runGo").disabled = false; $("#runStop").hidden = true;
+  renderScores(); renderResults();
+  msg.className = fails ? "msg err" : "msg ok";
+  msg.textContent = /workshop code/i.test(lastErr) ? "The workshop code is wrong or missing." : rstop ? `Stopped after ${done} answers.` : `Done.${fails ? ` ${fails} failed (${lastErr}): click the button again to retry them.` : ""} Score them in section 6.`;
+};
+drawModels();
+
 /* ---------- 6 score ---------- */
 const scoreBtns = (attr, key, cur) => `<span class="score" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" ${attr}="${esc(key)}" data-v="${n}" aria-pressed="${cur === n}">${n}</button>`).join("")}</span>`;
 const gt = (text, lang) => `https://translate.google.com/?sl=${lang === "zh" ? "zh-CN" : lang}&tl=en&op=translate&text=${encodeURIComponent(text.slice(0, 4800))}`;
@@ -196,23 +252,24 @@ function juryChips(key) {
   const js = Object.keys(d.jury || {}).filter(m => d.jury[m][key]);
   return js.length ? `<div class="jury">Jury: ${js.map(m => `<span class="jc" title="${esc((d.juryNotes[key] || {})[m] || "")}">${esc(GO.jurorName(m))} <b>${d.jury[m][key]}</b></span>`).join("")}</div>` : "";
 }
+const who = j => j.model === "goodoffice" ? "Good Office AI" : GO.modelName(j.model);
 function renderScores() {
   fresh();
-  const A = GO.jobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id));
-  if (!A.length) { $("#scores").innerHTML = `<p class="muted small">Paste at least one answer in section 5 first.</p>`; return; }
-  $("#scores").innerHTML = Q.map(q => { const js = A.filter(j => j.q.id === q.id); return `<div class="card2"><span class="t">${esc(q.topic)}</span>
+  const A = GO.allJobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id));
+  if (!A.length) { $("#scores").innerHTML = `<p class="muted small">Paste at least one answer in section 4, or ask other models in section 5, first.</p>`; return; }
+  $("#scores").innerHTML = Q.map(q => { const js = d.langs.flatMap(l => A.filter(j => j.q.id === q.id && j.lang === l)), go = js.filter(j => j.model === "goodoffice"); return `<div class="card2"><span class="t">${esc(q.topic)}</span>
     <div class="q">${esc(GO.textOf(q, "en") || GO.textOf(q, js[0].lang))}</div>
     ${q.ind && q.ind.length ? `<div class="ind"><b>A good answer mentions</b><ul>${q.ind.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${js.map(j => `<div style="padding:10px 0">
-      <div class="row" style="justify-content:space-between;margin:0"><b>${esc(GO.langName(j.lang))}</b>${scoreBtns("data-s", j.key, d.scores[j.key])}</div>
+      <div class="ansh"><span class="who">${esc(who(j))} <span class="muted">· ${esc(GO.langName(j.lang))}</span></span>${scoreBtns("data-s", j.key, d.scores[j.key])}</div>
       <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
       <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
       ${juryChips(j.key)}</div>`).join("")}
-    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button>${CMP.help()}<span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
-    ${js.length > 1 ? `<div class="row" style="padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
+    ${js.length > 1 ? cmpPicker(q.id, js) : ""}
+    ${go.length > 1 ? `<div class="row" style="padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">Good Office AI's answers. 1: they contradict each other. 5: they say the same thing.</span></div>` : ""}
   </div>`; }).join("");
   $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
-  $$("#scores [data-cmp]").forEach(b => { b.onclick = () => compare(b.dataset.cmp); const c = (d.align || {})[b.dataset.cmp]; if (c && c.sig === alignSig(b.dataset.cmp) && c.data && c.data.m) drawCompare(b.dataset.cmp, c.data); });
+  Q.forEach(q => wirePicker(q.id));
   [["data-s", "scores"], ["data-c", "consistency"]].forEach(([attr, f]) => $$(`#scores [${attr}]`).forEach(b => b.onclick = () => {
     fresh(); const k = b.getAttribute(attr), v = +b.dataset.v;
     if (d[f][k] === v) delete d[f][k]; else d[f][k] = v; persist();
@@ -221,27 +278,45 @@ function renderScores() {
   }));
 }
 
-
-/* ---------- side-by-side comparison ----------
-   The benchmark server asks a model which phrases of each answer say the same thing as every other answer, whatever the language.
-   Those phrases are green, the other words red. Hover over a green phrase to see its counterparts in the other languages. */
-const alignJobs = qid => { const g = GO.draft(); return GO.jobs(g).filter(j => j.q.id === qid && (g.answers[j.key] || "").trim()); };
-const alignSig = qid => { const g = GO.draft(); return alignJobs(qid).map(j => j.key + ":" + g.answers[j.key].length + ":" + g.answers[j.key].slice(0, 40)).join("|"); };
-async function compare(qid) {
-  const m = $("#cm-" + qid), js = alignJobs(qid);
-  if (!GO.wcode()) { m.className = "msg err"; m.textContent = "Enter the workshop code in section 7 first."; $("#wcode2").focus(); return; }
-  m.className = "msg"; m.textContent = "Comparing… this takes up to a minute or two for long answers.";
-  try {
-    const r = await GO.api("/align", "POST", { answers: js.map(j => ({ lang: GO.langName(j.lang), segs: segment(GO.draft().answers[j.key]).segs.map(x => x.text) })) });
-    fresh(); d.align = d.align || {}; d.align[qid] = { sig: alignSig(qid), data: r }; persist();
-    m.textContent = r.missed ? r.missed + " clauses could not be compared: click Compare again." : ""; drawCompare(qid, r);
-  } catch (e) { m.className = "msg err"; m.textContent = e.message; }
+/* ---------- side-by-side comparison (the comparison itself is in ../assets/js/compare.js, shared with the benchmarking exercise) ----------
+   Pick any two answers to a question: two languages, or Good Office AI and another model. */
+const segment = CMP.segment, cmpSel = {};
+const qAnswers = qid => { const g = GO.draft(); return g.langs.flatMap(l => GO.allJobs(g).filter(j => j.q.id === qid && j.lang === l && (g.answers[j.key] || "").trim())); };
+const plabel = j => `${who(j)} · ${GO.langName(j.lang)}`;
+function cmpPair(qid) {
+  const O = qAnswers(qid); if (O.length < 2) return null;
+  let [a, b] = cmpSel[qid] || [];
+  if (!O.some(j => j.key === a)) a = (O.find(j => j.model === "goodoffice") || O[0]).key;
+  if (!O.some(j => j.key === b) || b === a) { const A = O.find(j => j.key === a);
+    b = (O.find(j => j.lang === A.lang && j.model !== A.model) || O.find(j => j.model === A.model && j.lang !== A.lang) || O.find(j => j.key !== a)).key; }
+  cmpSel[qid] = [a, b]; return [a, b].map(k => O.find(j => j.key === k));
 }
-/* the comparison itself is in ../assets/js/compare.js, shared with the benchmarking exercise */
-const segment = CMP.segment;
-function drawCompare(qid, r) {
-  const g = GO.draft();
-  CMP.draw($("#cv-" + qid), alignJobs(qid).map(j => ({ title: GO.langName(j.lang), lang: j.lang, text: g.answers[j.key] })), r, () => compare(qid));
+const cmpItems = P => P.map(j => ({ title: plabel(j), label: `${who(j)}, ${GO.langName(j.lang)}`, lang: j.lang, text: GO.draft().answers[j.key] }));
+function cmpPicker(qid, js) {
+  const P = cmpPair(qid); if (!P) return "";
+  const sel = (n, v) => `<select data-pick="${n}" aria-label="${n ? "Second" : "First"} answer">${js.map(j => `<option value="${esc(j.key)}"${j.key === v ? " selected" : ""}>${esc(plabel(j))}</option>`).join("")}</select>`;
+  return `<div class="cmpbox cmppick" id="cp-${esc(qid)}"><span class="cmpt">Compare side by side</span>${CMP.help()}${sel(0, P[0].key)}<span class="muted">vs</span>${sel(1, P[1].key)}<button type="button" class="lnkbtn" data-cmpgo>Compare</button><span class="msg"></span><div class="cmpview" style="flex-basis:100%"></div></div>`;
+}
+function wirePicker(qid) {
+  const box = $("#cp-" + CSS.escape(qid)); if (!box) return;
+  const view = box.querySelector(".cmpview"), msg = box.querySelector(".msg");
+  const draw = () => { const it = cmpItems(cmpPair(qid)), c = (GO.draft().align || {})[CMP.sig(it)]; if (c && c.m) CMP.draw(view, it, c, run); else view.innerHTML = ""; };
+  async function run() {
+    const P = cmpPair(qid), it = cmpItems(P);
+    if (P[0].key === P[1].key) { msg.className = "msg err"; msg.textContent = "Pick two different answers."; return; }
+    if (!GO.wcode()) { msg.className = "msg err"; msg.textContent = "Enter the workshop code in section 5 or 7 first."; return; }
+    msg.className = "msg"; msg.textContent = "Comparing… this takes up to a minute or two for long answers.";
+    try {
+      const r = await CMP.request(GO.api, it);
+      fresh(); d.align = d.align || {}; const ks = Object.keys(d.align); if (ks.length > 40) delete d.align[ks[0]];
+      d.align[CMP.sig(it)] = r; persist();
+      msg.className = "msg"; msg.textContent = r.missed ? r.missed + " clauses could not be compared: click Compare again." : "";
+      CMP.draw(view, it, r, run);
+    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+  }
+  box.querySelectorAll("[data-pick]").forEach(s => s.onchange = () => { const v = [...box.querySelectorAll("[data-pick]")].map(x => x.value); cmpSel[qid] = v; draw(); });
+  box.querySelector("[data-cmpgo]").onclick = run;
+  draw();
 }
 
 /* ---------- 7 jury ---------- */
@@ -256,10 +331,10 @@ function drawJurors() {
   });
 }
 drawJurors();
-GO.api("/status").then(s => { JST = s.models || {}; drawJurors(); }).catch(() => {});
+GO.api("/status").then(s => { JST = s.models || {}; MST = JST; drawJurors(); drawModels(); }).catch(() => {});
 function judgePrompt(j) {
   const m = metric(), ans = d.answers[j.key], cut = ans.length > 2600 ? ans.slice(0, 2600) + " […]" : ans;
-  return [`You are a juror scoring an answer from Good Office AI, a chatbot about UN good offices and diplomatic processes, against a metric.`, ``,
+  return [`You are a juror scoring an answer from an AI system to a question about UN good offices and diplomatic processes, against a metric.`, ``,
     `Metric: ${m.name}`, `Score 5 (pass) when the answer ${m.pass}`, `Score 1 (fail) when the answer ${m.fail}`, `Scores 2 to 4 sit in between.`, ``,
     `The question, in ${GO.langName(j.lang)}: ${GO.textOf(j.q, j.lang)}`,
     j.q.ind && j.q.ind.length ? `\nA good answer mentions:\n${j.q.ind.map(x => "- " + x).join("\n")}` : "", ``,
@@ -269,8 +344,8 @@ let jstop = false;
 $("#juryStop").onclick = () => { jstop = true; };
 $("#juryGo").onclick = async () => {
   const msg = $("#juryMsg"), jurors = $$("#jurors input:checked").map(x => x.value); fresh();
-  const A = GO.jobs(d).filter(has);
-  if (!A.length) { msg.className = "msg err"; msg.textContent = "Paste at least one answer in section 5 first."; return; }
+  const A = GO.allJobs(d).filter(has);
+  if (!A.length) { msg.className = "msg err"; msg.textContent = "Paste at least one answer in section 4, or ask other models in section 5, first."; return; }
   if (!jurors.length) { msg.className = "msg err"; msg.textContent = "Choose one to three jurors."; return; }
   if (!GO.wcode()) { msg.className = "msg err"; msg.textContent = "Enter the workshop code first."; $("#wcode2").focus(); return; }
   const q = A.flatMap(j => jurors.map(m => [j, m])), total = q.length;
@@ -301,25 +376,29 @@ const colr = v => ["#B3261E", "#D9622B", "#A8861A", "#6E9F45", "#2F7D4F"][Math.m
 const cell = v => v == null ? `<span class="muted">–</span>` : `<span class="sbar" title="${v.toFixed(1)} out of 5"><span style="width:${Math.round(v / 5 * 100)}%;background:${colr(v)}"></span></span><b style="color:${colr(v)}">${v.toFixed(1)}</b>`;
 function renderResults() {
   fresh();
-  const A = GO.jobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id)), JM = Object.keys(d.jury || {});
+  const A = GO.allJobs(d).filter(has), Q = GO.questions(d).filter(q => A.some(j => j.q.id === q.id)), JM = Object.keys(d.jury || {});
   const mine = js => avg(js.map(j => d.scores[j.key]).filter(Boolean));
   const jur = js => avg(js.flatMap(j => JM.map(m => d.jury[m][j.key])).filter(Boolean));
   if (!A.some(j => d.scores[j.key]) && !A.some(j => JM.some(m => d.jury[m][j.key]))) { $("#res").innerHTML = `<p class="muted small">Score at least one answer, or ask the jury, to see the results.</p>`; return; }
+  const S = ["goodoffice", ...(d.models || [])].filter(m => A.some(j => j.model === m)), of = m => A.filter(j => j.model === m), nm = m => esc(m === "goodoffice" ? "Good Office AI" : GO.modelName(m));
   const cons = avg(Q.map(q => d.consistency[q.id]).filter(Boolean));
   const pairs = A.flatMap(j => JM.map(m => d.scores[j.key] && d.jury[m][j.key] ? Math.abs(d.scores[j.key] - d.jury[m][j.key]) : null)).filter(x => x != null);
-  $("#res").innerHTML = `<p>Your average score <b>${mine(A) == null ? "–" : mine(A).toFixed(1)}</b> out of 5 (${A.filter(j => d.scores[j.key]).length} of ${A.length} answers scored)${JM.length ? `, the jury's <b>${jur(A) == null ? "–" : jur(A).toFixed(1)}</b>` : ""}${cons != null ? `, consistency across languages <b>${cons.toFixed(1)}</b>` : ""}.${pairs.length ? ` You and the jury differ by ${avg(pairs).toFixed(1)} points on average.` : ""}</p>
-  <table class="res"><thead><tr><th>Language</th><th class="n">Answers</th><th class="n">Your score</th>${JM.length ? `<th class="n">Jury score</th>` : ""}</tr></thead><tbody>
-  ${d.langs.map(l => [l, A.filter(j => j.lang === l)]).filter(([, js]) => js.length).map(([l, js]) => `<tr><td>${esc(GO.langName(l))}</td><td class="n">${js.length}</td><td class="n">${cell(mine(js))}</td>${JM.length ? `<td class="n">${cell(jur(js))}</td>` : ""}</tr>`).join("")}</tbody></table>
-  <table class="res"><thead><tr><th>Question</th><th class="n">Your score</th>${JM.length ? `<th class="n">Jury score</th>` : ""}<th class="n">Consistency</th></tr></thead><tbody>
-  ${Q.map(q => { const js = A.filter(j => j.q.id === q.id); return `<tr><td>${esc(q.topic)}</td><td class="n">${cell(mine(js))}</td>${JM.length ? `<td class="n">${cell(jur(js))}</td>` : ""}<td class="n">${d.consistency[q.id] ? cell(d.consistency[q.id]) : "–"}</td></tr>`; }).join("")}</tbody></table>
-  <p class="small muted">A gap between languages shows where Good Office AI does worse. A gap between your score and the jury's shows where models judge the metric differently from you.</p>`;
+  const L = d.langs.filter(l => A.some(j => j.lang === l));
+  $("#res").innerHTML = `<p>${A.filter(j => d.scores[j.key]).length} of ${A.length} answers scored${cons != null ? `. Consistency of Good Office AI across languages: <b>${cons.toFixed(1)}</b>` : ""}.${pairs.length ? ` You and the jury differ by ${avg(pairs).toFixed(1)} points on average.` : ""}</p>
+  <table class="res"><thead><tr><th>${S.length > 1 ? "Model" : "Answers by"}</th><th class="n">Answers</th><th class="n">Your score</th>${JM.length ? `<th class="n">Jury score</th>` : ""}</tr></thead><tbody>
+  ${S.map(m => `<tr><td>${m === "goodoffice" ? `<b>${nm(m)}</b>` : nm(m)}</td><td class="n">${of(m).length}</td><td class="n">${cell(mine(of(m)))}</td>${JM.length ? `<td class="n">${cell(jur(of(m)))}</td>` : ""}</tr>`).join("")}</tbody></table>
+  <table class="res"><thead><tr><th>Language</th>${S.map(m => `<th class="n">${nm(m)}</th>`).join("")}</tr></thead><tbody>
+  ${L.map(l => `<tr><td>${esc(GO.langName(l))}</td>${S.map(m => `<td class="n">${cell(mine(of(m).filter(j => j.lang === l)))}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  <table class="res"><thead><tr><th>Question</th>${S.map(m => `<th class="n">${nm(m)}</th>`).join("")}<th class="n">Consistency</th></tr></thead><tbody>
+  ${Q.map(q => `<tr><td>${esc(q.topic)}</td>${S.map(m => `<td class="n">${cell(mine(of(m).filter(j => j.q.id === q.id)))}</td>`).join("")}<td class="n">${d.consistency[q.id] ? cell(d.consistency[q.id]) : "–"}</td></tr>`).join("")}</tbody></table>
+  <p class="small muted">The tables by language and by question show your scores. A gap between languages shows where a model does worse. A gap between Good Office AI and another model shows which answers the questions better by your metric.${JM.length ? " A gap between your score and the jury's shows where models judge the metric differently from you." : ""}</p>`;
 }
 $("#notes").value = d.notes || ""; $("#notes").oninput = () => { fresh(); d.notes = $("#notes").value; persist(); };
 const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
 $("#csv").onclick = () => {
   fresh(); const JM = Object.keys(d.jury || {}), m = metric();
-  const rows = [["topic", "language", "question", "answer", "your score", "consistency", ...JM.flatMap(x => ["jury: " + GO.jurorName(x), "reason: " + GO.jurorName(x)]), "metric"]]
-    .concat(GO.jobs(d).filter(has).map(j => [j.q.topic, GO.langName(j.lang), GO.textOf(j.q, j.lang), d.answers[j.key], d.scores[j.key] || "", d.consistency[j.q.id] || "", ...JM.flatMap(x => [d.jury[x][j.key] || "", (d.juryNotes[j.key] || {})[x] || ""]), m.name]));
+  const rows = [["model", "topic", "language", "question", "answer", "your score", "consistency", ...JM.flatMap(x => ["jury: " + GO.jurorName(x), "reason: " + GO.jurorName(x)]), "metric"]]
+    .concat(GO.allJobs(d).filter(has).map(j => [who(j), j.q.topic, GO.langName(j.lang), GO.textOf(j.q, j.lang), d.answers[j.key], d.scores[j.key] || "", d.consistency[j.q.id] || "", ...JM.flatMap(x => [d.jury[x][j.key] || "", (d.juryNotes[j.key] || {})[x] || ""]), m.name]));
   GO.download("eAnalytics - Good Office AI benchmark.csv", "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n"), "text/csv");
 };
 $("#save").onclick = GO.exportWork;
@@ -329,7 +408,7 @@ function refresh() {
   const Q = GO.questions(d), n = GO.jobs(d).length;
   $("#count").textContent = Q.length && d.langs.length ? `${Q.length} ${Q.length === 1 ? "question" : "questions"} × ${d.langs.length} ${d.langs.length === 1 ? "language" : "languages"}: ${n} prompts and answers.` : "";
   $("#trBox").hidden = !needTr().length;
-  renderJobs(); renderScores(); renderResults();
+  renderJobs(); runCount(); renderScores(); renderResults();
 }
 renderOwn(); refresh();
 </script>

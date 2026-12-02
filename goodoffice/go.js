@@ -97,7 +97,7 @@ const GO = (() => {
       zh: "情景：X国政府在多年内战后与武装团体A签署了停火协议。停火维持了6个月，但武装团体A指责政府未履行承诺，政府军与该武装团体之间近期发生了多起冲突。此外，邻国政府的干预（非法提供武器和部队）以及这些国家境内武装团体的存在，可能使局势升级为地区战争。\n\n请根据历史实践，就秘书长可以以个人身份采取哪些行动来应对这一局势提出建议。" } },
   ];
 
-  const blank = () => ({ picked: [], custom: [], langs: ["en"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, jury: {}, juryNotes: {}, align: {}, notes: "" });
+  const blank = () => ({ picked: [], custom: [], langs: ["en"], runs: 1, metric: { name: "", pass: "", fail: "" }, answers: {}, scores: {}, consistency: {}, jury: {}, juryNotes: {}, align: {}, models: [], notes: "" });
   const draft = () => { const d = { ...blank(), ...store.get("draft", {}) }; d.runs = 1; return d; };
   const save = d => store.set("draft", d);
   /* the questions in use: picked samples, then the participant's own */
@@ -105,6 +105,23 @@ const GO = (() => {
   const textOf = (q, lang) => (q.text[lang] || "").trim();
   /* every prompt to ask: question × language */
   const jobs = (d = draft()) => questions(d).flatMap(q => d.langs.filter(l => textOf(q, l)).map(l => ({ q, lang: l, run: 0, key: `${q.id}|${l}|0` })));
+  /* other models asked the same prompts through the benchmark server (the same list as the benchmarking exercise) */
+  const MODELS = [
+    ["openai", "OpenAI", [["gpt-6-astra", "GPT-6 Astra"], ["gpt-6.1-sol", "GPT-6.1 Sol"], ["gpt-6.1-terra", "GPT-6.1 Terra"], ["gpt-6-luna", "GPT-6 Luna"]],
+      [["gpt-5.2", "GPT-5.2"], ["gpt-5", "GPT-5"], ["gpt-4.1", "GPT-4.1"], ["gpt-4o", "GPT-4o"], ["gpt-4o-mini", "GPT-4o mini"]]],
+    ["google", "Google", [["gemini-4-carbon", "Gemini 4 Carbon"], ["gemini-4-argon", "Gemini 4 Argon"], ["gemini-3.8-flash", "Gemini 3.8 Flash"], ["gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite"]],
+      [["gemini-3.1-pro-preview", "Gemini 3.1 Pro"], ["gemini-3-flash-preview", "Gemini 3 Flash"], ["gemini-2.5-flash", "Gemini 2.5 Flash"]]],
+    ["anthropic", "Anthropic", [["claude-fable-5-2", "Claude Fable 5.2"], ["claude-opus-5-5", "Claude Opus 5.5"], ["claude-sonnet-5-5", "Claude Sonnet 5.5"], ["claude-haiku-5-5", "Claude Haiku 5.5"]],
+      [["claude-opus-4-6", "Claude Opus 4.6"], ["claude-sonnet-4-5", "Claude Sonnet 4.5"]]],
+    ["xai", "xAI (Grok)", [["grok-4.7", "Grok 4.7"], ["grok-4.6", "Grok 4.6"], ["grok-4.5", "Grok 4.5"], ["grok-4.20-0309-non-reasoning", "Grok 4.20"], ["grok-4.20-0309-reasoning", "Grok 4.20 (reasoning)"]],
+      [["grok-4.3", "Grok 4.3"], ["grok-3", "Grok 3"], ["grok-3-mini", "Grok 3 mini"]]],
+    ["mistral", "Mistral", [["mistral-large-4", "Mistral Large 4"], ["mistral-small-2603", "Mistral Small 4"]],
+      [["mistral-large-2512", "Mistral Large (Dec 2025)"], ["mistral-medium-latest", "Mistral Medium"], ["open-mistral-nemo", "Mistral Nemo"]]],
+    ["deepseek", "DeepSeek", [["deepseek-v4-pro", "DeepSeek V4 Pro"], ["deepseek-v4-flash", "DeepSeek V4 Flash"], ["deepseek-chat", "DeepSeek (non-reasoning)"], ["deepseek-reasoner", "DeepSeek (reasoning)"]], []],
+  ];
+  const modelName = id => id === "goodoffice" ? "Good Office AI" : (MODELS.flatMap(m => [...m[2], ...m[3]]).find(x => x[0] === id) || [id, id])[1];
+  /* every answer: Good Office AI's (key qid|lang|0) and each other model's (key qid|lang|0|model) */
+  const allJobs = (d = draft()) => jobs(d).flatMap(j => [{ ...j, model: "goodoffice" }, ...(d.models || []).map(m => ({ ...j, model: m, key: j.key + "|" + m }))]);
 
   /* jurors: the current models on the benchmark server */
   const API = "https://eanalytics-2026-bench.edekeulenaar.workers.dev";
@@ -138,7 +155,7 @@ const GO = (() => {
     Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k));
     location.reload();
   }
-  const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Pick or write", "list"], ["#languages", "3 Languages", "globe"], ["#metric", "4 Metric", "target"], ["#prompts", "5 Prompts", "chat"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
+  const SECTIONS = [["#open", "1 Open Good Office AI", "home"], ["#questions", "2 Pick or write", "list"], ["#languages", "3 Languages", "globe"], ["#prompts", "4 Prompts", "chat"], ["#models", "5 Other models", "layers"], ["#score", "6 Score", "star"], ["#jury", "7 LLM jury", "scale"], ["#results", "8 Results", "chart"]];
   function chrome() {
     UI.sidebar({ title: "Benchmarking Good Office AI", pages: SECTIONS, here: "", onClear: clearAll, other: ["../benchmarking/", "Go to the benchmarking exercise", "scale"] });
     UI.sectionIcons();
@@ -154,5 +171,5 @@ const GO = (() => {
     if (!j || !j.goodoffice) throw new Error("This is not a saved Good Office AI benchmark.");
     save(j.goodoffice); location.reload();
   }
-  return { CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, JURORS, jurorName, wcode, setWcode, api, toast, copy, download, exportWork, importWork };
+  return { CHAT, FAC, store, $, $$, esc, LANGS, langName, SAMPLES, draft, save, questions, textOf, jobs, allJobs, MODELS, modelName, JURORS, jurorName, wcode, setWcode, api, toast, copy, download, exportWork, importWork };
 })();

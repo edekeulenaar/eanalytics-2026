@@ -24,6 +24,11 @@ const CMP = (() => {
 .key2 button[data-f] { border: 0; font: inherit; cursor: pointer; text-decoration: none; padding: 2px 8px; border-radius: 3px; }
 .key2 button[data-f][aria-pressed="true"] { outline: 2px solid #1B2326; }
 .key2 button[data-f].off { opacity: .4; }
+.cmppick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px;  margin-top: 24px; }
+.cmppick .cmpt { font-weight: 600; color: var(--ink); margin-right: 2px; }
+.cmppick .qhelp { margin-right: 6px; }
+.cmppick select { width: auto; max-width: 185px; font-family: var(--body) !important; font-size: 15px; padding: 4px 8px; border-radius: 8px; }
+.cmppick .lnkbtn { background: none; border: 0; padding: 0 2px; color: var(--deep); text-decoration: underline; cursor: pointer; font: 500 15px var(--body); }
 .cmp.filtered [data-seg]:not(.on) { background: none; color: var(--ink-3, #6B7478); opacity: .35; text-decoration: none; }`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
