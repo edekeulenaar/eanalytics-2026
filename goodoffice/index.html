@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202u">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202v">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -53,6 +53,15 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
 .seg-x { background: rgba(179,38,30,.22); color: #8A1C16; text-decoration: underline wavy rgba(179,38,30,.6); text-underline-offset: 3px; }
 .seg-g.hl, .seg-y.hl, .seg-o.hl, .seg-d.hl, .seg-x.hl { outline: 2px solid #1B2326; }
 .key2 .seg-g, .key2 .seg-y, .key2 .seg-o, .key2 .seg-d, .key2 .seg-x { padding: 1px 6px; }
+.key2 button[data-f] { border: 0; font: inherit; cursor: pointer; text-decoration: none; padding: 2px 8px; border-radius: 3px; }
+.key2 button.seg-g { background: rgba(47,125,79,.24); color: #1A5234; }
+.key2 button.seg-y { background: rgba(140,190,90,.26); color: #3F6B2A; }
+.key2 button.seg-o { background: rgba(224,122,31,.2); color: #7A3E06; }
+.key2 button.seg-d { background: rgba(179,38,30,.12); color: #8F1D17; }
+.key2 button.seg-x { background: rgba(179,38,30,.22); color: #8A1C16; text-decoration: underline wavy rgba(179,38,30,.6); text-underline-offset: 3px; }
+.key2 button[data-f][aria-pressed="true"] { outline: 2px solid #1B2326; }
+.key2 button[data-f].off { opacity: .4; }
+.cmp.filtered [data-seg]:not(.on) { background: none; color: var(--ink-3, #6B7478); opacity: .35; text-decoration: none; }
 .key2 { font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .key2 button { background: none; border: 0; padding: 0; color: var(--deep); text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
@@ -125,8 +134,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202u"></script>
-<script src="go.js?v=20261202u"></script>
+<script src="../assets/js/ui.js?v=20261202v"></script>
+<script src="go.js?v=20261202v"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -229,7 +238,7 @@ function renderScores() {
       <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
       <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
       ${juryChips(j.key)}</div>`).join("")}
-    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server says which clauses of the other answer carry the same meaning, such as the same fact, name, date or argument, whatever the wording or language. The page then colours each clause by where its match sits in the other answer: dark green in the same place, light green in the same or the next paragraph, orange further away, and red when the other answer does not mention it. A wavy red underline marks a contradiction. With more than two answers, a clause takes the colour of the answer where its match is furthest away. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.</span></span><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
+    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server says which clauses of the other answer carry the same meaning, such as the same fact, name, date or argument, whatever the wording or language. The page then colours each clause by where its match sits in the other answer: dark green in the same place, light green in the same or the next paragraph, orange further away, and red when the other answer does not mention it. A wavy red underline marks a contradiction. With more than two answers, a clause takes the colour of the answer where its match is furthest away. Click a colour in the legend to show only those clauses; click more colours to add them, or Show all to go back. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.</span></span><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
     ${js.length > 1 ? `<div class="row" style="padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
   </div>`; }).join("");
   $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
@@ -313,9 +322,19 @@ function drawCompare(qid, r) {
     return `<div class="col" dir="auto" lang="${j.lang}"><h4>${esc(GO.langName(j.lang))}</h4>${out + esc(t.slice(pos))}</div>`;
   }).join("");
   const box = $("#cv-" + qid);
-  box.innerHTML = `<p class="key2" style="margin-top:8px"><span class="seg-g">same place</span><span class="seg-y">same or next paragraph</span><span class="seg-o">elsewhere</span><span class="seg-d">not in the other answer</span><span class="seg-x">contradicts</span><button type="button" data-redo>Compare again</button></p>
+  box.innerHTML = `<p class="key2" style="margin-top:8px"><span class="small muted">Show only:</span>${[["seg-g", "same place"], ["seg-y", "same or next paragraph"], ["seg-o", "elsewhere"], ["seg-d", "not in the other answer"], ["seg-x", "contradicts"]].map(([c, l]) => `<button type="button" class="${c}" data-f="${c}" aria-pressed="false" title="Click to show only this colour. Click more colours to add them.">${l}</button>`).join("")}<button type="button" data-all hidden>Show all</button><button type="button" data-redo>Compare again</button></p>
     ${r && r.summary ? `<p class="small"><b>What changes:</b> ${esc(r.summary)}</p>` : ""}<div class="cmp">${cols}</div>`;
   box.querySelector("[data-redo]").onclick = () => compare(qid);
+  /* legend as filters: clicking colours shows only clauses of those colours; the others are dimmed so the context stays readable */
+  const on = new Set(), cmp = box.querySelector(".cmp");
+  const applyF = () => {
+    cmp.classList.toggle("filtered", on.size > 0);
+    box.querySelectorAll("[data-seg]").forEach(x => x.classList.toggle("on", [...on].some(c => x.classList.contains(c))));
+    box.querySelectorAll("[data-f]").forEach(b => { b.classList.toggle("off", on.size > 0 && !on.has(b.dataset.f)); b.setAttribute("aria-pressed", on.has(b.dataset.f)); });
+    box.querySelector("[data-all]").hidden = !on.size;
+  };
+  box.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { on.has(b.dataset.f) ? on.delete(b.dataset.f) : on.add(b.dataset.f); applyF(); });
+  box.querySelector("[data-all]").onclick = () => { on.clear(); applyF(); };
   box.querySelectorAll("[data-seg]").forEach(sp => { sp.onmouseenter = () => { sp.classList.add("hl"); const moved = new Set(); (link[sp.dataset.seg] || []).forEach(o => { const e = box.querySelector(`[data-seg="${o}"]`); if (!e) return; e.classList.add("hl");
       /* scroll the other answer to its first matching clause */
       const col = e.closest(".col"); if (col && !moved.has(col)) { moved.add(col); col.scrollTo({ top: Math.max(0, e.offsetTop - 40), behavior: "smooth" }); } }); }; sp.onmouseleave = () => box.querySelectorAll(".hl").forEach(x => x.classList.remove("hl")); });
