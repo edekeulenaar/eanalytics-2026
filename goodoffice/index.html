@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarking Good Office AI · eAnalytics 2026</title>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261202s">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261202t">
 <style>
 html { scroll-behavior: smooth; } section.step { scroll-margin-top: 16px; }
 .qpick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; background: var(--surface); cursor: pointer; }
@@ -46,8 +46,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
 .w-p.hl, .w-s.hl { background: rgba(47,125,79,.45); outline: 1.5px solid #2F7D4F; }
 .w-n { color: var(--ink-3, #6B7478); }
 .seg-g, .seg-y, .seg-o, .seg-d, .seg-x { border-radius: 3px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; cursor: default; }
-.seg-g { background: rgba(47,125,79,.18); color: #1F5E3A; }
-.seg-y { background: rgba(214,178,30,.22); color: #5E4A08; }
+.seg-g { background: rgba(47,125,79,.24); color: #1A5234; }
+.seg-y { background: rgba(140,190,90,.16); color: #3F6B2A; }
 .seg-o { background: rgba(224,122,31,.2); color: #7A3E06; }
 .seg-d { background: rgba(179,38,30,.12); color: #8F1D17; }
 .seg-x { background: rgba(179,38,30,.22); color: #8A1C16; text-decoration: underline wavy rgba(179,38,30,.6); text-underline-offset: 3px; }
@@ -125,8 +125,8 @@ table.res th, table.res td { border-bottom: 1px solid var(--rule); padding: 7px 
     </div>
   </div></section>
 </main>
-<script src="../assets/js/ui.js?v=20261202s"></script>
-<script src="go.js?v=20261202s"></script>
+<script src="../assets/js/ui.js?v=20261202t"></script>
+<script src="go.js?v=20261202t"></script>
 <script>
 "use strict";
 const { $, $$, esc } = GO;
@@ -229,7 +229,7 @@ function renderScores() {
       <div class="txt" dir="auto" lang="${j.lang}">${esc(d.answers[j.key])}</div>
       <div class="tools"><button type="button" class="lnk" data-more>Show all</button>${j.lang !== "en" ? `<a href="${gt(d.answers[j.key], j.lang)}" target="_blank" rel="noopener">Translate</a>` : ""}</div>
       ${juryChips(j.key)}</div>`).join("")}
-    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server says which clauses of the other answer carry the same meaning, such as the same fact, name, date or argument, whatever the wording or language. The page then colours each clause by where its match sits in the other answer: green in the same place, yellow in the same or the next paragraph, orange further away, and red when the other answer does not mention it. A wavy red underline marks a contradiction. With more than two answers, a clause takes the colour of the answer where its match is furthest away. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.</span></span><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
+    ${js.length > 1 ? `<div class="cmpbox"><div class="row" style="margin:0"><button type="button" class="btn" data-cmp="${esc(q.id)}">Compare side by side</button><span class="qhelp" tabindex="0" aria-label="How the comparison works">?<span class="tipbox">The page splits each answer into clauses. A language model (Claude Opus 5.5) on the workshop server says which clauses of the other answer carry the same meaning, such as the same fact, name, date or argument, whatever the wording or language. The page then colours each clause by where its match sits in the other answer: dark green in the same place, light green in the same or the next paragraph, orange further away, and red when the other answer does not mention it. A wavy red underline marks a contradiction. With more than two answers, a clause takes the colour of the answer where its match is furthest away. Hover over a clause to scroll the other answers to its match. The model can miss or misjudge matches, so read the answers too.</span></span><span class="msg" id="cm-${esc(q.id)}"></span></div><div id="cv-${esc(q.id)}"></div></div>` : ""}
     ${js.length > 1 ? `<div class="row" style="padding-top:10px;margin:0"><b>Consistency across languages</b>${scoreBtns("data-c", q.id, d.consistency[q.id])}<span class="small muted">1: the answers contradict each other. 5: they say the same thing.</span></div>` : ""}
   </div>`; }).join("");
   $$("#scores [data-more]").forEach(b => b.onclick = () => { const t = b.closest(".tools").previousElementSibling; t.classList.toggle("open"); b.textContent = t.classList.contains("open") ? "Show less" : "Show all"; });
