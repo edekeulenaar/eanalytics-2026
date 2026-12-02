@@ -47,7 +47,11 @@ const LAB = (() => {
       const io = new IntersectionObserver(es => es.forEach(e => { const i = secs.indexOf(e.target);
         if (e.isIntersecting && i > dirtyFrom) { dirtyFrom = Infinity; history.replaceState(null, "", "#" + e.target.id); location.reload(); } }), { rootMargin: "0px 0px -65% 0px" });
       secs.forEach(s => io.observe(s));
+      /* sections fill in after loading: go back to the section in the address once they have */
+      const t = location.hash && document.getElementById(location.hash.slice(1)), t0 = Date.now();
+      if (t) [400, 1200, 2500].forEach(ms => setTimeout(() => { if (!moved && gestureAt < t0) t.scrollIntoView({ behavior: "instant", block: "start" }); }, ms));
     });
+    let moved = false; ["wheel", "touchmove", "keydown"].forEach(t => addEventListener(t, () => { moved = true; }, { passive: true, once: true }));
   }
 
   /* ---------- page chrome ---------- */
